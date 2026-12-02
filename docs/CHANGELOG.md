@@ -4,6 +4,42 @@
 
 ## 未发布
 
+- 2026-12-03 T106：抢券链路在本机栈可用并完成演示发券。重建 C++ 镜像（含 `/api/seckill/coupons/claim|result`）；`renew-demo.py` 改为对任意在售商品续开七天场次（原固定标题列表对当前目录不生效），续开 16 场；新增 `scripts/seed-coupons-demo.py` 建立 3 模板/2 公开领取/1 限时抢券/1 定向活动并向 40 个启用账号定向发券；工具镜像纳入发券种子与券对账脚本，跨存储对账支持覆盖容器名；新增 `tests/browser/coupons-flow.mjs`。验证：真实 Redis 40 并发抢 5 张无超发、抢券约 2 秒到账、结算用券与支付核销、SQL 与跨存储对账通过、浏览器旅程 8/8。见[报告](../tests/reports/T106-coupons-demo.md)。
+
+- 2026-12-02 T105：修复本机商城“加购/结算返回DEPENDENCY_UNAVAILABLE、重新查询无效”。根因为本机栈数据库只到010迁移而代码依赖011–019；已补齐迁移，并让`Errors`按错误性质决定可重试性（未知路由404 NOT_FOUND、结构漂移500 SCHEMA_MISMATCH均不可重试），`/health/ready`改为检查全部必需迁移并返回阻塞原因，新增`stack.sh migrate`入口，前端补充对应中文提示，重建并部署当前前端。WSL Java 31/31、前端构建、真实HTTP与Chromium 6/6通过；见[报告](../tests/reports/T105-stack-schema-drift.md)。
+
+- 2026-12-02 T104：恢复本机18080客服商品图片与确认加购。部署当前订单JAR（`mode`可选）和含`product-picture`/`cart_choice`的前端，启用Python support；`mvn -o -B verify` 27/27，接口与真实Edge浏览器商品图/购物车图片通过。仅本机，云端未改；证据见[报告](../tests/reports/SUPPORT-local-cart-image-fix.md)。
+
+- 2026-11-21：购物车/订单按钮、图标与响应式布局优化已上线；修复普通购物车数量更新400；关闭标签页可恢复有效HTTPS会话，登录失效提示原账号登录，既有26账号校验保留。详见T096验收。
+
+- 2026-11-21：修复客服多轮补尺码时丢失已选款式，以及AERO/01/WOMEN前缀混淆；已部署，WSL49项与真实三轮模型验证通过，见T095。
+
+- 2026-11-20：客服服务端历史/session隔离/分页、持久幂等与故障恢复、50在途排队、指标/巡检、30天正文清理与每日私有备份已部署现有云端；55项WSL回归、419次持续真实模型请求及实际浏览器验收通过。企业微信真实送达待配置，详见生产审计报告。
+
+- 2026-11-19：新增客服Plan/Execute、受控ReAct、模型Reflection和真实tool_calls，保留确认、权限及幂等边界；WSL25项及真实DeepSeek协议验证通过。
+
+- 2026-11-19：修复退款已提供订单号后仍重复追问，新增退款槽位记忆及单项追问。
+
+- 2026-11-19：修复人工/退款上下文锁死后续新指令，新增话题切换和旧确认作废保护，WSL17项及真实模型切换验证通过。
+
+- 2026-11-19：客服商品卡和尺码/数量追问回复显示真实目录商品图片。
+
+### 2026-11-19（客服追问与目录扩充）
+
+- 新增尺码/数量追问、认证用户购物上下文和实时SKU解析。
+- Nike来源演示目录扩充至33款，新款独立尺码库存，来源及虚拟销售配置说明保留。
+- WSL15项测试及真实DeepSeek三轮补槽、确认加购通过。
+
+### 2026-11-19（Python客服与普通售后）
+
+- 新增FastAPI、LangGraph、LangChain和DeepSeek结构化路由、确认操作与真实Java工具。
+- 新增普通退款/退货申请、审核、物流、收货、演示退款结算及人工工单，保留身份、幂等和资金边界。
+- 新增独立WSL验收入口，详情见SUPPORT-AGENT.md。
+
+### 2026-11-13（云端域名接入）
+
+- 新增域名TLS与HTTP跳转覆盖层，启用正式证书自动续期；WSL公网只读检查通过。详见 tests/reports/DOMAIN-deployment.md。
+
 ### 2026-10-19（README图片修复）
 
 - 修复：GitHub商城预览改用图片完整的desktop-home.png；原home-1440.png包含未加载资源的占位，历史截图保留。
@@ -207,3 +243,201 @@
 - 未发布：Sentinel 演练 Redis 节点启动时通过多数 Sentinel 视图恢复角色，新增冷启动与受控回切验收脚本。
 
 - 2026-11-08 未发布：统一公开仓库的启动、订单超时、模拟收银台、客服加购与 Redis Sentinel 文档，补充日常切换验收记录。
+
+- 2026-11-09 未发布：完善登录错误提示和密码显示，修复会话过期后的页面回跳与秒杀原请求查询。
+
+- 未发布：头像菜单增加修改密码和退出所有设备。改密需验证当前密码，成功后撤销全部设备的会话。
+
+- 未发布：新增可选 HTTPS 浏览器会话、已验证邮箱找回、管理员二次验证与微信网站登录绑定。新增隔离环境验收脚本和测试邮件、授权替身覆盖层。
+
+- 未发布：统一登录、注册及账号安全界面的按钮尺寸，增加表单字段与操作区的间距。
+
+未发布：客服实时 SKU 查询、规则出处与确认加购服务端数量保护。
+
+未发布：新增 DeepSeek Flash 客服接入配置。
+
+未发布：客服支持连续调整尺码和预算。
+
+
+2026-11-20 T080（AI，进行中）：客服生产改造 skill 已写入 .agents/skills/support-production/SKILL.md；已实现配额检查写事务串行化、审计索引及连接/状态库故障稳定503。初次 WSL pytest 因缺 fastapi 收集失败，正在修复隔离依赖；尚未完成生产门禁，不宣称生产可用。耗时：未记录。
+
+
+## 2026-11-20 T081 客服会话隔离（AI，进行中）
+
+Python chat 新增可选 session_id（UUID）；响应返回该字段。不传时兼容每用户固定会话。服务端校验会话属于当前 Java 认证用户，不存在/越权返回404；同会话处理中返回409。历史保存在 SQLite turns，每轮模型上下文取最近4轮，不采信客户端传入的旧助手回复。补槽、人工状态、待确认操作按会话隔离，配额仍按用户计算。GET /api/support/sessions/{session_id} 返回最近100轮，仅限拥有者。前端传递 session_id，提供新会话按钮，身份变化清空页面上下文。
+
+边界：尚未提供会话列表和刷新后自动恢复界面；历史未配置保留周期。当前300秒占用租约不是分布式执行锁，运行超过租约仍有并发风险，生产上线前必须替换为带续租及 fencing 的锁或单实例会话执行器。SQLite 单实例部署限制保持。未完成完整生产验收。耗时未记录。
+
+T081 验证：WSL2 6.18.58.1 / Python 3.12.3，`build/wsl/support-venv/bin/python -m pytest src/support -q` 退出0，28 passed；证据 tests/reports/wsl/support-session-unit.log。WSL source scripts/env-wsl.sh 后 src/web npm run build 退出0（3.93秒）。浏览器会话切换、刷新恢复与真实模型会话回归尚未验收，任务保持进行中。
+
+
+### 2026-11-20 T081 历史列表与恢复补充
+
+已实现 GET /api/support/sessions：仅返回当前认证用户最近100个有消息会话的 id/last_turn/turn_count，不包含正文。Nginx support.conf 增加列表/历史路由。前端历史选择器恢复最近100轮；sessionStorage 仅按用户保存当前会话ID，刷新后经认证读取服务端历史，不缓存消息正文。恢复的历史不重新展示可执行确认按钮。身份或会话变化通过版本标识丢弃过期聊天/历史响应；加购第二次确认前检查身份是否变化。
+
+验证：WSL `build/wsl/support-venv/bin/python -m pytest src/support -q` 退出0，29 passed（16.55秒），证据 tests/reports/wsl/support-session-list-unit.log；WSL source scripts/env-wsl.sh 后 src/web npm run build 退出0（3.78秒）。真实浏览器刷新/切换、Nginx运行配置和真实模型回归未运行，T081保持进行中。此前“尚未提供列表和刷新恢复”的实现状态由本条替代；300秒占用租约与历史保留周期问题仍开放。耗时未记录。
+
+
+2026-11-20 T081 浏览器验收补充：WSL `source scripts/env-wsl.sh; node tests/browser/support-sessions.mjs` 退出0；真实 Chromium + HTTP替身通过刷新恢复、新会话清空、两会话切换及无浏览器异常，截图 tests/reports/wsl/support-sessions/mobile.png。测试入口 tests/browser/support-sessions.mjs。不代表真实Java/模型/Nginx验收；当前WSL提示docker命令不可用，完整部署回归未运行。T081继续进行中。耗时未记录。
+
+Function calling 核查：agent.py 对 Decision、PlanDraft、Review 使用 with_structured_output(method='function_calling')；reasoning.py reason 使用 bind_tools(parallel_tool_calls=False) 并消费 reply.tool_calls，校验工具名和参数与批准计划一致。仅只读工具暴露给此模型选择步骤；写操作由持久化确认及业务权限校验控制。模型失败降级为 validated_plan_fallback，故不能把所有请求都称为真实模型函数调用；未配置密钥时不走模型。现有真实模型历史证据为 SUPPORT-REASONING-acceptance.md，本轮未重跑真实模型。
+
+
+2026-11-20 T081 后续加固：整轮会话执行改用Linux fcntl非阻塞文件锁，256固定分片，覆盖共享状态文件的单机进程；退出自动释放，不再按300秒接管。分片碰撞会保守返回409。旧busy_until列仅兼容保留。只支持Linux同机文件锁语义，不是跨主机HA方案。新增推理异常后释放锁的回归；确认/加购迟到结果与错误增加代际检查。
+验证：WSL pytest 30 passed（17.06秒），证据 tests/reports/wsl/support-session-lock-unit.log；前端构建退出0（4.45秒）；WSL source scripts/env-wsl.sh 后 node tests/browser/support-sessions.mjs 退出0，真实Chromium+HTTP替身验证刷新、新会话、切换及登录失效后迟到回复不进入游客会话。测试初次未携带失效事件身份，后按真实事件协议修正；登录对话框按Escape关闭后验证游客聊天。未运行真实Docker/模型链路。历史保留、备份恢复与真实部署门禁仍待办，T081进行中。耗时未记录。
+
+
+## T082 客服历史维护与恢复（2026-11-20）
+
+新增 src/support/maintenance.py（打入support镜像）。Linux命令示例：
+`python maintenance.py backup --state /data/support.sqlite --destination /backup/support-20261120.sqlite`
+`python maintenance.py prune --state /data/support.sqlite --before <Unix秒截止时间> --batch 1000`
+
+备份使用SQLite backup API、完整性检查、0600权限，拒绝覆盖文件。备份副本作废PENDING确认；保留已完成幂等结果及未知操作，不自动重试业务写。历史表新增created，旧记录从迁移时开始计时。清理每批最多10000条，只删除turns正文，不删除确认/审计。保留周期由部署方明确设定，本轮没有自动删除现有业务数据。
+
+恢复：停客服并保留原库，将副本恢复至新隔离路径，核对完整性、权限、会话归属和业务账本后再切换；备份后的业务写可能不在快照中，需对账，不能盲目重发。当前不提供自动覆盖线上库的restore命令。备份含私密正文，应限制访问并按部署要求加密存储，自动备份调度与生产恢复RTO/RPO尚未验收。
+
+AI，进行中；耗时未记录。WSL完整单测31项退出0；新增恢复测试覆盖历史恢复、已完成确认重放和分批正文清理，业务HTTP为替身。证据 tests/reports/wsl/support-maintenance-verify.log。Docker部署与真实业务灾难恢复未验收。
+
+
+2026-11-20 T083（AI，进行中）：客服就绪检查、请求关联日志与历史认证状态修复已实现；WSL32项通过，真实监控/故障演练待办。详见 [运行检查报告](../tests/reports/SUPPORT-operations.md)。耗时未记录。
+
+
+2026-11-20 T084（AI，进行中）：人工转接的幂等恢复。新增human_ops，每会话一条人工接管操作，调用前持久化键与原始原因；响应丢失/重启后保持参数一致并沿用原键，成功结果持久复用。同会话再次转人工复用原工单，独立新诉求使用新会话。普通已完成确认先返回DONE结果，再检查待执行确认有效期，避免旧回执不可查。未知确认写仍不自动重做。
+
+新增 src/support/test_handoff_recovery.py：故障HTTP模拟接单后响应丢失，重建Agent、改变用户措辞，再提交保持键与原因一致。真实SQLite状态、业务HTTP替身，不能替代真实Java/支付验收。证据 tests/reports/wsl/support-handoff-unit.log。耗时未记录。
+
+
+2026-11-20 T085（AI，进行中）：请求预算。每轮通过ContextVar设置45秒协作式预算并在结束复原；业务调用前拒绝过期请求，HTTP timeout取min(15秒,剩余时间)。意图/规划/工具选择/反思模型调用前后均检查截止，迟到模型结果不能触发后续写。model阶段日志仅有类型与耗时，无内容。预算不是硬中断：SDK在途调用、SQLite等待与清理可能超出45秒；尚未验证客户端断开传播和生产延迟SLO。
+
+WSL `build/wsl/support-venv/bin/python -m pytest src/support -q` 退出0，35 passed（19.41秒），证据 tests/reports/wsl/support-budget-unit.log。新增过期写零调用、迟到模型结果丢弃测试。Docker外部状态重查：Windows客户端已安装，但docker info提示dockerDesktopLinuxEngine管道不存在；WSL Ubuntu/docker-desktop发行版存在，Ubuntu未接通Docker。真实容器链路尚不可用，未以Windows测试替代WSL。耗时未记录。
+
+
+2026-11-20 T082 原子备份修订（AI，进行中）：先在目标同目录创建0600临时文件，快照/校验/fsync完成后硬链接发布，拒绝覆盖已有目标；Linux刷目录，失败清理临时文件。修复sqlite连接上下文仅提交却未关闭的资源泄漏（backup与prune显式closing）。新增 src/support/test_storage_atomic.py 验证发布失败无半成品及不覆盖。
+
+补充Windows Python3.14标准库单测2项通过（0.219秒），命令 python -m unittest discover -s src/support -p test_storage_atomic.py -v；不替代WSL验收。WSL探测进程27982已终止并报WSAETIMEDOUT，上一轮进程82844亦确认失败；本轮未再次启动完整业务测试。新原子备份与连接关闭改动尚待WSL验证，不计入历史35项已通过结果。耗时其他未记录。
+
+
+2026-11-20 T086：按已有SUPPORT-AGENT文档中的隔离管理员覆盖配置重跑，真实普通售后5组通过（support-business-documented-admin.log）；真实模型协议通过（support-model-recovered.log）；手机/桌面浏览器真实查询与人工工单通过（support-browser-recovered.log）。管理员凭据未修改。整体上线缺口见 [生产验收矩阵](../tests/reports/SUPPORT-production-matrix.md)，不能据本地测试宣称生产完成。耗时未记录。
+
+
+2026-11-20 T082：真实卷在线快照及隔离恢复通过，含跨用户404、历史列表、PENDING作废和0600；WSL命令退出0。测量和边界见 [恢复报告](../tests/reports/SUPPORT-restore.md)。生产RTO/RPO及远程备份仍未验收，任务保持进行中。
+
+
+2026-11-20 T083工具监控补充（AI，进行中）：ContextVar贯穿请求/模型/工具日志，工具记录白名单名称、执行状态与毫秒耗时，不含参数/响应；新增HTTP过载拒绝无业务调用、容量未误释放及日志关联/隐私测试。模型客户端输出上限1200 tokens（新配置尚需真实模型复验）。WSL pytest退出0，证据support-observation-unit.log。采集、告警与生产容量门禁仍待办，不能将结构化日志称为监控部署完成。skill补充真实测试入口和重启权限边界。耗时未记录。
+
+
+2026-11-20 T083/T086 新镜像复验：WSL仅build/up --no-deps support，保留卷和其他服务。新客服镜像健康（support-refresh-build.log）。真实日志关联（support-observation-real.json）、会话隔离（support-session-real.log的历史证据及本轮stdout）、模型计划/tool_calls/反思（support-reasoning-live.json）全部退出0。1200-token客户端配置真实模型运行通过。恢复测试新增已部署/app/maintenance.py与工作区字节一致断言；真实卷隔离恢复退出0，最终快照32.93毫秒、完整验证51.93毫秒，证据support-restore-real.json。不得将本机数字作为生产RTO承诺。采集告警、生产容量与云端门禁仍开放。耗时其他未记录。
+
+
+2026-11-20 T087（AI，进行中）：真实DeepSeek只读8并发突发，4个200且无业务error、4个429（56.83–61.05毫秒），成功3605.99–3995.32毫秒，随后恢复请求200。入口 tests/support_burst_live.py；证据support-burst-real.json/log。单次突发不是持续容量/SLA。当前WSL可用约1.37GB且swap近满，不冒进扩大模型并发。
+
+用户明确容量目标：50人同时等待Agent回复。当前4执行槽+立即拒绝不满足此目标；下一步实现有界排队与等待超时、逐档并发测量，再验证50等待者下延迟和拒绝率。目标是用户给定负载，不代表容量已达成；响应时间/SLA仍需定义。耗时未记录。
+
+
+2026-11-20 T087有界排队（AI，进行中）：POST客服改为异步受理，50总在途上限、4执行槽、40秒等待超时；额外请求429 QUEUE_FULL，排队超时503 QUEUE_TIMEOUT，Retry-After=1。排队不占同步业务线程，开始前检查连接；在途业务shield并等待实际结束再释放执行槽。执行阶段45秒协作预算与排队时间分开；不是硬实时90秒保证。单实例内存队列不持久，进程重启后客户端仍需查询原操作，不能自动重发写。
+
+WSL既有回归39项通过（33.12秒），support-queue-unit.log；新增真实ASGI 51请求测试1项通过（15.79秒），50排队超时+1超额拒绝，业务零调用，之后容量恢复，support-queue-boundary.log。尚未部署新排队镜像/测试50真实模型请求；Nginx单IP burst20及每用户20次/分钟仍独立约束，不得把ASGI测试称为50用户线上容量通过。耗时其他未记录。
+
+
+2026-11-20 T087真实50突发通过：50/50成功、0拒绝、恢复成功，P95约44.8秒、最大46.8秒。排队最终60秒、网关120秒及客服单IP burst60；每用户限流保留。详见 [50人报告](../tests/reports/SUPPORT-fifty.md)。这是单次突发，持续容量和响应时间SLA未验收，任务保持进行中。
+
+
+2026-11-20 T088（AI，进行中）：客户端取消后的并发配额。业务任务加入running_tasks强引用，任务完成回调负责释放执行/总受理配额，HTTP取消不再进入等待任务的可再次取消路径；生命周期退出等待在途任务。Compose stop_grace_period=120s，Uvicorn graceful timeout=110s。仍需实际容器取消/部署中断演练，不宣称硬终止保证。
+
+WSL `python -m pytest src/support/test_queue.py src/support/test_operations.py -q`（support-venv）退出0，5 passed（16.97秒），证据support-cancellation-unit.log；测试人为挂住业务线程，取消HTTP后断言仍占执行槽/任务，线程结束后恢复。Uvicorn --help确认参数支持，Compose config --quiet退出0。新取消/退出配置未部署，不归入此前50人测试的代码版本。耗时其他未记录。
+
+
+2026-11-20 T088真实容器演练通过：在途真实模型请求优雅停止退出0、重启历史保留，以及客户端断连后不重发且最终持久化1轮。详见 [生命周期报告](../tests/reports/SUPPORT-lifecycle.md)。不覆盖强杀/主机故障/写操作，生产目标仍未完成。耗时其他未记录。
+
+
+2026-11-20 T083内部采集指标（AI，进行中）：新增observability.py线程安全、固定基数Prometheus文本接口GET /metrics（内网，无公网路由）。mall_support_requests_total按status_class计数；mall_support_stage_seconds按request/queue/model/tool统计累计bucket、count/sum，进程重启清零。工具/模型失败耗时仍统计，队列耗时仅统计已开始执行者；超时/拒绝通过HTTP状态计数，不可误解为全量排队分布。Dockerfile纳入模块。
+
+WSL完整pytest退出0，42 passed（33.26秒），证据support-metrics-unit.log；含1000次并发计数与bucket累计正确性、非法stage拒绝。新版指标尚未部署/采集联调；采集平台和告警去向已询问用户，未擅发外部消息。耗时其他未记录。
+
+
+2026-11-20 T089（AI，进行中）：会话历史游标分页。GET /api/support/sessions/{id}支持before（正整数轮次ID）与limit（1..100默认100），返回turns.id字符串和next_before字符串或null，结果仍按时间正序；认证归属在分页前检查。使用session_id/id索引，按id反向游标读取，避免偏移分页随新消息移动。前端加载更早记录前置拼接，代际检查阻止跨会话响应，历史确认不恢复执行按钮。
+
+WSL pytest43项通过（34.66秒），证据support-history-pages-unit.log，含130轮跨页无重复、游标跨用户404和非法limit。前端构建尚在执行，新接口/UI尚未部署及真实浏览器分页未验收。耗时其他未记录。
+
+
+2026-11-20 T089真实浏览器分页验收：support/gateway新镜像部署健康，证据support-paging-deploy.log。WSL source scripts/env-wsl.sh 后 node tests/browser/support-history-pages-live.mjs 退出0；真实网关/Java认证/Python SQLite + Chromium验证首100轮、加载早30轮后总130轮、早期记录可见且无重复。截图support-history-pages/mobile.png，日志support-history-pages-real.log。130轮为新建专属测试用户的合成历史，直接参数绑定写入自有support-lab卷，不冒充真实模型对话/持续负载。未修改其他用户记录。任务分页功能验收完成；整体生产目标仍按矩阵未完成。耗时未记录。
+
+
+2026-11-20 T090（AI，进行中）：活跃状态库权限。首次SQLite写入前使用0600创建并fchmod已有库，默认/data目录0700，设置失败阻止初始化。Docker镜像默认目录亦0700。WSL完整pytest44项退出0（34.65秒），support-permissions-unit.log；新镜像部署健康，真实会话隔离退出0，容器stat验证/data=700 support、/data/support.sqlite=600 support，support-permissions-deploy.log。不等同磁盘加密或数据保留策略完成。
+
+用户明确最终部署到“现有商城云服务器”。后续核对既有云端配置/权限/资源和回滚条件，不新建无关服务或改动其他项目。监控平台选择尚未回复。耗时其他未记录。
+
+
+2026-11-20 T091：云端迁移只读核对001–013匹配，仅缺014；已生成固定镜像候选包与SHA256清单，工具镜像014核验一致。见 [候选包报告](../tests/reports/SUPPORT-release-candidate.md)，未上传/迁移/切流。耗时未记录。
+
+
+2026-11-20 T074/T091：用户授权后已发布客服。首次IP冲突导致网关中断与回退失败，修正support静态.20后新服务健康；014已应用。云端Linux HTTPS功能检查通过，外部本机连接重置尚未验收。完整经过和证据见 [云端发布报告](../tests/reports/SUPPORT-cloud-release.md)。整体生产目标未完成，耗时按报告边界。
+
+
+2026-11-20 T083云端巡检（AI，进行中）：新增scripts/support-health-probe.py与systemd service/timer，云端部署到/usr/local/libexec/seckill-mall（脚本无密钥），DynamicUser/私有状态目录/只读系统保护/64MiB限制。约30秒检查内网ready/metrics，未就绪、无模型、指标异常或区间5xx增量>=3记录结构化异常；不读取聊天正文，不通知外部。
+
+WSL tests/test_support_probe.py 单测退出0；云端systemd-analyze verify通过，timer active、service Result=success，journal健康。手工负向不可达地址报告PROBE_UNAVAILABLE，真实服务未中断。证据SUPPORT-cloud-probe.json。当前不覆盖HTTP200业务error、外部TLS探针、历史保留/异地备份和人工告警送达；不能称完整告警验收完成。用户监控平台选择仍待回复。耗时未记录。
+
+
+2026-11-20 T083业务失败监控（AI，进行中）：新增mall_support_failures_total固定kind=business/model/tool，HTTP200且error=true也计业务失败；模型降级和工具失败分开计数。巡检按业务失败增量>=3报告BUSINESS_ERRORS_INCREASE，计数重置兼容。WSL src/support + tests/test_support_probe.py 完整47项通过（26.77秒），support-business-metrics-unit.log，含HTTP200业务失败计数与无5xx时巡检异常判定。新指标/巡检逻辑尚未重新发布到云端，不能视为线上已覆盖；原巡检仍健康。耗时其他未记录。
+
+
+2026-11-20 T083补丁线上核对：support当前镜像99c142a01160健康、巡检timer active/service success；业务失败指标已部署，真实模型+指标存在性复验通过，SUPPORT-cloud-business-metrics-release.json与smoke.json。更新前状态快照保留，order/gateway未重建。
+
+T092：用户明确两个站点浏览器均正常。WSL Chromium通过SSH SOCKS在真实HTTPS域名验收：保持证书校验、Cookie HttpOnly/Secure/Strict、登录JSON无Bearer、模型查询与刷新历史通过，support-cloud-cookie/result.json及log。临时SSH私钥Linux权限副本已在finally清理，不输出或存入报告。直连测试网络reset仍有诊断证据，不再视为全局站点不可用。
+
+T093：用户明确聊天正文保留30天、告警走企业微信/飞书（具体类型待答）。已部署30天活跃turns小时清理timer，分批1000最多100批，未完成积压下次处理；确认/幂等/工单不删除。WSL边界和EXECUTING保留测试通过，support-retention-unit.log；云端timer active、service success，SUPPORT-cloud-retention.json。备份历史正文仍可能保留，备份生命周期/异地加密另待定义。机器人地址未配置，未向外发送消息。耗时未记录。
+
+
+2026-11-20 T094（AI，进行中）：scripts/support_alerts.py支持企业微信/飞书文本协议、飞书可选时间戳签名、HTTPS平台域名限制及拒绝重定向；通知状态机具10分钟同类冷却、恢复立即通知、发送失败不记送达并冷却重试。只发送固定异常分类，不含用户/订单/令牌。飞书协议依据官方 https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot；企业微信官方文档工具访问失败，必须在实际机器人联调核对成功码，不能声称已官方联调。
+
+发送替身测试覆盖冷却/恢复/失败及payload签名结构，WSL tests/test_support_alerts.py退出0，support-alerts-final.log。无外部消息发送；尚未接入巡检、没有机器人地址/签名配置，平台具体选择待用户回复。真实送达与恢复通知仍未验收。耗时未记录。
+
+
+2026-11-20 T094：用户已选企业微信，并表示会把已有Webhook填入服务器私有文件。/opt/seckill-mall/deploy/.support-alert.json已创建0600占位，未覆盖已有配置。巡检已通过LoadCredential安全加载，support_alerts.py随probe部署；健康/探测不可用均进入可持久化通知状态机，发送失败单独反映，不输出地址/密钥。WSL专项5项通过（0.99秒），support-notification-integration-unit.log。云端timer active/service success；仅检查配置布尔值，Webhook当前仍空（SUPPORT-cloud-notification-config.json），因此没有发送消息、真实告警/恢复送达仍未验收。原巡检继续工作。耗时未记录。
+
+
+2026-11-21 T094完成：安全检查企业微信私有配置已填、0600；真实发送两条标明演练的消息，平台均返回errcode=0，重复请求COOLDOWN、恢复RECOVERY_SENT，证据SUPPORT-wecom-live.json。正式systemd巡检读取凭据运行success，healthy=true、notification=NO_CHANGE；order/support/gateway healthy。无真实故障注入、无密钥输出，不声称人工已读。本轮目标按当前约定基线完成，决策和边界见SUPPORT-production-audit.md。耗时未记录。
+
+2026-11-25 未发布：新增mall-knowledge项目技能、季度销售示例文档及离线全文检索基础；未部署或接入线上Agent。
+
+2026-11-25 未发布：新增季度销售演示PDF及逐页提取/独立检索验证，6项WSL测试通过，未上线。
+
+2026-11-25 未发布记录：客服知识检索功能已部署现有云端，支持公开/内部资料隔离及PDF来源引用；60项WSL、真实模型/浏览器和50请求一批验证通过；真实销售报表与生成式摘要尚未实现。
+
+- 2026-11-25 T100未发布：优化检索词与模型证据核验，新增历史引用权限/撤回/时效重检，明确拒绝演示时禁止检索示例资料；生产发布及验收仍进行中。
+
+- 2026-11-26 T100：知识库增强候选已发布，支持证据核验、多轮追问、文档时效/撤回及历史权限复核；公网3条问答通过，备份和巡检定时任务升级成功。生产专项最终审计仍进行中。
+
+- 2026-11-26 T100：知识库生产增强与单机50在途验收完成，103项WSL、220题来源评测、公网638次持续请求、实际备份恢复及运行审计通过；限制及历史异常见KNOWLEDGE-production-acceptance.md。
+
+- 2026-11-26 T101：新增客服Agent面试考查Markdown，包含实际实现、40道问答、现场考题及评价标准，并标注未实现能力和实测边界。
+
+- 2026-11-30 T102：新增mall-coupons项目技能与实施参考，登记优惠券发放、抢券、结算核销及退款一致性方案；功能尚未实现。
+
+- 未发布 T103：新增优惠金额及明细尾差计算组件，优惠券完整业务接入进行中。
+
+### 未发布补充：优惠券管理查询
+- 新增管理员模板/活动ID游标分页和模板范围详情，数值字符串化；WSL权限与分页测试通过，优惠券完整功能仍在开发。
+
+### 未发布补充：秒杀优惠券链路开发
+- 新增019选券快照与活动价报价，秒杀建单金额快照及锁券、失败补偿、支付核销和关闭退券接入；真实全链路验收尚未完成。
+
+### 未发布补充：优惠券真实MQ验收
+- 新增WSL真实C++ relay/Broker/Java发券探针，验证提交后ACK丢失实际重投不重复发券及缓存终态收敛；不代表HTTP/前端/容量验收完成。
+
+### 未发布补充：优惠券用户页面
+- 新增领券中心、本人钱包与到账通知，领取未知结果保持原请求；普通结算展示可用/不可用券及后端试算抵扣，账号菜单增加入口。WSL构建与浏览器fixture验证通过，尚未生产发布。
+
+### 未发布补充：优惠券运营页面
+- 新增模板/活动发布停止、定向批次结果及续跑页面，金额转换保持整数分精度。WSL构建、浏览器fixture与真实数据库批次幂等探针通过。
+
+### 未发布补充：秒杀选券界面
+- 抢购确认弹窗接入活动价选券、优惠/应付及不可用原因，前置HTTP未知时跨刷新保持原请求选券快照；WSL构建及隔离浏览器回归通过。
+
+### 未发布补充：全量最优券推荐
+- 按全部本人有效券实际可减金额推荐，支持商品/分类范围及秒杀限制，首屏默认应用且可手动不用券；真实52券跨页排名、WSL完整Java和浏览器回归通过。
+
+### 未发布补充：客服本人优惠券查询
+- 新增只读钱包工具及明确本人券查询意图/计划/答复路由；工具与推理回归、隔离会话测试通过，真实后端联调仍待完成。

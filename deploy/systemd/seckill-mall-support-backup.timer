@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily seckill mall support state snapshot
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=60s
+Unit=seckill-mall-support-backup.service
+
+[Install]
+WantedBy=timers.target

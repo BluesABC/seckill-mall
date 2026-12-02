@@ -23,3 +23,11 @@ tests/reports/wsl/t048-sustained-client-checkpoint.json
 deploy/secrets/
 **/apiclient_key.pem
 **/*_private_key.pem
+
+# 由知识质量门禁生成的发布包，不提交模型评测正文或索引二进制
+deploy/knowledge-release/
+
+# 本地个人产出、临时脚本与记忆索引不进入公开仓库（含简历等个人信息）
+output/
+tmp/
+.memsearch/

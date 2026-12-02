@@ -7,9 +7,13 @@ COPY scripts/data.py scripts/data.py
 COPY scripts/reconcile.py scripts/reconcile.py
 COPY scripts/reconcile-payments.py scripts/reconcile-payments.py
 COPY scripts/reconcile-shop.py scripts/reconcile-shop.py
+COPY scripts/audit-coupons.py scripts/audit-coupons.py
+COPY scripts/audit-coupon-cross-store.py scripts/audit-coupon-cross-store.py
+COPY scripts/coupon-ledger-audit.lua scripts/coupon-ledger-audit.lua
 COPY scripts/repair-missing-shipping-demo.py scripts/repair-missing-shipping-demo.py
 COPY scripts/sql scripts/sql
 COPY scripts/seed-storefront.py scripts/seed-storefront.py
+COPY scripts/seed-coupons-demo.py scripts/seed-coupons-demo.py
 COPY scripts/renew-demo.py scripts/renew-demo.py
 COPY src/seckill/lua src/seckill/lua
 ENV MALL_DB_HOST=mysql MALL_DB_PORT=3306 MALL_DB_NAME=seckill_mall MALL_DB_USER=mall MALL_REDIS_URL=redis://redis:6379/0

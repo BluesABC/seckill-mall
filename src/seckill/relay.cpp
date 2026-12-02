@@ -11,6 +11,30 @@
 #include <cstdint>
 #include <iostream>
 namespace mall {
+RelayResult PendingRelay::drainCoupons(Redis &redis,mq::Publisher &publisher,
+                                      const std::string &ledger,const std::string &cursor,int count){
+  if(count<1||count>1000)throw std::invalid_argument("Coupon relay batch out of range");
+  auto scan=redis.command({"HSCAN",ledger,cursor,"MATCH","pending:*","COUNT",std::to_string(count)});
+  if(scan->type!=REDIS_REPLY_ARRAY||scan->elements!=2||scan->element[1]->type!=REDIS_REPLY_ARRAY||scan->element[1]->elements%2)throw RedisFailure("Invalid coupon pending scan");
+  RelayResult result;result.cursor=text(scan->element[0]);
+  auto fields=scan->element[1];
+  for(size_t i=0;i<fields->elements&&result.scanned<count;i+=2){
+    ++result.scanned;auto field=text(fields->element[i]);auto reservation=field.substr(8);
+    auto event=nlohmann::json::parse(text(fields->element[i+1]));
+    if(event.at("schemaVersion")!=1||event.at("eventType")!="COUPON_RESERVED"||event.at("eventId")!=reservation||event.at("reservationId")!=reservation)throw RedisFailure("Invalid coupon event retained");
+    auto reserved=redis.eval(coupon_send_,{ledger},{reservation,event.at("epoch").get<std::string>(),"10000"});
+    if(reserved->type!=REDIS_REPLY_ARRAY||reserved->elements<1)throw RedisFailure("Coupon send lease failed");
+    auto code=text(reserved->element[0]);
+    if(code=="WAIT"||code=="FINISHED")continue;
+    if(code!="SEND"||reserved->elements!=2)throw RedisFailure("Coupon send lease conflict");
+    mq::Message message{reservation,topic_,"coupon:"+event.at("campaignId").get<std::string>(),text(reserved->element[1])};
+    auto sent=publisher.publish(message);
+    if(sent.outcome==mq::PublishOutcome::confirmed)++result.confirmed;
+    else if(sent.outcome==mq::PublishOutcome::unknown)++result.unknown;
+    else ++result.rejected;
+  }
+  return result;
+}
 RelayResult PendingRelay::drain(Redis &redis, mq::Publisher &publisher,
                                 const std::string &ledger,
                                 const std::string &cursor, int count) {

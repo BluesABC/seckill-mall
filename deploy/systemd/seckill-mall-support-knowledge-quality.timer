@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily mall knowledge quality sample
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=120
+Unit=seckill-mall-support-knowledge-quality.service
+
+[Install]
+WantedBy=timers.target

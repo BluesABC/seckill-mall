@@ -1,0 +1,133 @@
+/* 登录及账号操作共享字段、按钮与分区间距。 */
+.dialog.account-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(500px, calc(100% - 32px));
+  max-height: min(90dvh, 760px);
+  padding: clamp(24px, 5vw, 42px);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.account-dialog h2 {
+  padding-inline-end: 36px;
+  margin: 0 0 12px;
+  line-height: 1.15;
+}
+
+.account-dialog .eyebrow {
+  padding-inline-end: 44px;
+  margin: 0 0 12px;
+}
+
+.account-dialog > .muted {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.account-dialog .dialog-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #dedede;
+  border-radius: 50%;
+}
+
+.account-dialog form,
+.account-recovery-page form {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 0;
+}
+
+.account-dialog form label,
+.account-recovery-page form label {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.account-dialog form input,
+.account-recovery-page form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+
+.account-dialog :is(.button, .secondary),
+.account-actions .secondary,
+.account-recovery-page .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.account-dialog .secondary,
+.account-actions .secondary {
+  border: 1px solid #b9b9b9;
+}
+
+.account-dialog > :is(.button, .secondary),
+.account-recovery-page > .underlink {
+  margin-top: 16px;
+}
+
+.account-dialog .underlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+  margin: 0;
+  padding: 6px 0;
+  text-align: left;
+}
+
+.account-dialog form > .underlink {
+  margin-top: -8px;
+}
+
+.account-dialog > .underlink {
+  margin-top: 12px;
+}
+
+.account-alternatives {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  margin-top: 20px;
+  border-top: 1px solid #dedede;
+}
+
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.account-dialog [role="alert"],
+.account-dialog [role="status"] {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.account-recovery-page {
+  max-width: 500px;
+  margin-inline: auto;
+}

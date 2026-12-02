@@ -2,6 +2,8 @@ package com.seckillmall.order.business;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.ResponseCookie;
 import java.util.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
@@ -41,14 +43,65 @@ public class Api {
     return sessions.register(b, r.getRemoteAddr());
   }
   @PostMapping("/api/auth/login")
-  public Object login(@RequestBody JsonNode b, HttpServletRequest r) {
-    return sessions.login(b, r.getRemoteAddr());
+  public Object login(@RequestBody JsonNode b, HttpServletRequest r, HttpServletResponse response) {
+    if ("1".equals(r.getHeader("X-Mall-Browser")) && !r.isSecure())
+      throw new Fault(400, "HTTPS_REQUIRED");
+    var session = sessions.login(b, r.getRemoteAddr());
+    if (!browserSession(r))
+      return session;
+    var data = new HashMap<>(session);
+    String id = UUID.randomUUID().toString().replace("-", "");
+    String token = data.remove("token").toString();
+    data.put("browserSessionId", id);
+    sessionCookie(response, id + "." + token, 7200);
+    return data;
   }
   @PostMapping("/api/auth/logout")
-  public Object logout(HttpServletRequest r) {
+  public Object logout(HttpServletRequest r, HttpServletResponse response) {
     identity(r);
     sessions.logout(r.getHeader("Authorization"));
+    clearBrowserSession(r, response);
     return Map.of("status", "LOGGED_OUT");
+  }
+  @PostMapping("/api/auth/logout-all")
+  public Object logoutAll(HttpServletRequest r, HttpServletResponse response) {
+    sessions.logoutAll(r.getHeader("Authorization"));
+    clearBrowserSession(r, response);
+    return Map.of("status", "LOGGED_OUT");
+  }
+  @PostMapping("/api/auth/password")
+  public Object changePassword(@RequestBody JsonNode body, HttpServletRequest r, HttpServletResponse response) {
+    sessions.changePassword(r.getHeader("Authorization"), body);
+    clearBrowserSession(r, response);
+    return Map.of("status", "PASSWORD_CHANGED");
+  }
+  @GetMapping("/api/auth/mfa")
+  public Object mfaStatus(HttpServletRequest r) {
+    if (!r.isSecure()) throw new Fault(400, "HTTPS_REQUIRED");
+    return sessions.mfaStatus(r.getHeader("Authorization"));
+  }
+  @PostMapping("/api/auth/mfa/enroll")
+  public Object beginMfa(@RequestBody JsonNode body, HttpServletRequest r) {
+    if (!r.isSecure()) throw new Fault(400, "HTTPS_REQUIRED");
+    return sessions.enrollMfa(r.getHeader("Authorization"), body, false);
+  }
+  @PostMapping("/api/auth/mfa/confirm")
+  public Object confirmMfa(@RequestBody JsonNode body, HttpServletRequest r, HttpServletResponse response) {
+    if (!r.isSecure()) throw new Fault(400, "HTTPS_REQUIRED");
+    var result = sessions.enrollMfa(r.getHeader("Authorization"), body, true);
+    clearBrowserSession(r, response);
+    return result;
+  }
+  private static boolean browserSession(HttpServletRequest r) {
+    return r.isSecure() && "1".equals(r.getHeader("X-Mall-Browser"));
+  }
+  private static void clearBrowserSession(HttpServletRequest r, HttpServletResponse response) {
+    if (browserSession(r))
+      sessionCookie(response, "", 0);
+  }
+  static void sessionCookie(HttpServletResponse response, String value, int maxAge) {
+    response.addHeader("Set-Cookie", ResponseCookie.from("__Host-mall", value)
+        .secure(true).httpOnly(true).sameSite("Strict").path("/").maxAge(maxAge).build().toString());
   }
   /** 只返回当前登录账号的公开资料字段。 */
   @GetMapping("/api/auth/profile")

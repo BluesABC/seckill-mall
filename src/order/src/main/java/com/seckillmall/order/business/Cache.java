@@ -24,7 +24,7 @@ public final class Cache {
     this.redis = redis;
     this.mapper = mapper;
     this.prefix = prefix;
-    for (String name : List.of("preload", "mark_request", "mark_order", "release")) {
+    for (String name : List.of("preload", "mark_request", "mark_order", "release", "coupon_result")) {
       try {
         scripts.put(name, Files.readAllBytes(Path.of(directory, name + ".lua")));
       } catch (Exception e) {

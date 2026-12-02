@@ -8,16 +8,38 @@
   "servers": [
     {
       "url": "http://localhost:18080",
-      "description": "本地 Nginx 网关（唯一对外端口）"
+      "description": "本地 HTTP 演示网关"
+    },
+    {
+      "url": "https://127.0.0.1:18443",
+      "description": "可选 HTTPS 网关"
     }
   ],
   "tags": [
-    { "name": "auth", "description": "账号与会话（Java 8082）" },
-    { "name": "goods", "description": "商品目录与活动（Java 8082）" },
-    { "name": "seckill", "description": "秒杀核心（C++ 8083）：验证码/令牌/预扣" },
-    { "name": "order", "description": "订单查询与 MOCK 支付（Java 8082）" },
-    { "name": "admin", "description": "后台管理（ADMIN 角色）" },
-    { "name": "health", "description": "健康检查与指标" }
+    {
+      "name": "auth",
+      "description": "账号与会话（Java 8082）"
+    },
+    {
+      "name": "goods",
+      "description": "商品目录与活动（Java 8082）"
+    },
+    {
+      "name": "seckill",
+      "description": "秒杀核心（C++ 8083）：验证码/令牌/预扣"
+    },
+    {
+      "name": "order",
+      "description": "订单查询与 MOCK 支付（Java 8082）"
+    },
+    {
+      "name": "admin",
+      "description": "后台管理（ADMIN 角色）"
+    },
+    {
+      "name": "health",
+      "description": "健康检查与指标"
+    }
   ],
   "components": {
     "securitySchemes": {
@@ -32,28 +54,73 @@
       "Error": {
         "type": "object",
         "properties": {
-          "code": { "type": "string", "example": "RATE_LIMITED" },
-          "message": { "type": "string", "example": "请求过于频繁" },
-          "traceId": { "type": "string", "example": "trace-123" },
-          "retryable": { "type": "boolean", "example": true }
+          "code": {
+            "type": "string",
+            "example": "RATE_LIMITED"
+          },
+          "message": {
+            "type": "string",
+            "example": "请求过于频繁"
+          },
+          "traceId": {
+            "type": "string",
+            "example": "trace-123"
+          },
+          "retryable": {
+            "type": "boolean",
+            "example": true
+          }
         },
-        "required": ["code", "message"]
+        "required": [
+          "code",
+          "message"
+        ]
       },
       "Credentials": {
         "type": "object",
-        "required": ["username", "password"],
+        "required": [
+          "username",
+          "password"
+        ],
         "properties": {
-          "username": { "type": "string", "example": "tester01", "description": "3–64位ASCII字母/数字/下划线/连字符" },
-          "password": { "type": "string", "example": "Password123!", "description": "至少12字符，UTF-8至多72字节" }
+          "username": {
+            "type": "string",
+            "example": "tester01",
+            "description": "3–64位ASCII字母/数字/下划线/连字符"
+          },
+          "password": {
+            "type": "string",
+            "example": "Password123!",
+            "description": "至少12字符，UTF-8至多72字节"
+          }
         }
       },
       "LoginResponse": {
         "type": "object",
         "properties": {
-          "token": { "type": "string", "example": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" },
-          "userId": { "type": "string", "example": "1" },
-          "role": { "type": "string", "enum": ["USER", "ADMIN"] },
-          "expiresAtMs": { "type": "string", "example": "1791792000000" }
+          "token": {
+            "type": "string",
+            "description": "显式 Bearer 登录时返回"
+          },
+          "browserSessionId": {
+            "type": "string",
+            "description": "HTTPS 浏览器登录时返回，与 HttpOnly Cookie 配对"
+          },
+          "userId": {
+            "type": "string",
+            "example": "1"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "ADMIN"
+            ]
+          },
+          "expiresAtMs": {
+            "type": "string",
+            "example": "1791792000000"
+          }
         }
       }
     },
@@ -62,94 +129,175 @@
         "description": "业务错误",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" }
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       }
     }
   },
-  "security": [{ "bearerAuth": [] }],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
   "paths": {
     "/api/auth/register": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "security": [],
         "summary": "注册（固定 USER 角色）",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "注册成功",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/LoginResponse" },
-                "example": { "token": "0123...", "userId": "1", "role": "USER", "expiresAtMs": "1791792000000" }
+                "example": {
+                  "userId": "1",
+                  "username": "tester01",
+                  "role": "USER"
+                }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/auth/login": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "security": [],
         "summary": "登录",
+        "description": "已启用二次验证的管理员提交 mfaCode。HTTPS 浏览器发送 X-Mall-Browser: 1，成功响应设置 __Host-mall Cookie。",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Credentials"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "mfaCode": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "登录成功",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/LoginResponse" },
-                "example": { "token": "0123...", "userId": "1", "role": "USER", "expiresAtMs": "1791792000000" }
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                },
+                "example": {
+                  "token": "0123...",
+                  "userId": "1",
+                  "role": "USER",
+                  "expiresAtMs": "1791792000000"
+                }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "409": {
+            "description": "管理员需要二次验证（MFA_REQUIRED）"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/auth/me": {
       "get": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "当前用户",
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
-                "schema": { "type": "object", "properties": { "userId": { "type": "string" }, "role": { "type": "string" } } },
-                "example": { "userId": "1", "role": "USER" }
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "userId": "1",
+                  "role": "USER"
+                }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/auth/logout": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "退出登录（撤销当前会话）",
         "responses": {
           "200": {
             "description": "成功",
-            "content": { "application/json": { "example": { "status": "LOGGED_OUT" } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "LOGGED_OUT"
+                }
+              }
+            }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/goods": {
       "get": {
-        "tags": ["goods"],
+        "tags": [
+          "goods"
+        ],
         "security": [],
         "summary": "展示 SKU 列表（最多 100）",
         "responses": {
@@ -159,28 +307,95 @@
               "application/json": {
                 "example": {
                   "items": [
-                    { "goodsId": "108", "skuId": "141", "title": "AERO/01 · 轻量跑鞋", "description": "轻量鞋款", "imageUrl": "/assets/shoe-run-v1.webp", "priceFen": "89900", "sizeEu": "42", "category": "跑步", "colorway": "白 / 荧光黄" }
+                    {
+                      "goodsId": "108",
+                      "skuId": "141",
+                      "title": "AERO/01 · 轻量跑鞋",
+                      "description": "轻量鞋款",
+                      "imageUrl": "/assets/shoe-run-v1.webp",
+                      "priceFen": "89900",
+                      "sizeEu": "42",
+                      "category": "跑步",
+                      "colorway": "白 / 荧光黄"
+                    }
                   ]
                 }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/goods/catalog": {
       "get": {
-        "tags": ["goods"],
+        "tags": [
+          "goods"
+        ],
         "security": [],
         "summary": "公共商品目录（服务端分页/搜索/筛选/排序）",
         "parameters": [
-          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "标题/描述关键词，最多80字符" },
-          { "name": "category", "in": "query", "schema": { "type": "string", "enum": ["跑步", "篮球", "休闲", "训练"] } },
-          { "name": "maxPriceFen", "in": "query", "schema": { "type": "string" } },
-          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["featured", "low", "high"], "default": "featured" } },
-          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 }, "description": "从0起" },
-          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 12, "maximum": 48 } }
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "标题/描述关键词，最多80字符"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "跑步",
+                "篮球",
+                "休闲",
+                "训练"
+              ]
+            }
+          },
+          {
+            "name": "maxPriceFen",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "featured",
+                "low",
+                "high"
+              ],
+              "default": "featured"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "description": "从0起"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 12,
+              "maximum": 48
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -189,7 +404,18 @@
               "application/json": {
                 "example": {
                   "items": [
-                    { "goodsId": "108", "skuId": "141", "title": "AERO/01 · 轻量跑鞋", "description": "轻量鞋款", "imageUrl": "/assets/shoe-run-v1.webp", "priceFen": "89900", "sizeEu": "42", "category": "跑步", "colorway": "白 / 荧光黄", "unallocatedStock": "30" }
+                    {
+                      "goodsId": "108",
+                      "skuId": "141",
+                      "title": "AERO/01 · 轻量跑鞋",
+                      "description": "轻量鞋款",
+                      "imageUrl": "/assets/shoe-run-v1.webp",
+                      "priceFen": "89900",
+                      "sizeEu": "42",
+                      "category": "跑步",
+                      "colorway": "白 / 荧光黄",
+                      "unallocatedStock": "30"
+                    }
                   ],
                   "page": 0,
                   "size": 12,
@@ -199,71 +425,173 @@
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/goods/{id}": {
       "get": {
-        "tags": ["goods"],
+        "tags": [
+          "goods"
+        ],
         "security": [],
         "summary": "商品详情（该商品全部 SKU）",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "goodsId" }
-        ],
-        "responses": {
-          "200": {
-            "description": "成功",
-            "content": { "application/json": { "example": { "items": [ { "skuId": "141", "sizeEu": "42", "priceFen": "89900" } ] } } }
-          },
-          "default": { "$ref": "#/components/responses/Error" }
-        }
-      }
-    },
-    "/api/activities": {
-      "get": {
-        "tags": ["goods"],
-        "security": [],
-        "summary": "活动列表（READY/ACTIVE/ENDED）",
-        "responses": {
-          "200": {
-            "description": "成功",
-            "content": { "application/json": { "example": { "items": [ { "activityId": "1", "skuId": "1", "name": "首发抢购", "startsAtMs": "1791792000000", "endsAtMs": "1791795600000", "priceFen": "89900", "initialStock": "60", "availableStock": "58" } ] } } }
-          },
-          "default": { "$ref": "#/components/responses/Error" }
-        }
-      }
-    },
-    "/api/seckill/info": {
-      "get": {
-        "tags": ["seckill"],
-        "security": [],
-        "summary": "查询活动与商品（预热账本）",
-        "parameters": [
-          { "name": "activityId", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "skuId", "in": "query", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "goodsId"
+          }
         ],
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
-                "example": { "activityId": "1", "skuId": "1", "title": "活动商品", "priceFen": "1990", "startsAtMs": "1791792000000", "endsAtMs": "1791795600000", "serverTimeMs": "1791792000100", "state": "ACTIVE", "stockAvailable": true }
+                "example": {
+                  "items": [
+                    {
+                      "skuId": "141",
+                      "sizeEu": "42",
+                      "priceFen": "89900"
+                    }
+                  ]
+                }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/activities": {
+      "get": {
+        "tags": [
+          "goods"
+        ],
+        "security": [],
+        "summary": "活动列表（READY/ACTIVE/ENDED）",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "activityId": "1",
+                      "skuId": "1",
+                      "name": "首发抢购",
+                      "startsAtMs": "1791792000000",
+                      "endsAtMs": "1791795600000",
+                      "priceFen": "89900",
+                      "initialStock": "60",
+                      "availableStock": "58"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/seckill/info": {
+      "get": {
+        "tags": [
+          "seckill"
+        ],
+        "security": [],
+        "summary": "查询活动与商品（预热账本）",
+        "parameters": [
+          {
+            "name": "activityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skuId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "activityId": "1",
+                  "skuId": "1",
+                  "title": "活动商品",
+                  "priceFen": "1990",
+                  "startsAtMs": "1791792000000",
+                  "endsAtMs": "1791795600000",
+                  "serverTimeMs": "1791792000100",
+                  "state": "ACTIVE",
+                  "stockAvailable": true
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/seckill/captcha": {
       "get": {
-        "tags": ["seckill"],
+        "tags": [
+          "seckill"
+        ],
         "summary": "获取验证码（image 或 accessible 模式）",
         "parameters": [
-          { "name": "activityId", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "skuId", "in": "query", "required": true, "schema": { "type": "string" } },
-          { "name": "mode", "in": "query", "schema": { "type": "string", "enum": ["image", "accessible"], "default": "image" } }
+          {
+            "name": "activityId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skuId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "image",
+                "accessible"
+              ],
+              "default": "image"
+            }
+          }
         ],
         "responses": {
           "200": {
@@ -271,19 +599,37 @@
             "content": {
               "application/json": {
                 "examples": {
-                  "image": { "value": { "captchaId": "096d738a-58f8-40e1-a915-87788d02092f", "mode": "image", "imageDataUrl": "data:image/png;base64,...", "expiresAtMs": "1791792060000" } },
-                  "accessible": { "value": { "captchaId": "096d738a-58f8-40e1-a915-87788d02092f", "mode": "accessible", "challengeText": "请计算 38 加 61，并输入得数。", "expiresAtMs": "1791792060000" } }
+                  "image": {
+                    "value": {
+                      "captchaId": "096d738a-58f8-40e1-a915-87788d02092f",
+                      "mode": "image",
+                      "imageDataUrl": "data:image/png;base64,...",
+                      "expiresAtMs": "1791792060000"
+                    }
+                  },
+                  "accessible": {
+                    "value": {
+                      "captchaId": "096d738a-58f8-40e1-a915-87788d02092f",
+                      "mode": "accessible",
+                      "challengeText": "请计算 38 加 61，并输入得数。",
+                      "expiresAtMs": "1791792060000"
+                    }
+                  }
                 }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/seckill/token": {
       "post": {
-        "tags": ["seckill"],
+        "tags": [
+          "seckill"
+        ],
         "summary": "兑换双凭证（验证码核销，不扣库存）",
         "requestBody": {
           "required": true,
@@ -291,13 +637,35 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["activityId", "skuId", "requestId", "captchaId", "captchaAnswer"],
+                "required": [
+                  "activityId",
+                  "skuId",
+                  "requestId",
+                  "captchaId",
+                  "captchaAnswer"
+                ],
                 "properties": {
-                  "activityId": { "type": "string", "example": "1" },
-                  "skuId": { "type": "string", "example": "1" },
-                  "requestId": { "type": "string", "example": "43c05877-35b9-485e-a1fd-cf20551223e0" },
-                  "captchaId": { "type": "string", "example": "096d738a-58f8-40e1-a915-87788d02092f" },
-                  "captchaAnswer": { "type": "string", "example": "123456", "description": "1–6位数字" }
+                  "activityId": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "skuId": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "example": "43c05877-35b9-485e-a1fd-cf20551223e0"
+                  },
+                  "captchaId": {
+                    "type": "string",
+                    "example": "096d738a-58f8-40e1-a915-87788d02092f"
+                  },
+                  "captchaAnswer": {
+                    "type": "string",
+                    "example": "123456",
+                    "description": "1–6位数字"
+                  }
                 }
               }
             }
@@ -308,17 +676,26 @@
             "description": "成功",
             "content": {
               "application/json": {
-                "example": { "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0", "activityToken": "<captchaId>.<64位hex>", "captchaToken": "<64位hex>", "expiresAtMs": "1791792060000" }
+                "example": {
+                  "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0",
+                  "activityToken": "<captchaId>.<64位hex>",
+                  "captchaToken": "<64位hex>",
+                  "expiresAtMs": "1791792060000"
+                }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/seckill/buy": {
       "post": {
-        "tags": ["seckill"],
+        "tags": [
+          "seckill"
+        ],
         "summary": "提交抢购（预扣，202 表示已落盘）",
         "requestBody": {
           "required": true,
@@ -326,13 +703,32 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["activityId", "skuId", "requestId", "captchaToken", "activityToken"],
+                "required": [
+                  "activityId",
+                  "skuId",
+                  "requestId",
+                  "captchaToken",
+                  "activityToken"
+                ],
                 "properties": {
-                  "activityId": { "type": "string", "example": "1" },
-                  "skuId": { "type": "string", "example": "1" },
-                  "requestId": { "type": "string", "example": "43c05877-35b9-485e-a1fd-cf20551223e0" },
-                  "captchaToken": { "type": "string" },
-                  "activityToken": { "type": "string" }
+                  "activityId": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "skuId": {
+                    "type": "string",
+                    "example": "1"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "example": "43c05877-35b9-485e-a1fd-cf20551223e0"
+                  },
+                  "captchaToken": {
+                    "type": "string"
+                  },
+                  "activityToken": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -343,44 +739,99 @@
             "description": "预扣已落盘（不承诺订单已创建）",
             "content": {
               "application/json": {
-                "example": { "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0", "reservationId": "04a7fd99-bdf0-4c3c-a16a-983bc96e3db3", "requestState": "RESERVED", "statusUrl": "/api/order/status?activityId=1&skuId=1&requestId=43c05877-35b9-485e-a1fd-cf20551223e0" }
+                "example": {
+                  "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0",
+                  "reservationId": "04a7fd99-bdf0-4c3c-a16a-983bc96e3db3",
+                  "requestState": "RESERVED",
+                  "statusUrl": "/api/order/status?activityId=1&skuId=1&requestId=43c05877-35b9-485e-a1fd-cf20551223e0"
+                }
               }
             }
           },
           "200": {
             "description": "幂等重放，返回当前结果",
-            "content": { "application/json": { "example": { "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0", "reservationId": "04a7fd99-bdf0-4c3c-a16a-983bc96e3db3", "requestState": "ORDER_CREATED" } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0",
+                  "reservationId": "04a7fd99-bdf0-4c3c-a16a-983bc96e3db3",
+                  "requestState": "ORDER_CREATED"
+                }
+              }
+            }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/order/status": {
       "get": {
-        "tags": ["order"],
+        "tags": [
+          "order"
+        ],
         "summary": "查询抢购与订单结果",
         "parameters": [
-          { "name": "orderId", "in": "query", "schema": { "type": "string" }, "description": "与 activityId+skuId+requestId 二选一" },
-          { "name": "activityId", "in": "query", "schema": { "type": "string" } },
-          { "name": "skuId", "in": "query", "schema": { "type": "string" } },
-          { "name": "requestId", "in": "query", "schema": { "type": "string" } }
+          {
+            "name": "orderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "与 activityId+skuId+requestId 二选一"
+          },
+          {
+            "name": "activityId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skuId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "成功",
             "content": {
               "application/json": {
-                "example": { "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0", "reservationId": "04a7fd99-bdf0-4c3c-a16a-983bc96e3db3", "requestState": "ORDER_CREATED", "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726", "orderState": "PENDING_PAYMENT", "amountFen": "1990", "expiresAtMs": "1791792900000", "failureCode": null }
+                "example": {
+                  "requestId": "43c05877-35b9-485e-a1fd-cf20551223e0",
+                  "reservationId": "04a7fd99-bdf0-4c3c-a16a-983bc96e3db3",
+                  "requestState": "ORDER_CREATED",
+                  "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726",
+                  "orderState": "PENDING_PAYMENT",
+                  "amountFen": "1990",
+                  "expiresAtMs": "1791792900000",
+                  "failureCode": null
+                }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/order/pay": {
       "post": {
-        "tags": ["order"],
+        "tags": [
+          "order"
+        ],
         "summary": "MOCK 支付",
         "requestBody": {
           "required": true,
@@ -388,10 +839,19 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["orderId", "idempotencyKey"],
+                "required": [
+                  "orderId",
+                  "idempotencyKey"
+                ],
                 "properties": {
-                  "orderId": { "type": "string", "example": "993c5340-43bd-4ca3-bef9-f278bc36e726" },
-                  "idempotencyKey": { "type": "string", "example": "b6bca05b-f9cd-4d71-bb63-2dcf64a12c10" }
+                  "orderId": {
+                    "type": "string",
+                    "example": "993c5340-43bd-4ca3-bef9-f278bc36e726"
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "example": "b6bca05b-f9cd-4d71-bb63-2dcf64a12c10"
+                  }
                 }
               }
             }
@@ -402,71 +862,173 @@
             "description": "成功",
             "content": {
               "application/json": {
-                "example": { "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726", "orderState": "PAID", "paymentId": "payment-1", "provider": "MOCK" }
+                "example": {
+                  "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726",
+                  "orderState": "PAID",
+                  "paymentId": "payment-1",
+                  "provider": "MOCK"
+                }
               }
             }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/orders": {
       "get": {
-        "tags": ["order"],
+        "tags": [
+          "order"
+        ],
         "summary": "本人订单列表",
         "responses": {
           "200": {
             "description": "成功",
-            "content": { "application/json": { "example": { "items": [ { "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726", "orderState": "PENDING_PAYMENT", "amountFen": "1990", "createdAtMs": "1791792000000" } ] } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726",
+                      "orderState": "PENDING_PAYMENT",
+                      "amountFen": "1990",
+                      "createdAtMs": "1791792000000"
+                    }
+                  ]
+                }
+              }
+            }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/users": {
       "get": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "用户列表（ADMIN）",
         "responses": {
           "200": {
             "description": "成功",
-            "content": { "application/json": { "example": { "items": [ { "userId": "1", "username": "admin", "role": "ADMIN", "enabled": true, "createdAtMs": "1791792000000" } ] } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "userId": "1",
+                      "username": "admin",
+                      "role": "ADMIN",
+                      "enabled": true,
+                      "createdAtMs": "1791792000000"
+                    }
+                  ]
+                }
+              }
+            }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/users/{id}": {
       "patch": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "启用/禁用用户（ADMIN）",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "type": "object", "required": ["enabled"], "properties": { "enabled": { "type": "boolean" } } } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "enabled"
+                ],
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
         },
         "responses": {
-          "200": { "description": "成功", "content": { "application/json": { "example": { "status": "UPDATED" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "UPDATED"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/goods": {
       "get": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "管理商品列表（含下架，ADMIN）",
         "responses": {
           "200": {
             "description": "成功",
-            "content": { "application/json": { "example": { "items": [ { "goodsId": "108", "skuId": "141", "title": "AERO/01 · 轻量跑鞋", "description": "轻量鞋款", "imageUrl": "/assets/shoe-run-v1.webp", "enabled": true, "priceFen": "89900", "sizeEu": "42", "category": "跑步", "colorway": "白 / 荧光黄", "unallocatedStock": "30" } ] } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "goodsId": "108",
+                      "skuId": "141",
+                      "title": "AERO/01 · 轻量跑鞋",
+                      "description": "轻量鞋款",
+                      "imageUrl": "/assets/shoe-run-v1.webp",
+                      "enabled": true,
+                      "priceFen": "89900",
+                      "sizeEu": "42",
+                      "category": "跑步",
+                      "colorway": "白 / 荧光黄",
+                      "unallocatedStock": "30"
+                    }
+                  ]
+                }
+              }
+            }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       },
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "新建鞋款（首 SKU，ADMIN）",
         "requestBody": {
           "required": true,
@@ -474,30 +1036,67 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["title", "description", "imageUrl", "priceFen", "stock"],
+                "required": [
+                  "title",
+                  "description",
+                  "imageUrl",
+                  "priceFen",
+                  "stock"
+                ],
                 "properties": {
-                  "title": { "type": "string" },
-                  "description": { "type": "string" },
-                  "imageUrl": { "type": "string" },
-                  "priceFen": { "type": "string" },
-                  "stock": { "type": "string" }
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "imageUrl": {
+                    "type": "string"
+                  },
+                  "priceFen": {
+                    "type": "string"
+                  },
+                  "stock": {
+                    "type": "string"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "201": { "description": "创建成功", "content": { "application/json": { "example": { "goodsId": "108", "skuId": "141" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "201": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "goodsId": "108",
+                  "skuId": "141"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/goods/{id}": {
       "patch": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "编辑/上下架鞋款（ADMIN）",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -506,27 +1105,55 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "title": { "type": "string" },
-                  "description": { "type": "string" },
-                  "imageUrl": { "type": "string" },
-                  "enabled": { "type": "boolean" }
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "imageUrl": {
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "成功", "content": { "application/json": { "example": { "status": "UPDATED" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "UPDATED"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/goods/{id}/skus": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "新增尺码 SKU（ADMIN）",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -534,27 +1161,61 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["sizeEu", "stock"],
+                "required": [
+                  "sizeEu",
+                  "stock"
+                ],
                 "properties": {
-                  "sizeEu": { "type": "string", "example": "43", "description": "35–50含半码" },
-                  "stock": { "type": "string", "example": "30", "description": "1–100000000" }
+                  "sizeEu": {
+                    "type": "string",
+                    "example": "43",
+                    "description": "35–50含半码"
+                  },
+                  "stock": {
+                    "type": "string",
+                    "example": "30",
+                    "description": "1–100000000"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "201": { "description": "创建成功", "content": { "application/json": { "example": { "goodsId": "108", "skuId": "142", "sizeEu": "43", "unallocatedStock": "30" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "201": {
+            "description": "创建成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "goodsId": "108",
+                  "skuId": "142",
+                  "sizeEu": "43",
+                  "unallocatedStock": "30"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/skus/{id}": {
       "patch": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "维护 SKU 展示属性（ADMIN）",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
@@ -562,25 +1223,55 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["sizeEu", "category", "colorway"],
+                "required": [
+                  "sizeEu",
+                  "category",
+                  "colorway"
+                ],
                 "properties": {
-                  "sizeEu": { "type": "string" },
-                  "category": { "type": "string", "enum": ["", "跑步", "篮球", "休闲", "训练"] },
-                  "colorway": { "type": "string" }
+                  "sizeEu": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "",
+                      "跑步",
+                      "篮球",
+                      "休闲",
+                      "训练"
+                    ]
+                  },
+                  "colorway": {
+                    "type": "string"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "200": { "description": "成功", "content": { "application/json": { "example": { "status": "UPDATED" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "UPDATED"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/activities": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "创建活动（ADMIN）",
         "requestBody": {
           "required": true,
@@ -588,148 +1279,979 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["name", "skuId", "stock", "priceFen", "startsAtMs", "endsAtMs"],
+                "required": [
+                  "name",
+                  "skuId",
+                  "stock",
+                  "priceFen",
+                  "startsAtMs",
+                  "endsAtMs"
+                ],
                 "properties": {
-                  "name": { "type": "string" },
-                  "skuId": { "type": "string" },
-                  "stock": { "type": "string" },
-                  "priceFen": { "type": "string" },
-                  "startsAtMs": { "type": "string" },
-                  "endsAtMs": { "type": "string" }
+                  "name": {
+                    "type": "string"
+                  },
+                  "skuId": {
+                    "type": "string"
+                  },
+                  "stock": {
+                    "type": "string"
+                  },
+                  "priceFen": {
+                    "type": "string"
+                  },
+                  "startsAtMs": {
+                    "type": "string"
+                  },
+                  "endsAtMs": {
+                    "type": "string"
+                  }
                 }
               }
             }
           }
         },
         "responses": {
-          "201": { "description": "创建成功（READY）", "content": { "application/json": { "example": { "activityId": "1" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "201": {
+            "description": "创建成功（READY）",
+            "content": {
+              "application/json": {
+                "example": {
+                  "activityId": "1"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/activities/{id}/activate": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "预热并激活活动（ADMIN）",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "type": "object", "required": ["skuId"], "properties": { "skuId": { "type": "string" } } } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "skuId"
+                ],
+                "properties": {
+                  "skuId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
         },
         "responses": {
-          "200": { "description": "成功", "content": { "application/json": { "example": { "status": "ACTIVE" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ACTIVE"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/activities/{id}/end": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "结束活动（ADMIN）",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "type": "object", "required": ["skuId"], "properties": { "skuId": { "type": "string" } } } } }
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "skuId"
+                ],
+                "properties": {
+                  "skuId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
         },
         "responses": {
-          "200": { "description": "成功", "content": { "application/json": { "example": { "status": "ENDED" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ENDED"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/orders": {
       "get": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "全站订单列表（ADMIN）",
         "responses": {
           "200": {
             "description": "成功",
-            "content": { "application/json": { "example": { "items": [ { "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726", "userId": "1", "orderState": "PENDING_PAYMENT", "amountFen": "1990", "createdAtMs": "1791792000000" } ] } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "orderId": "993c5340-43bd-4ca3-bef9-f278bc36e726",
+                      "userId": "1",
+                      "orderState": "PENDING_PAYMENT",
+                      "amountFen": "1990",
+                      "createdAtMs": "1791792000000"
+                    }
+                  ]
+                }
+              }
+            }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/recovery": {
       "get": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "消费失败记录与指标（ADMIN）",
         "responses": {
           "200": {
             "description": "成功",
-            "content": { "application/json": { "example": { "items": [ { "messageHash": "abc", "status": "FAILED", "attempts": 3, "reason": "...", "updatedAtMs": "1791792000000" } ], "metrics": {} } } }
+            "content": {
+              "application/json": {
+                "example": {
+                  "items": [
+                    {
+                      "messageHash": "abc",
+                      "status": "FAILED",
+                      "attempts": 3,
+                      "reason": "...",
+                      "updatedAtMs": "1791792000000"
+                    }
+                  ],
+                  "metrics": {}
+                }
+              }
+            }
           },
-          "default": { "$ref": "#/components/responses/Error" }
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/recovery/{hash}/replay": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "重放失败消息（ADMIN）",
         "parameters": [
-          { "name": "hash", "in": "path", "required": true, "schema": { "type": "string" } }
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
         ],
         "responses": {
-          "200": { "description": "成功", "content": { "application/json": { "example": { "status": "REPLAYED" } } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "REPLAYED"
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/admin/recovery/run": {
       "post": {
-        "tags": ["admin"],
+        "tags": [
+          "admin"
+        ],
         "summary": "手动执行一轮恢复（ADMIN）",
         "responses": {
-          "200": { "description": "成功", "content": { "application/json": { "example": {} } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "example": {}
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/health/live": {
       "get": {
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "security": [],
         "summary": "存活探针（Nginx）",
         "responses": {
-          "200": { "description": "UP", "content": { "text/plain": { "example": "UP" } } }
+          "200": {
+            "description": "UP",
+            "content": {
+              "text/plain": {
+                "example": "UP"
+              }
+            }
+          }
         }
       }
     },
     "/health/order": {
       "get": {
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "security": [],
         "summary": "订单服务就绪（Java 8082）",
         "responses": {
-          "200": { "description": "就绪", "content": { "text/plain": { "example": "UP" } } },
-          "503": { "description": "未就绪" }
+          "200": {
+            "description": "就绪",
+            "content": {
+              "text/plain": {
+                "example": "UP"
+              }
+            }
+          },
+          "503": {
+            "description": "未就绪"
+          }
         }
       }
     },
     "/health/seckill": {
       "get": {
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "security": [],
         "summary": "秒杀服务就绪（C++ 8083）",
         "responses": {
-          "200": { "description": "就绪", "content": { "text/plain": { "example": "UP" } } },
-          "503": { "description": "未就绪" }
+          "200": {
+            "description": "就绪",
+            "content": {
+              "text/plain": {
+                "example": "UP"
+              }
+            }
+          },
+          "503": {
+            "description": "未就绪"
+          }
         }
       }
     },
     "/metrics": {
       "get": {
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "summary": "Prometheus 指标（ADMIN）",
         "responses": {
-          "200": { "description": "Prometheus 文本", "content": { "text/plain": { "example": "# HELP http_requests ...\nhttp_requests_total 123" } } },
-          "default": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Prometheus 文本",
+            "content": {
+              "text/plain": {
+                "example": "# HELP http_requests ...\nhttp_requests_total 123"
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
         }
+      }
+    },
+    "/api/support/chat": {
+      "post": {
+        "summary": "Python客服编排，确认记录绑定身份及参数",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "messages": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 9,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "role": {
+                          "enum": [
+                            "user",
+                            "assistant"
+                          ]
+                        },
+                        "content": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ]
+                    }
+                  },
+                  "confirmation": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "cart_choice": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "sku_id": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
+                      "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                      }
+                    },
+                    "required": [
+                      "sku_id",
+                      "quantity"
+                    ]
+                  }
+                },
+                "required": [
+                  "messages"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/support/cases": {
+      "get": {
+        "summary": "本人售后与人工工单",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        }
+      },
+      "post": {
+        "summary": "提交普通售后或人工申请",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "REFUND",
+                      "RETURN",
+                      "HUMAN"
+                    ]
+                  },
+                  "orderId": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "orderId",
+                  "reason",
+                  "idempotencyKey"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/support/cases/{id}": {
+      "get": {
+        "summary": "本人单个工单",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/support/cases/{id}/tracking": {
+      "post": {
+        "summary": "提交获批退货物流",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "carrier": {
+                    "type": "string"
+                  },
+                  "tracking": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "carrier",
+                  "tracking"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/support/cases": {
+      "get": {
+        "summary": "管理员工单队列",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        }
+      }
+    },
+    "/api/admin/support/cases/{id}/approve": {
+      "post": {
+        "summary": "管理员售后操作 approve",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "returnAddress": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "returnAddress"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/support/cases/{id}/reject": {
+      "post": {
+        "summary": "管理员售后操作 reject",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "returnAddress": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "returnAddress"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/support/cases/{id}/receive": {
+      "post": {
+        "summary": "管理员售后操作 receive",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "returnAddress": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "returnAddress"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/support/cases/{id}/refund-request": {
+      "post": {
+        "summary": "管理员售后操作 refund-request",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "returnAddress": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "returnAddress"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/support/cases/{id}/close": {
+      "post": {
+        "summary": "管理员售后操作 close",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "returnAddress": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "returnAddress"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/admin/support/cases/{id}/settle": {
+      "post": {
+        "summary": "管理员售后操作 settle",
+        "tags": [
+          "support"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "真实工具/工单结果；申请不等同到账"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "无权限"
+          },
+          "409": {
+            "description": "状态/幂等冲突"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     }
   }

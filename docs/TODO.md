@@ -68,3 +68,129 @@ T066（AI）：待配置模型地址、模型名和本机密钥后验证真实�
 Sentinel 冷启动与受控回切（AI，完成）：[WSL 实测](../tests/reports/wsl/sentinel-coldstart.json)。正式接管与跨宿主机验证待办。
 
 日常 Sentinel 接管（AI，完成）：[切换证据](../tests/reports/wsl/sentinel-daily-cutover.json)。默认 TILT 的宿主机故障切换和跨宿主机验收待办。
+
+登录 P0（AI，完成）：[验收命令](TESTING.md#登录恢复浏览器验收)。会话 Cookie 迁移、改密及全部设备撤销为后续任务。密码找回与管理员二次验证、微信扫码登录分别验收。
+
+登录 P1 子项（AI，完成）：修改密码与退出所有设备。[复跑命令](TESTING.md)。HTTPS Cookie、CSRF 和 Sentinel 切换期间的撤销验证仍待办。
+
+登录 P1–P3 本地隔离验收（AI，完成）：[验收报告](../tests/reports/ACCOUNT-acceptance.md)。上线联调仍需实际域名与证书、正式 SMTP 配置、微信网站应用和回调域名。
+
+客服检索升级（AI，进行中）：实时 SKU、规则引用及确认加购已实现，等待完整业务验收。Embedding 对比待办。
+
+DeepSeek 客服联调（AI，待办）：配置示例已准备，等待本机填入 DeepSeek 密钥后验证真实模型。
+
+客服多轮目录筛选（AI，完成）：见 PROGRESS 2026-11-10 客服多轮筛选验证。
+
+T072（AI，完成）：云端域名与 HTTPS 接入，[只读公网验收](../tests/reports/DOMAIN-deployment.md)。证书续期演练结果见报告。
+
+T073（AI，完成）：Python客服编排、确认加购/订单查询、普通退款与退货及人工工单；[WSL与真实DeepSeek/业务验收](../tests/reports/SUPPORT-AGENT-acceptance.md)。
+
+T074（AI，进行中）：客服云端上线、真实微信售后资金联调及秒杀售后自动化，沿用既有域名与支付权限边界。
+
+T075（AI，完成）：客服尺码/数量追问、商品上下文及Nike来源演示商品扩充，[WSL与真实模型证据](../tests/reports/SUPPORT-FOLLOWUP-acceptance.md)。云端发布继续由T074跟踪。
+
+T076（AI，完成）：客服商品图片及追问商品展示，WSL15项测试和手机/桌面浏览器真实图片解码通过；证据 tests/reports/wsl/support-images/mobile.png、desktop.png，入口 tests/browser/support-images-live.mjs。
+
+T077（AI，完成）：话题切换与人工接管退出、旧确认作废；[真实模型证据](../tests/reports/wsl/support-topic-live.json)，WSL17项回归通过。
+
+T078（AI，完成）：退款订单号/原因分项补槽及持久化，src/support/test_agent.py新增纯UUID、带前缀订单号及后续原因回归，WSL18项通过。
+
+T079（AI，完成）：LangGraph规划、执行/观察/反思循环、真实模型工具调用及受约束写操作；[验收证据](../tests/reports/SUPPORT-REASONING-acceptance.md)。云端上线仍由T074管理。
+
+## 客服生产改造任务（2026-11-20）
+
+当前阶段结论仅见PROGRESS，本表不复制阶段比例。负责人均为AI。
+
+| ID | 任务 | 状态 | 证据/下一步 |
+| --- | --- | --- | --- |
+| T080 | 编写生产客服skill与实施方案 | 完成 | [生产skill](../.agents/skills/support-production/SKILL.md) |
+| T081 | 持久历史与用户/session隔离 | 完成 | [真实隔离验收](../tests/reports/wsl/support-session-real.log) |
+| T082 | 原子备份与恢复 | 完成 | [备份恢复](../tests/reports/SUPPORT-cloud-auto-backup-restore.json) |
+| T083 | 指标与本地巡检 | 完成 | [线上指标](../tests/reports/SUPPORT-cloud-business-metrics-smoke.json) |
+| T084 | 人工工单持久幂等与未知写保护 | 完成 | [真实进程崩溃恢复](../tests/reports/wsl/support-process-crash-real.json) |
+| T085 | 执行预算 | 完成 | [预算验证](../tests/reports/wsl/support-budget-unit.log) |
+| T086 | 真实模型/业务集成 | 完成 | [真实售后闭环](../tests/reports/wsl/support-business-documented-admin.log) |
+| T087 | 50等待者与持续容量 | 完成 | [持续负载](../tests/reports/SUPPORT-cloud-soak.md) |
+| T088 | 取消与在途优雅退出 | 完成 | [生命周期验收](../tests/reports/SUPPORT-lifecycle.md) |
+| T089 | 历史游标分页 | 完成 | [分页验收](../tests/reports/wsl/support-history-pages-real.log) |
+| T090 | 状态库私有权限 | 完成 | [权限验收](../tests/reports/wsl/support-permissions-deploy.log) |
+| T091 | 云端候选/迁移/发布 | 完成 | [云端发布](../tests/reports/SUPPORT-cloud-release.md) |
+| T092 | 真实域名Cookie与外部访问 | 完成 | [浏览器Cookie验收](../tests/reports/wsl/support-cloud-cookie/result.json) |
+| T093 | 正文保留与自动快照 | 完成 | [自动快照恢复](../tests/reports/SUPPORT-cloud-auto-backup-restore.json) |
+| T094 | 企业微信告警真实送达 | 完成 | [平台API接受告警/恢复、重复抑制](../tests/reports/SUPPORT-wecom-live.json)，正式巡检正常 |
+
+T074中的云端客服已发布；真实微信资金售后和秒杀售后自动化仍沿用既有权限/业务边界，不据普通申请流程验收宣称支付渠道到账。
+
+
+2026-11-21 T095（AI，完成）：修复AERO/01补“42码的”串款。纯尺码/数量回复只更新显式槽位；通过公开目录精确定位款式并读取全尺码，避免AERO/01 WOMEN前缀碰撞与12行SKU截断。批准计划与执行工具参数一致。WSL49项通过（31.51秒）；线上仅重建support，真实DeepSeek三轮“我要买AERO/01→42码的→2双”锁定该款42码并生成确认，未执行加购。证据：[WSL](../tests/reports/wsl/support-aero-memory-unit.log)、[真实对话](../tests/reports/SUPPORT-aero-memory-live.json)、[发布](../tests/reports/SUPPORT-aero-memory-release.json)。耗时其余未记录。
+
+2026-11-21 T096（AI，完成）：购物车/订单改为黑色主按钮、描边次按钮及文字配图标；优化摘要、状态和1000px以下单列布局，收银台/地址/工单共用按钮样式。修复购物车PUT可选mode被强制要求的问题。HTTPS仅持久保存非凭证会话编号并记住用户名；登录失效使用原账号、重复注册引导登录。云端MySQL命名卷已核对，发布前后26个既有账号摘要一致，已备份。WSL前端类型/构建、Java verify、真实HTTPS三断点浏览器数量增减/移除/开关收银台/取消/删除、关标签页恢复和失效后原账号登录通过；未付款。证据：[验收](../tests/reports/COMMERCE-ui-acceptance.md)、[发布](../tests/reports/COMMERCE-ui-release.json)。耗时见日志，其余未记录。
+
+T097 | 知识库基础与客服检索接入 | AI | 完成 | [真实验收](../tests/reports/KNOWLEDGE-agent-acceptance.md)
+
+T098 | PDF格式转换与知识检索验证 | AI | 完成 | [验证报告](../tests/reports/KNOWLEDGE-pdf.md)；不含OCR及线上Agent。
+
+T099 | 真实销售报表、知识维护与检索效果增强 | AI | 待办 | 真实统计/有效期/后台/问题集，按KNOWLEDGE.md后续范围实施。
+
+T100 | 知识库生产质量与持续验收 | AI | 进行中 | 百题基线已测，严格阈值召回不达标；语义核验、生命周期运维、持续负载待完成。
+
+T100检查点：完整WSL97项、220题真实模型与云端候选隔离启动通过；真实候选对话验收中，发布、容量和恢复待完成。
+
+T100本轮结果：多轮候选完整WSL99项通过（34.57秒），真实模型/Java普通账号7条候选对话全部通过，包含同session购物车库存→保证有货追问；仅GET业务接口，未激活线上。证据wsl/knowledge-production-followup-full.log、KNOWLEDGE-production-candidate-live.json。持续50在途、内部销售真实多轮及备份恢复/正式发布仍待完成。
+
+T100检查点：候选持续50在途及隔离备份恢复通过；管理员PDF连续追问、发布回退、线上运维及最终矩阵待完成，见KNOWLEDGE-production-checkpoint.md。
+
+T100管理员PDF真实5轮全部通过，证据KNOWLEDGE-production-candidate-admin.json；下一步正式发布/回退及运维监控门禁。
+
+T100公网3条真实模型及线上backup/probe任务验证通过；实际备份恢复及最终审计待完成。
+
+T100线上实际知识备份恢复通过，见KNOWLEDGE-production-actual-restore.json；回退演练及最终审计待完成。
+
+T100隔离回退兼容已验证；剩余质量周期抽检、最终文档/运行版本审计，见KNOWLEDGE-production-matrix.md。
+
+T100最终完整101项通过；公网持续50在途验证运行中，尚未结论。
+
+T100诊断66abaf60d846候选687次持续负载通过并发布；剩余新版公网验证/错误定位及最终审计。
+
+T100新版公网638请求50在途持续验证通过；最后运行状态与验收矩阵核对待完成，旧异常保留跟踪。
+
+T100 | 知识库生产质量与持续验收 | AI | 完成 | tests/reports/KNOWLEDGE-production-acceptance.md；此前检查点为历史记录，以此最终状态为准。
+
+T101 | 客服Agent实现详解与面试考查文档 | AI | 完成 | docs/SUPPORT-AGENT-INTERVIEW.md；40题/16链接/398行结构校验通过。
+
+T102 | 优惠券方案项目skill | AI | 完成 | .agents/skills/mall-coupons/SKILL.md；quick_validate通过。
+T103 | 优惠券分阶段实现与验收 | AI | 进行中 | 分阶段证据见PROGRESS及tests/reports/wsl/coupons-*.json；尚需客服只读、对账、真实HTTP及故障/容量完整验收。
+
+T103状态更新：进行中；金额计算和测试已编写，WSL验证中，其余阶段未完成。
+
+T103数据层检查点：015迁移已编写但未实测，继续发放API/事务与真实MySQL验收。
+
+T103检查点：016迁移、真实发券/生命周期/通知探针及22项Java回归通过；结算HTTP/前端/抢券/秒杀仍待完成。
+
+T103检查点：管理模板/活动分页及模板详情已补，WSL权限/分页/大ID两项单测通过；完整任务仍进行中，真实MQ、前端及秒杀用券待完成。
+
+T103检查点：秒杀选券/活动价试算、前置快照、消费复核锁券与失败补偿、支付/关单券钩子已编写，WSL报价单测及019隔离迁移通过；真实秒杀MQ和券状态闭环待验收。
+
+T103检查点：CouponSeckillProbe已编写，WSL超时后恢复环境中，新增探针尚未运行。
+
+T103检查点：环境恢复，真实MySQL/Redis秒杀用券事务探针通过（非MQ）；秒杀可用券查询已补，前端/真实MQ/容量仍待完成。
+
+T103检查点：真实C++ relay/RocketMQ/Java/MySQL/Redis链路及提交后ACK丢失实际重投通过，证据coupons-mq.json；仍需HTTP入口、前端、客服只读、对账和容量/故障完整验收。
+
+T103检查点：用户领券/钱包/通知与普通结算选券前端已接，WSL构建及隔离浏览器交互通过；后台管理UI、秒杀UI和真实HTTP联调等仍待完成。
+
+T103检查点：运营模板/活动发布停止/定向批次UI完成本轮接入，WSL构建和管理员/用户浏览器fixture通过；真实批次重放防重及额度探针通过。仍待秒杀UI、推荐券、客服只读、对账及完整HTTP/故障容量验收。
+
+T103检查点：秒杀确认弹窗选券及未知前置请求刷新恢复通过WSL构建/浏览器fixture；完整真实HTTP联调、最优券推荐、客服只读、对账/容量故障仍待完成。
+
+T104（P1，负责人AI，完成）：恢复本机18080客服商品图片与确认加购。部署当前订单JAR（`mode`可选）和含`product-picture`/`cart_choice`的前端，启用Python support；27项Java测试、接口确认加购及真实Edge浏览器商品图/购物车图片通过。证据：[报告](../tests/reports/SUPPORT-local-cart-image-fix.md)。
+
+数据库可视化准备（AI，完成）：DBeaver完整结构快照连接与原始DDL已打开，build/database-view/使用说明.txt列明版本及SQLite显示限制；ER画布需在DBeaver展开表后选择查看。
+
+T103检查点：11项SQL对账、Redis单账本守恒及单活动跨存储汇总已实测；SQL负例检出并回滚通过。逐预占、客服只读、完整HTTP/故障容量及最终验收仍待完成。
+
+T103检查点：真实双账号隔离探针通过；当前验收证据/缺口矩阵见tests/reports/COUPONS-acceptance.md，任务仍进行中。
+
+T105（P0，负责人AI，完成）：修复本机商城加购/结算返回DEPENDENCY_UNAVAILABLE。根因为本机栈数据库只到010迁移而代码依赖011–019；已补齐迁移，错误映射按性质区分可重试性（NOT_FOUND/SCHEMA_MISMATCH不可重试），`/health/ready`改为检查全部必需迁移并回传阻塞原因，新增`stack.sh migrate`，重建并部署当前前端。证据：[报告](../tests/reports/T105-stack-schema-drift.md)。遗留：C++（3周）与support（11-20）镜像仍早于源码，重建需单独验收。
+
+T106（P0，负责人AI，完成）：抢券完善、演示发券与秒杀续场。重建C++镜像使`/api/seckill/coupons/claim|result`在线；`renew-demo.py`泛化为按“在售且无未过期活动”选品，续开16场七天活动；新增`seed-coupons-demo.py`建立3模板/2公开领取/1限时抢券/1定向活动并向40个启用账号发券。验证：真实Redis 40并发争5张无超发、抢券约2秒到账、结算用券与支付核销、SQL与跨存储对账CLEAN、浏览器旅程8/8。证据：[报告](../tests/reports/T106-coupons-demo.md)。未完成：数百并发整链路容量、秒杀叠券、support镜像重建。

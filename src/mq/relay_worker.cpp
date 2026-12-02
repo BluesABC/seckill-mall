@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <map>
 #include <string_view>
 #include <thread>
 
@@ -108,6 +109,8 @@ int main(int argc, char **argv) {
       }
     } while (legacy_cursor != "0");
     unsigned backoff_ms = 100;
+    std::string coupon_registry_cursor="0";
+    std::map<std::string,std::string> coupon_cursors;
     do {
       int confirmed = 0, pending = 0;
       try {
@@ -134,6 +137,16 @@ int main(int argc, char **argv) {
                 list->element[1]->type != REDIS_REPLY_ARRAY) throw mall::RedisFailure("Invalid registry page");
           }
         } while (ledger_cursor != "0" && !stop_requested);
+        auto coupons=redis.command({"SSCAN",config.prefix+":coupon_ledgers",coupon_registry_cursor,"COUNT","100"});
+        if(coupons->type!=REDIS_REPLY_ARRAY||coupons->elements!=2||coupons->element[1]->type!=REDIS_REPLY_ARRAY)throw mall::RedisFailure("Invalid coupon registry");
+        coupon_registry_cursor=mall::text(coupons->element[0]);
+        for(size_t i=0;i<coupons->element[1]->elements;++i){
+          auto key=mall::text(coupons->element[1]->element[i]);
+          if(!key.starts_with(config.prefix+":coupon:{")||!key.ends_with("}:ledger"))continue;
+          auto &cursor=coupon_cursors[key];if(cursor.empty())cursor="0";
+          auto batch=relay.drainCoupons(redis,*publisher,key,cursor,100);cursor=batch.cursor;
+          confirmed+=batch.confirmed;pending+=batch.unknown+batch.rejected;
+        }
         // Check active ledgers frequently so newly accepted reservations do not
         // inherit a one-second idle-poll delay. Transient publish/Redis errors
         // still use bounded exponential backoff.

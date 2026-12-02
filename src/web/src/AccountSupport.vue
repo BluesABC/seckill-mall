@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import {nextTick,ref} from 'vue';
+import {nextTick,ref,watch} from 'vue';
 import {api,ApiError,money,message,type Goods,type Session} from './api';
+import SupportCases from './SupportCases.vue';
 const props=defineProps<{session:Session|null}>();
+const conversation=ref<string>(crypto.randomUUID());
 const pending=ref(false),error=ref('');
 const support=ref<HTMLElement|null>(null);
 const visible=ref(false);
@@ -34,47 +36,78 @@ async function hide(){
 const transcript=ref<HTMLElement|null>(null);
 const question=ref('');
 type CartChoice = Goods & { quantity: number; saved: boolean };
-const messages=ref<{question:string;answer:string;choices?:CartChoice[]}[]>([]);
-const savingSku=ref('');
-const cartIntent=/加入购物车|加到购物车|放进购物车|放到购物车|加购/;
-
-async function findCartChoices(query:string):Promise<CartChoice[]>{
- const size=query.match(/(\d{2}(?:\.5)?)\s*(?:码|号)/)?.[1];
- const category=['跑步','篮球','休闲','训练'].find(value=>query.includes(value)) || '';
- const name=query.replace(cartIntent,'').replace(/\d{2}(?:\.5)?\s*(?:码|号)/g,'')
-   .replace(/(?:帮我|请|把|的那双|这双|一双|鞋子|购物车|[，。！？])/g,'').trim();
- const params=new URLSearchParams({size:'12'});
- if(name)params.set('q',name.slice(0,80));
- const search=()=>api<{items:Goods[]}>('/api/goods/catalog?'+params,props.session);
- let {items}=await search();
- if(!items.length&&category){
-  params.delete('q');
-  params.set('category',category);
-  ({items}=await search());
- }
- if(!name&&!category)return [];
- const products=await Promise.all(items.slice(0,6).map(item=>
-  api<{items:Goods[]}>('/api/goods/'+encodeURIComponent(item.goodsId),props.session)));
- return products.flatMap(product=>product.items)
-  .filter(sku=>Number(sku.unallocatedStock)>0&&(!size||Number(sku.sizeEu)===Number(size)))
-  .slice(0,12).map(sku=>({...sku,quantity:1,saved:false}));
+type Reply={answer:string;source?:string;items?:Goods[];confirmation?:string;data?:Record<string,unknown>};
+const messages=ref<{question:string;answer:string;choices?:CartChoice[];source?:string;confirmation?:string;data?:Record<string,unknown>}[]>([]);
+const sessions=ref<{id:string;turn_count:number}[]>([]);
+let generation=0;
+const historyLoading=ref(false);
+const nextBefore=ref<string|null>(null);
+function activeKey(){return `mall.support.session.${props.session?.userId}`;}
+function remember(){try{sessionStorage.setItem(activeKey(),conversation.value);}catch{/* 禁用存储不影响聊天。 */}}
+async function refreshSessions(){
+ const identity=props.session,version=generation;
+ if(!identity)return;
+ const result=await api<{items:typeof sessions.value}>('/api/support/sessions',identity);
+ if(version===generation)sessions.value=result.items;
 }
+async function selectConversation(id:string,older=false){
+ if(pending.value||savingSku.value||!props.session)return;
+ const version=older?generation:++generation,identity=props.session;
+ historyLoading.value=true;error.value='';if(!older)messages.value=[];
+ conversation.value=id;remember();
+ try{
+  const result=await api<{next_before:string|null;turns:{question:string;response:Reply}[]}>(`/api/support/sessions/${id}${older&&nextBefore.value?'?before='+nextBefore.value:''}`,identity);
+  if(version!==generation)return;
+  nextBefore.value=result.next_before;
+  const restored=result.turns.map(t=>({question:t.question,answer:t.response.answer,source:t.response.source,data:t.response.data,
+   choices:t.response.items?.map(item=>({...item,quantity:1,saved:false}))}));
+  messages.value=older?[...restored,...messages.value]:restored;
+ }catch(e){if(version===generation)error.value=message(e);}
+ finally{if(version===generation)historyLoading.value=false;}
+}
+/** 只保存会话ID；私密正文由认证后的服务端恢复。 */
+watch(()=>props.session?.userId,async()=>{
+ const version=++generation;nextBefore.value=null;messages.value=[];sessions.value=[];error.value='';question.value='';historyLoading.value=false;
+ conversation.value=crypto.randomUUID();
+ if(!props.session)return;
+ let saved:string|null=null;
+ try{saved=sessionStorage.getItem(activeKey());}catch{/* 存储不可用时新建。 */}
+ try{await refreshSessions();}catch{error.value='历史会话暂时无法加载';}
+ if(version!==generation)return;
+ if(saved&&sessions.value.some(s=>s.id===saved))await selectConversation(saved);
+},{immediate:true});
+function newConversation(){
+ if(pending.value||savingSku.value)return;
+ generation++;historyLoading.value=false;nextBefore.value=null;conversation.value=crypto.randomUUID();messages.value=[];error.value='';remember();
+}
+async function confirmAction(entry:typeof messages.value[number]){
+ if(!props.session||pending.value||!entry.confirmation)return;
+ const version=generation;
+ pending.value=true;
+ try{
+  const result=await api<Reply>('/api/support/chat',props.session,{session_id:conversation.value,messages:[{role:'user',content:'确认操作'}],confirmation:entry.confirmation});
+  if(version!==generation)return;
+  entry.answer=result.answer;entry.data=result.data;
+  if(!(result as Reply & {error?:boolean}).error)entry.confirmation=undefined;
+ }catch(e){if(version===generation)error.value=message(e);}finally{pending.value=false;}
+}
+const savingSku=ref('');
 async function addChoice(choice:CartChoice){
  if(!props.session||savingSku.value||choice.saved)return;
+ const version=generation,sessionId=conversation.value,identity=props.session;
  savingSku.value=choice.skuId;
  error.value='';
  try{
-  const {items}=await api<{items:{skuId:string;quantity:string}[]}>('/api/shop/cart',props.session);
-  const existing=items.find(item=>item.skuId===choice.skuId);
-  // 保留用户已有数量。用绝对数量写入，重复请求不会重复累加。
-  const quantity=Math.max(Number(existing?.quantity||0),choice.quantity);
-  if(quantity>Number(choice.unallocatedStock)){
-   error.value='当前可售库存不足，请重新查询。';
-   return;
-  }
-  await api('/api/shop/cart',props.session,{skuId:choice.skuId,quantity:String(quantity)},'PUT');
+  const proposal=await api<Reply & {error?:boolean}>('/api/support/chat',props.session,
+   {session_id:conversation.value,messages:[{role:'user',content:'确认将选中的商品加入购物车'}],cart_choice:{sku_id:choice.skuId,quantity:choice.quantity}});
+  if(version!==generation)return;
+  if(!proposal.confirmation)throw new Error(proposal.answer);
+  const result=await api<Reply & {error?:boolean}>('/api/support/chat',identity,
+   {session_id:sessionId,messages:[{role:'user',content:'确认加购'}],confirmation:proposal.confirmation});
+  if(version!==generation)return;
+  if(result.error)throw new Error(result.answer);
   choice.saved=true;
- }catch(e){error.value=message(e);}
+ }catch(e){if(version===generation)error.value=message(e);}
  finally{savingSku.value='';}
 }
 const offset=ref({x:16,y:16});
@@ -116,29 +149,27 @@ function localAnswer(q:string){
  return '可以问我抢购、收货、支付或订单操作。';
 }
 async function ask(){
+ const version=generation;
  const q=question.value.trim();
- if(!q||pending.value)return;
+ if(!q||pending.value||historyLoading.value)return;
+ remember();
  pending.value=true;
  error.value='';
  try{
-  if(cartIntent.test(q)){
-   const choices=props.session?await findCartChoices(q):[];
-   const answer=!props.session?'请先登录，然后告诉我商品名称和尺码。':
-    choices.length?'请选择要加入购物车的尺码和数量。':'没找到匹配的有货款式，请提供商品名称或换个尺码。';
-   messages.value.push({question:q,answer,choices});
-   question.value='';
-   return;
-  }
   const history=messages.value.slice(-4).flatMap(entry=>[
    {role:'user',content:entry.question},{role:'assistant',content:entry.answer}
   ]);
-  const answer=props.session
-   ? (await api<{answer:string}>('/api/support/chat',props.session,
-      {messages:[...history,{role:'user',content:q}]})).answer
-   : '商城知识库 · '+localAnswer(q);
-  messages.value.push({question:q,answer});
+  const result:Reply=props.session
+   ? await api<Reply>('/api/support/chat',props.session,
+      {session_id:conversation.value,messages:[...history,{role:'user',content:q}]})
+   : {answer:'商城知识库 · '+localAnswer(q)};
+  if(version!==generation)return;
+  void refreshSessions().catch(()=>{});
+  messages.value.push({question:q,answer:result.answer,source:result.source,confirmation:result.confirmation,data:result.data,
+   choices:result.items?.map(item=>({...item,quantity:1,saved:false}))});
   question.value='';
  }catch(e){
+  if(version!==generation)return;
   if(e instanceof ApiError && (e.status===404 || e.status===429 || e.status===0 || e.status>=500)){
    messages.value.push({question:q,answer:'商城知识库 · '+localAnswer(q)});
    question.value='';
@@ -164,17 +195,39 @@ async function ask(){
   <header @pointerdown="startWindow" @pointermove="moveWindow" @pointerup="endWindow" @pointercancel="endWindow" @lostpointercapture="endWindow">
    <div><p class="chat-brand">SNKR//DROP</p><h2 id="support-title">商城客服</h2></div>
    <div class="window-actions">
+    <button type="button" class="new-conversation" :disabled="pending||!!savingSku" @click="newConversation">新会话</button>
     <button type="button" aria-label="最小化聊天" title="最小化" @click="hide">−</button>
     <button type="button" aria-label="关闭聊天" title="关闭" @click="hide">×</button>
    </div>
   </header>
 
+  <label v-if="props.session">历史会话
+   <select :value="conversation" :disabled="pending||!!savingSku||historyLoading" @change="selectConversation(($event.target as HTMLSelectElement).value)">
+    <option :value="conversation">当前会话</option>
+    <option v-for="(item,index) in sessions.filter(s=>s.id!==conversation)" :key="item.id" :value="item.id">会话 {{sessions.length-index}} · {{item.turn_count}} 轮</option>
+   </select>
+  </label>
+  <p v-if="historyLoading" role="status">正在恢复聊天记录…</p>
+  <button v-if="nextBefore" type="button" :disabled="pending||historyLoading" @click="selectConversation(conversation,true)">加载更早记录</button>
   <div ref="transcript" role="log" aria-label="聊天记录" class="transcript">
    <div class="chat-row"><span class="chat-avatar" aria-label="客服">客</span><p class="reply">你好！想了解抢购、收货、支付，还是订单操作？也可以说「把 42 码跑步鞋加入购物车」。</p></div>
    <div v-for="(entry,index) in messages" :key="index">
     <div class="chat-row customer"><p class="question">{{entry.question}}</p><span class="chat-avatar" aria-label="你">你</span></div>
     <div class="chat-row"><span class="chat-avatar" aria-label="客服">客</span><p class="reply">{{entry.answer}}</p></div>
+    <p v-if="entry.source">依据：{{entry.source}}</p>
+    <button v-if="entry.confirmation" type="button" :disabled="pending" @click="confirmAction(entry)">确认提交</button>
+    <template v-if="entry.data">
+     <p v-if="entry.data.id">单号：{{entry.data.id}}</p>
+     <p v-if="entry.data.status">状态：{{entry.data.status}}</p>
+     <p v-if="entry.data.amount_fen">订单金额：¥{{money(String(entry.data.amount_fen))}}</p>
+     <p v-if="entry.data.tracking">物流：{{entry.data.carrier}} {{entry.data.tracking}}</p>
+     <div v-for="order in (entry.data.items as Record<string,unknown>[] || [])" :key="String(order.userCouponId || order.id || order.sku_id)">
+      <template v-if="order.userCouponId"><p>{{order.title}} · ¥{{money(String(order.faceFen))}} · {{order.stateLabel || order.state}}</p><p>门槛 ¥{{money(String(order.thresholdFen))}} · <a href="#/shop/coupons/wallet">查看优惠券详情</a></p></template>
+      <p v-else>{{order.id || order.title}} {{order.status || ''}}</p>
+     </div>
+    </template>
     <div v-for="choice in entry.choices" :key="choice.skuId" class="cart-choice">
+     <img v-if="choice.imageUrl" class="product-picture" :src="choice.imageUrl" :alt="choice.title" loading="lazy" width="240" height="180">
      <strong>{{choice.title}}</strong>
      <p>{{choice.colorway}} · EU {{choice.sizeEu || '未标注'}} · ¥{{money(choice.priceFen)}}</p>
      <label>购物车数量 <select v-model.number="choice.quantity" :disabled="choice.saved || !!savingSku">
@@ -191,6 +244,7 @@ async function ask(){
    </template>
   </div>
   <footer class="chat-footer">
+  <SupportCases v-if="session" :session="session" />
   <p v-if="error" role="alert">{{error}}</p>
   <form @submit.prevent="ask"><input aria-label="你的问题" placeholder="输入消息…" v-model="question" :disabled="pending" required maxlength="200"><button class="button" :disabled="pending">{{pending ? '正在回复…' : '发送'}}</button></form>
   <a href="#/orders" @click="hide()">查看我的订单</a> · <a href="#/shop/cart" @click="hide()">查看购物车</a>
@@ -214,6 +268,7 @@ async function ask(){
  .chat-brand{margin:0;font-size:11px;letter-spacing:.12em;color:#ddd}
  .window-actions{display:flex;gap:4px}
  .window-actions button{width:44px;height:44px;border:0;border-radius:50%;background:#333;color:white;font-size:24px}
+ .window-actions .new-conversation{width:auto;min-width:76px;padding:0 12px;border-radius:22px;font-size:13px;white-space:nowrap;flex-shrink:0}
  @media(max-width:480px){.support-window{right:8px;bottom:8px;width:calc(100vw - 16px)}}
 form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
 form .button{min-height:44px;padding:0 16px}
@@ -227,6 +282,7 @@ form .button{min-height:44px;padding:0 16px}
 .chat-avatar{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#eee;color:#111}
 .chat-row p{margin:0;max-width:calc(100% - 40px);white-space:pre-wrap}
 .cart-choice{margin:8px 0 8px 40px;padding:12px;border:1px solid #ddd;border-radius:10px;background:white}
+.product-picture{display:block;width:100%;max-width:280px;height:180px;object-fit:contain;background:#f5f5f5;margin-bottom:12px}
 .cart-choice label{display:inline-flex;align-items:center;gap:6px;margin-right:8px}
 .cart-choice select{width:auto}
 .cart-choice button{min-height:44px}

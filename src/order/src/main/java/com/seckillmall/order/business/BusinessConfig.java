@@ -77,8 +77,8 @@ public class BusinessConfig {
     return new Cache(r, m, p, directory);
   }
   @Bean
-  Sessions sessions(Store s, Cache c) {
-    Sessions sessions = new Sessions(s, c);
+  Sessions sessions(Store s, Cache c, @Value("${mall.admin-mfa-key:}") String mfaKey) {
+    Sessions sessions = new Sessions(s, c, new AdminMfa(s, mfaKey));
     sessions.bootstrap();
     return sessions;
   }

@@ -54,6 +54,37 @@ bash scripts/stack.sh up
 
 `down` 保留卷，下次 `up` 使用既有数据；不提供默认删卷命令。`up` 不会刷新演示活动时间。迁移历史校验不允许覆盖已执行 SQL，应添加新迁移。宿主端口冲突时改 `MALL_WEB_PORT`；子网冲突时选择空闲私网并同步可信代理配置。若健康检查失败，先检查 `docker compose --env-file deploy/.env.stack -f deploy/compose.yml logs --tail 100`，不要反复清空卷。
 
+### 结构漂移与迁移补齐
+
+`migrate` 是一次性服务，只在 `stack.sh up` 时执行；单独 `docker compose build order gateway` 后重建容器不会重跑迁移，于是出现“代码新、库旧”的结构漂移。此时订单服务写入/读取缺列或缺表会抛 `BadSqlGrammarException`，历史上被统一映射成可重试的 `503 DEPENDENCY_UNAVAILABLE`，页面提示“重新查询”但永远不会成功（T105 事故，见 [报告](../tests/reports/T105-stack-schema-drift.md)）。
+
+更新订单或前端后按下列顺序处理：
+
+```bash
+bash scripts/stack.sh migrate   # 只重建工具镜像并补齐增量迁移
+bash scripts/stack.sh status    # 确认 migrate 退出0、order 为 healthy
+curl -s http://127.0.0.1:18080/health/order
+```
+
+启用 Python 客服的栈用 `MALL_SUPPORT_AGENT=1 bash scripts/stack.sh migrate`，与日常 `up` 保持一致；否则 Compose 会提示 support 是无主的孤立容器（只是提示，不会删除）。
+
+`GET /health/ready` 现在检查代码依赖的全部迁移（002、003、011–019）并在 `reason` 返回首个阻塞原因 `MISSING_MIGRATIONS`、`CONSUMER_NOT_STARTED`、`REDIS_AOF_UNSAFE` 等；结构落后不会再显示 healthy。接口层同时区分可重试性：未知路由为 `404 NOT_FOUND`，结构漂移为 `500 SCHEMA_MISMATCH`（均不可重试），仅真实依赖故障保留可重试的 503。新增 `scripts/sql` 迁移时必须把版本追加到 `Workers.REQUIRED_MIGRATIONS`，否则就绪检查不会覆盖它。
+
+### 演示数据：秒杀续场与优惠券发放
+
+工具镜像内置两个可重复执行的运营脚本，写入全部经真实管理接口：
+
+```bash
+# 为“在售、有未分配库存且没有未过期活动”的每个商品开七天场次（不重置旧账本）
+bash scripts/stack.sh renew-demo
+# 建立券模板/公开领取/限时抢券/定向发放活动，并向全部启用账号定向发券（每批≤100人）
+MALL_SUPPORT_AGENT=1 docker compose -p seckill-mall-stack --env-file deploy/.env.stack \
+  -f deploy/compose.yml -f deploy/compose.sentinel.yml -f deploy/compose.support.yml \
+  run --rm --no-deps -e MALL_ADMIN_PASSWORD=<当前管理员密码> seed python scripts/seed-coupons-demo.py
+```
+
+两者都按标题/名单幂等：重复执行不会重复开活动或重复发券。`deploy/.env.stack` 里的 `MALL_ADMIN_PASSWORD` 是首次引导用的长随机值，若管理员后来改过密码（本机演示为 `admin`），种子脚本必须用当前密码覆盖，否则登录失败返回 401。限时抢券（FLASH）的领取入口在 C++，必须使用包含 `/api/seckill/coupons/*` 的当前镜像，否则页面会收到 404。
+
 可通过 MALL_STACK_PROJECT / MALL_STACK_ENV 选择独立 Compose 项目和 env。测试专用项目 `seckill-mall-s6` 使用独立卷；所有可见状态以 [PROGRESS](PROGRESS.md) 的实际验收为准。
 
 ## WSL 验收入口
@@ -130,3 +161,71 @@ python3 tests/sentinel_coldstart.py | tee tests/reports/wsl/sentinel-coldstart.j
 在 WSL 使用 bash scripts/stack.sh status 查看容器。使用 bash scripts/reconcile-stack.sh --strict 执行只读对账，脚本向三个 Sentinel 查询当前主节点，至少两个返回同一地址才执行。冷启动用 bash scripts/stack.sh up，先启动 Sentinel，再启动其报告的主节点，随后启动其余服务。不要用基础 Compose 启动参数覆盖选主后的角色。
 
 2026-11-08 实测保留原 Redis 数据卷，切换前完成快照和对账，切换后订单数与 15 个活动库存账本一致。两台副本均收到探针写入，订单与秒杀就绪、商品接口正常。日常拓扑未执行强停验收。宿主机仍观察到 Sentinel TILT，可能推迟选主，保持默认保护参数。同机拓扑与异步复制的容灾边界见隔离演练。
+
+可选 HTTPS、SMTP 找回、管理员二次验证及微信登录的配置见[账号安全说明](ACCOUNT-SECURITY.md)。本地 Mailpit 和微信授权替身覆盖层只用于验收。
+
+## 云端域名入口（T072）
+
+2026-11-13 在既有 /opt/seckill-mall 部署上接入 https://mall.zofolio.top。云端使用原单节点 Redis，不等同于本机 Sentinel 拓扑。新增 deploy/compose.domain.yml、nginx/domain-tls.conf 和 nginx/domain-http.conf，仅更新 gateway 与 domain-http：
+
+```bash
+cd /opt/seckill-mall
+docker compose -p seckill-mall-cloud --env-file deploy/.env.stack -f deploy/compose.yml -f deploy/compose.domain.yml up -d --no-build --pull never --no-deps --wait gateway domain-http
+```
+
+该覆盖层供现有云端镜像使用；不能用基础 Compose 单独重建网关，否则会移除公网 TLS 配置。正式证书在 /etc/letsencrypt，完整只读挂载以保留符号链接。80 跳转、443 TLS；后端端口不发布。Certbot standalone 续期前停止 domain-http，结束恢复，成功后 nginx 校验及 reload；certbot-renew.timer 已启用。无邮箱注册，需监控续期任务。配置和只读验收边界见 [报告](../tests/reports/DOMAIN-deployment.md)。
+
+## T073 Python客服可选服务
+
+先执行014_support_cases.sql迁移，更新Java和网关源码镜像，再叠加compose.support.yml。常规入口`MALL_SUPPORT_AGENT=1 bash scripts/stack.sh up`；云端应同时保留域名覆盖层。support仅Docker内网监听8090，SQLite保存在独立support-data卷；不对公网发布Python、数据库或Redis端口。客服请求沿用网关Bearer/Cookie与CSRF边界，模型密钥只通过本机env传入。具体流程、限制和验收命令见SUPPORT-AGENT.md。
+
+T079：Python镜像需同时包含agent.py和reasoning.py；compose.support.yml新增只读挂载nginx/support-proxy.conf，客服等待90秒，其他接口保持原代理配置。应同时重建support并重建gateway以应用挂载配置，保留support-data卷。云端仍需单独上线并保留域名TLS覆盖层。
+
+
+2026-11-20 T091（AI，进行中）：现有云服务器只读SSH/容器/资源预检通过，未读取env或修改服务；云端无源码/迁移目录、无Python客服，需核对迁移与镜像发布/回滚。证据 [云端预检](../tests/reports/SUPPORT-cloud-preflight.md)及JSON。耗时未记录。
+
+
+2026-11-20 T091：云端迁移只读核对001–013匹配，仅缺014；已生成固定镜像候选包与SHA256清单，工具镜像014核验一致。见 [候选包报告](../tests/reports/SUPPORT-release-candidate.md)，未上传/迁移/切流。耗时未记录。
+
+
+2026-11-20 T091候选组合：固定镜像overlay在独立support-lab config校验及support/gateway无依赖部署健康，真实会话隔离与模型协议通过，support-candidate-verify.log。云端有效Compose只读结构审计通过，TLS挂载保留，后台backend网络存在；云端无客服模型密钥/endpoint配置，已询问配置来源，未传输任何密钥。
+
+候选包正在上传至/opt/seckill-mall/incoming/support-release-20261120私有700暂存目录，不加载镜像/迁移/切流。上传进程92334仍需接续确认和完整SHA256校验，不能据目录存在宣称上传成功。远端没有修改活跃服务。耗时未记录。
+
+
+2026-11-20 T091：用户明确允许复用本机DeepSeek配置，已通过SSH输入流在云端暂存.env.support（0600），不进入包/日志。候选6项SHA256全部匹配，原配置与MySQL在线备份位于/opt/seckill-mall/backups/support-20261120-205608；gzip完整性验证，未做完整MySQL恢复演练。生成绝对路径挂载覆盖，云端组合Compose config有效、模型配置存在、TLS保留且网关源文件存在。证据SUPPORT-cloud-staging.json、SUPPORT-cloud-candidate-config.json。新镜像正在加载（进程60189），未迁移/切流；旧服务保持运行。耗时未记录。
+
+
+2026-11-20 T091完整备份恢复通过：云端备份在WSL无网络临时MySQL中恢复，13条迁移核对、014新增表验证成功，退出0（23.94秒）。见 [恢复演练](../tests/reports/SUPPORT-cloud-backup-restore.md)。已加载候选4镜像，发布确认仍待回复，未迁移云端或切流。
+
+
+2026-11-20 T074/T091：用户授权后已发布客服。首次IP冲突导致网关中断与回退失败，修正support静态.20后新服务健康；014已应用。云端Linux HTTPS功能检查通过，外部本机连接重置尚未验收。完整经过和证据见 [云端发布报告](../tests/reports/SUPPORT-cloud-release.md)。整体生产目标未完成，耗时按报告边界。
+
+
+2026-11-20 T092网络证据：外部测试TCP头部正常客户端TTL117，RST来源标记client但TTL251，服务端TTL63；Nginx同期无握手错误。SUPPORT-cloud-tcp-directions.json只存方向/TTL/flags，不含IP或载荷。此证据提示中间网络注入/不同来源，非确定根因；不据此变更防火墙或关闭TLS。用户浏览器核对仍待回复。
+
+T091回滚保护：远端rollback.images.json与发布前order/gateway镜像ID逐项匹配，SUPPORT-cloud-rollback-check.json。修正本地发布脚本，重复执行不覆盖原回滚镜像引用、不重复添加客服include；仅语法检查通过，未再次执行发布，不将静态检查说成重部署验收。线上保持当前健康版本。耗时未记录。
+
+
+2026-11-20 T083云端巡检（AI，进行中）：新增scripts/support-health-probe.py与systemd service/timer，云端部署到/usr/local/libexec/seckill-mall（脚本无密钥），DynamicUser/私有状态目录/只读系统保护/64MiB限制。约30秒检查内网ready/metrics，未就绪、无模型、指标异常或区间5xx增量>=3记录结构化异常；不读取聊天正文，不通知外部。
+
+WSL tests/test_support_probe.py 单测退出0；云端systemd-analyze verify通过，timer active、service Result=success，journal健康。手工负向不可达地址报告PROBE_UNAVAILABLE，真实服务未中断。证据SUPPORT-cloud-probe.json。当前不覆盖HTTP200业务error、外部TLS探针、历史保留/异地备份和人工告警送达；不能称完整告警验收完成。用户监控平台选择仍待回复。耗时未记录。
+
+
+2026-11-20 T083补丁线上核对：support当前镜像99c142a01160健康、巡检timer active/service success；业务失败指标已部署，真实模型+指标存在性复验通过，SUPPORT-cloud-business-metrics-release.json与smoke.json。更新前状态快照保留，order/gateway未重建。
+
+T092：用户明确两个站点浏览器均正常。WSL Chromium通过SSH SOCKS在真实HTTPS域名验收：保持证书校验、Cookie HttpOnly/Secure/Strict、登录JSON无Bearer、模型查询与刷新历史通过，support-cloud-cookie/result.json及log。临时SSH私钥Linux权限副本已在finally清理，不输出或存入报告。直连测试网络reset仍有诊断证据，不再视为全局站点不可用。
+
+T093：用户明确聊天正文保留30天、告警走企业微信/飞书（具体类型待答）。已部署30天活跃turns小时清理timer，分批1000最多100批，未完成积压下次处理；确认/幂等/工单不删除。WSL边界和EXECUTING保留测试通过，support-retention-unit.log；云端timer active、service success，SUPPORT-cloud-retention.json。备份历史正文仍可能保留，备份生命周期/异地加密另待定义。机器人地址未配置，未向外发送消息。耗时未记录。
+
+
+2026-11-20 T094：用户已选企业微信，并表示会把已有Webhook填入服务器私有文件。/opt/seckill-mall/deploy/.support-alert.json已创建0600占位，未覆盖已有配置。巡检已通过LoadCredential安全加载，support_alerts.py随probe部署；健康/探测不可用均进入可持久化通知状态机，发送失败单独反映，不输出地址/密钥。WSL专项5项通过（0.99秒），support-notification-integration-unit.log。云端timer active/service success；仅检查配置布尔值，Webhook当前仍空（SUPPORT-cloud-notification-config.json），因此没有发送消息、真实告警/恢复送达仍未验收。原巡检继续工作。耗时未记录。
+
+
+2026-11-21 T094完成：安全检查企业微信私有配置已填、0600；真实发送两条标明演练的消息，平台均返回errcode=0，重复请求COOLDOWN、恢复RECOVERY_SENT，证据SUPPORT-wecom-live.json。正式systemd巡检读取凭据运行success，healthy=true、notification=NO_CHANGE；order/support/gateway healthy。无真实故障注入、无密钥输出，不声称人工已读。本轮目标按当前约定基线完成，决策和边界见SUPPORT-production-audit.md。耗时未记录。
+
+2026-11-21 T096：scripts/release-commerce-ui.py为本次小范围修复发布入口，基于运行中的固定镜像，只替换Retail.class与前端静态资源；JAR其余条目校验相同。发布前MySQL一致性备份0600，保留原镜像及卷，失败恢复旧引用。账号不能随发布清空；生产命名卷seckill-mall-cloud_mysql-data /var/lib/mysql。记录见COMMERCE-ui-release.json。不得用docker compose down -v或更换Compose项目名迁移生产。
+
+2026-11-25 T097：Dockerfile.support包含knowledge_runtime、knowledge_index和默认知识索引；MALL_KNOWLEDGE_INDEX=/app/knowledge.sqlite，readiness校验可读。此次scripts/release-knowledge-agent.py使用PDF实际提取合并索引，只重建support，不重建order/gateway，不做SQL迁移，保留旧引用和状态备份，健康失败回退。准确镜像及哈希见tests/reports/KNOWLEDGE-agent-release.json。
+
+2026-12-02 T104：本机18080曾运行旧网关/订单镜像，导致客服商品卡无图、旧前端直连加购被订单`mode`校验拒绝。已用本地基座替换当前订单JAR与Lua、标记含`product-picture`/`cart_choice`的前端镜像，并用`compose.yml + compose.sentinel.yml + compose.support.yml`重建support/order/gateway；未执行`down -v`，保留`pre-cart-fix`/`pre-chat-fix`回退标签。当前Docker Registry镜像403/EOF，无法全量重建基础镜像，后续全量`stack.sh up`需先恢复Registry，或继续用`--no-build`的已构建镜像。验证见[报告](../tests/reports/SUPPORT-local-cart-image-fix.md)。

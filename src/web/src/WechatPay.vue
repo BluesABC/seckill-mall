@@ -35,7 +35,7 @@ onUnmounted(()=>{clear();generation++;});
 </script>
 <template>
  <section class="wechat-pay" aria-label="微信扫码支付">
-  <p v-if="error" role="alert">{{error}} <button :disabled="busy" @click="refresh()">重新查单</button></p>
+  <p v-if="error" role="alert">{{error}} <button class="secondary" :disabled="busy" @click="refresh()">重新查单</button></p>
   <template v-if="config?.wechatConfigured">
    <h3>微信扫码支付</h3><p role="status" aria-live="polite">{{labels[state?.state||'NOT_STARTED']||'正在查询支付状态'}}</p>
    <p v-if="state?.amount_fen">支付金额 ¥{{money(state.amount_fen)}}</p>
@@ -45,7 +45,7 @@ onUnmounted(()=>{clear();generation++;});
     <button v-if="orderState==='PENDING_PAYMENT'&&(!state||['NOT_STARTED','CREATING','PREPAY'].includes(state.state))" class="button" :disabled="busy" @click="action('native')">{{busy?'正在请求微信…':state?.qrImage?'重新查询二维码':'获取微信支付二维码'}}</button>
     <button v-if="state&&['CREATING','PREPAY'].includes(state.state)" class="secondary" :disabled="busy" @click="action('close')">关闭微信支付并取消订单</button>
     <button v-if="state?.state==='SUCCESS'&&orderState==='PAID'" class="secondary" :disabled="busy" @click="action('refund')">申请微信全额退款</button>
-    <button v-if="state&&state.state!=='NOT_STARTED'" class="underlink" :disabled="busy" @click="refresh()">查询微信结果</button>
+    <button v-if="state&&state.state!=='NOT_STARTED'" class="secondary" :disabled="busy" @click="refresh()">查询微信结果</button>
    </div>
    <p v-if="state?.transaction_id" class="small">微信交易号：{{state.transaction_id}}</p><p v-if="state?.refund_id" class="small">微信退款号：{{state.refund_id}}</p>
    <p class="small muted">二维码不是付款凭证。仅在微信确认成功后更新订单；连接中断时请查单，不要重复付款。</p>

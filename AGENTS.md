@@ -1,5 +1,7 @@
 # 秒杀商城项目约定
 
+涉及优惠券发放、限量抢券、结算抵扣、核销/退券和退款分摊时，读取 `.agents/skills/mall-coupons/SKILL.md` 及其实施参考；实际实现进度以docs/PROGRESS.md为准，不将技能文件视为功能完成证明。
+
 本文件仅约束本项目及子目录。处理商城设计、实现、评审、部署或压测时，读取 `.agents/skills/seckill-mall/SKILL.md`，依照项目目标与一致性约束推进。
 
 ## 目录与工作边界

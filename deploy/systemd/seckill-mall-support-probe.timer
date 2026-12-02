@@ -1,0 +1,12 @@
+[Unit]
+Description=Run seckill mall support health probe every thirty seconds
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=30s
+AccuracySec=1s
+RandomizedDelaySec=2s
+Unit=seckill-mall-support-probe.service
+
+[Install]
+WantedBy=timers.target

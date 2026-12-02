@@ -1,0 +1,16 @@
+# 云服务器域名覆盖层：只重建网关，保留原业务服务和数据卷。
+services:
+  gateway:
+    ports:
+      - "0.0.0.0:443:443"
+    volumes:
+      - ./nginx/domain-tls.conf:/etc/nginx/mall-tls/site.conf:ro
+      - /etc/letsencrypt:/run/letsencrypt:ro
+  domain-http:
+    image: seckill-mall-web:cloud
+    entrypoint: [nginx, -g, 'daemon off;']
+    ports:
+      - "0.0.0.0:80:80"
+    volumes:
+      - ./nginx/domain-http.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped

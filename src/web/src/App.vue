@@ -26,14 +26,19 @@ import {
 import WechatPay from "./WechatPay.vue";
 import MockCashier from "./MockCashier.vue";
 import AccountMenu from "./AccountMenu.vue";
+import AccountRecovery from "./AccountRecovery.vue";
 import AccountSupport from "./AccountSupport.vue";
 import Commerce from "./Commerce.vue";
+import CouponWallet from "./CouponWallet.vue";
+import CouponSelector from "./CouponSelector.vue";
 import Admin from "./Admin.vue";
+import CouponAdmin from "./CouponAdmin.vue";
 import ShopFront from "./ShopFront.vue";
 import ShoeDetail from "./ShoeDetail.vue";
 import ShoppingBag from "./ShoppingBag.vue";
 import "./style.css";
 import "./sports.css";
+import "./account.css";
 const session = ref<Session | null>(readSession()),
   route = ref(decodeRoute()),
   goods = ref<Goods[]>([]),
@@ -56,6 +61,7 @@ const session = ref<Session | null>(readSession()),
   offset = ref(0),
   pollNote = ref(""),
   refreshing = ref(false);
+const seckillCoupon=ref<{userCouponId:string;quoteHash:string;goodsAmountFen:string;couponDiscountFen:string;payableAmountFen:string}|null>(null),seckillCouponLoading=ref(false);
 const paymentProvider = ref("UNKNOWN");
 type ShippingAddress={id:string;recipient:string;phone:string;address:string};
 const shippingAddresses=ref<ShippingAddress[]>([]),shippingAddress=ref(''),shippingError=ref('');
@@ -72,8 +78,14 @@ const catalogQuery = ref<CatalogQuery>({ q: "", category: "", maxPriceFen: "", s
 let catalogRequest = 0;
 const authOpen = ref(false),
   register = ref(false),
-  username = ref(""),
+  recoveryEnabled = ref(false),
+  forgotPassword = ref(false),
+  wechatLogin = ref({enabled: false, fixture: false}),
+  username = ref(localStorage.getItem('snkr.lastUsername') || ""),
   password = ref(""),
+  showPassword = ref(false),
+  mfaRequired = ref(false),
+  mfaCode = ref(""),
   authError = ref(""),
   authBusy = ref(false),
   returnTo = ref<string | null>(null),
@@ -337,52 +349,136 @@ async function loadInfo() {
     if (version === generation) infoError.value = message(e);
   }
 }
-function openAuth(to?: string) {
-  returnTo.value = to || null;
-  register.value = false;
-  authError.value = "";
-  password.value = "";
-  authOpen.value = true;
+const recoveryLink = computed(() => /^\/account\/(verify|reset)\/([0-9a-f]{64})$/.exec(route.value));
+function passwordReset() {
+  endSession("密码已重置，请使用新密码登录。");
+  openAuth();
 }
-async function login() {
+async function startWechatLogin() {
+  if (authBusy.value) return;
   authBusy.value = true;
   authError.value = "";
   try {
-    if (register.value)
-      await api("/api/auth/register", null, {
-        username: username.value,
-        password: password.value,
-      });
-    const s = await api<Session>("/api/auth/login", null, {
-      username: username.value,
-      password: password.value,
-    });
-    session.value = s;
-    saveSession(s);
-    password.value = "";
-    authOpen.value = false;
-    notice.value = register.value
-      ? "账号已创建，欢迎来到 SNKR//DROP。"
-      : "登录成功。";
-    if (returnTo.value && returnTo.value !== route.value) go(returnTo.value);
-    else await loadPage();
-  } catch (e) {
-    authError.value = message(e);
+    const result = await api<{url: string}>("/api/auth/wechat/start", null, undefined, "POST");
+    sessionStorage.setItem("mall.wechat.return", returnTo.value || route.value);
+    location.assign(result.url);
+  } catch (failure) {
+    authError.value = message(failure);
   } finally {
     authBusy.value = false;
   }
 }
-async function logout() {
+async function finishWechatLogin() {
+  const prefix = "/wechat/result/";
+  if (!route.value.startsWith(prefix)) return;
+  const result = route.value.slice(prefix.length);
+  const returnPath = sessionStorage.getItem("mall.wechat.return");
+  sessionStorage.removeItem("mall.wechat.return");
+  const match = /^session\/([0-9a-f]{32})\/([0-9]{13})$/.exec(result);
+  let destination = "/";
+  if (match) {
+    const credential: Session = {
+      browserSessionId: match[1], expiresAtMs: match[2], userId: "", role: "",
+    };
+    try {
+      const identity = await api<Pick<Session, "userId" | "role">>("/api/auth/me", credential);
+      session.value = { ...credential, ...identity };
+      saveSession(session.value);
+      if (returnPath && /^\/(?!\/)/.test(returnPath)) destination = returnPath;
+      notice.value = "微信登录成功。";
+    } catch {
+      notice.value = "微信会话已失效，请重新登录。";
+    }
+  } else {
+    notice.value = ({
+      bound: "微信账号已绑定。",
+      unbound: "请先登录商城账号，然后在个人信息中绑定微信。",
+      cancelled: "微信授权已取消。",
+      conflict: "该微信身份或商城账号已绑定。",
+    } as Record<string, string>)[result] || "微信授权已失效，请重试。";
+  }
+  go(destination);
+}
+function openAuth(to?: string) {
+  returnTo.value = to || null;
+  register.value = false;
+  forgotPassword.value = false;
+  mfaRequired.value = false;
+  mfaCode.value = "";
+  authError.value = "";
+  password.value = "";
+  showPassword.value = false;
+  authOpen.value = true;
+}
+async function login() {
+  if (authBusy.value) return;
+  const creating = register.value;
+  const credentials = { username: username.value, password: password.value };
+  authBusy.value = true;
+  authError.value = "";
+  try {
+    if (creating) {
+      await api("/api/auth/register", null, credentials);
+      // 注册一旦成功，后续重试只执行登录。
+      register.value = false;
+    }
+    const s = await api<Session>("/api/auth/login", null, mfaRequired.value
+      ? { ...credentials, mfaCode: mfaCode.value.trim().toLowerCase() }
+      : credentials);
+    if (location.protocol === "https:" && !s.browserSessionId)
+      throw new Error("安全会话暂不可用，请稍后重试。");
+    session.value = s;
+    saveSession(s);
+    localStorage.setItem('snkr.lastUsername', username.value.trim());
+    password.value = "";
+    authOpen.value = false;
+    notice.value = creating
+      ? "账号已创建，欢迎来到 SNKR//DROP。"
+      : "登录成功。";
+    const destination = returnTo.value;
+    returnTo.value = null;
+    if (destination && destination !== route.value) go(destination);
+    else await loadPage();
+  } catch (e) {
+    if (e instanceof ApiError && e.code === "MFA_REQUIRED") {
+      mfaRequired.value = true;
+      await nextTick();
+      dialog.value?.querySelector<HTMLInputElement>("#login-mfa")?.focus();
+    } else if (e instanceof ApiError && e.code === "MFA_INVALID") {
+      authError.value = "二次验证码无效，请使用新验证码或未使用的恢复码。";
+    } else if (creating && e instanceof ApiError && e.status === 409) {
+      register.value = false;
+      authError.value = "该用户名已注册，请使用原密码登录，无需重新创建账号。";
+    } else if (e instanceof ApiError && e.status === 401) {
+      authError.value = "用户名或密码不正确，请检查后重新登录；已有账号无需重新注册。";
+    } else if (e instanceof ApiError && e.status === 429) {
+      authError.value = "操作过于频繁，请稍后重试。";
+    } else if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
+      authError.value = register.value
+        ? "暂时无法确认注册结果，请稍后尝试登录。"
+        : "暂时无法登录，请检查网络后重试。";
+    } else {
+      authError.value = message(e);
+    }
+  } finally {
+    authBusy.value = false;
+  }
+}
+function endSession(message: string) {
+  stopPoll();
+  saveSession(null);
+  session.value = null;
+  order.value = null;
+  paymentInfo.value = null;
+  orders.value = [];
+  go("/");
+  notice.value = message;
+}
+async function logout(all = false) {
   busy.value = true;
   try {
-    await api("/api/auth/logout", session.value, undefined, "POST");
-    saveSession(null);
-    session.value = null;
-    order.value = null;
-  paymentInfo.value = null;
-    orders.value = [];
-    go("/");
-    notice.value = "已安全退出。";
+    await api(all ? "/api/auth/logout-all" : "/api/auth/logout", session.value, undefined, "POST");
+    endSession(all ? "已退出所有设备。" : "已安全退出。");
   } catch (e) {
     notice.value = message(e);
   } finally {
@@ -391,7 +487,7 @@ async function logout() {
 }
 async function requireSession() {
   if (!session.value) {
-    openAuth(route.value);
+    if (!authOpen.value) openAuth(route.value);
     return false;
   }
   return true;
@@ -418,6 +514,7 @@ async function startPurchase() {
     go(`/request/${attempt.value.requestId}`);
     return;
   }
+  seckillCoupon.value=null;seckillCouponLoading.value=false;
   captchaOpen.value = true;
   await loadShipping();
   await refreshCaptcha();
@@ -425,6 +522,12 @@ async function startPurchase() {
 /**
  * 两种验证码共用请求身份；切换题面仅刷新挑战，不创建新的抢购requestId。
  */
+async function editSeckillSelection(){
+  const a=attempt.value;if(!a||a.submitted||busy.value)return;
+  attempt.value={userId:a.userId,activityId:a.activityId,skuId:a.skuId,requestId:crypto.randomUUID(),submitted:false};
+  remember(attempt.value);seckillCoupon.value=null;seckillCouponLoading.value=false;
+  await refreshCaptcha();
+}
 async function refreshCaptcha(mode: "image" | "accessible" = captchaMode.value) {
   if (!attempt.value || busy.value) return;
   busy.value = true;
@@ -453,16 +556,20 @@ function refreshCurrentCaptcha() {
  * 兑换证明→先持久保存submitted→发buy；断网/5xx按原requestId查询结果，不能直接当失败重建请求。
  */
 async function buy() {
-  if (busy.value || !attempt.value || !captcha.value) return;
+  if (busy.value || seckillCouponLoading.value || !attempt.value || !captcha.value) return;
   const a = attempt.value;
   busy.value = true;
   captchaError.value = "";
   let sent = false;
   try {
     if(!shippingAddress.value)throw new Error('请先填写完整收货信息。');
-    await api('/api/shop/seckill/checkout',session.value,{activityId:a.activityId,skuId:a.skuId,requestId:a.requestId,addressId:a.addressId||shippingAddress.value});
-    a.addressId=a.addressId||shippingAddress.value;
-    remember(a);
+    // 在发送前固定本地快照；前置HTTP响应丢失也不能换地址、券或报价重试原请求。
+    if(!a.addressId){
+      a.addressId=shippingAddress.value;
+      if(seckillCoupon.value){a.userCouponId=seckillCoupon.value.userCouponId;a.couponQuoteHash=seckillCoupon.value.quoteHash;a.couponDiscountFen=seckillCoupon.value.couponDiscountFen;a.couponPayableAmountFen=seckillCoupon.value.payableAmountFen;}
+      remember(a);
+    }
+    await api('/api/shop/seckill/checkout',session.value,{activityId:a.activityId,skuId:a.skuId,requestId:a.requestId,addressId:a.addressId,...(a.userCouponId?{userCouponId:a.userCouponId,quoteHash:a.couponQuoteHash}:{})});
     const proof = await api<{ captchaToken: string; activityToken: string }>(
       "/api/seckill/token",
       session.value,
@@ -487,6 +594,7 @@ async function buy() {
     captchaOpen.value = false;
     go(`/request/${a.requestId}`);
   } catch (e) {
+    if (e instanceof ApiError && e.status === 401) return;
     if (
       sent &&
       (!(e instanceof ApiError) || e.status === 0 || e.status >= 500)
@@ -580,13 +688,6 @@ async function poll(start = Date.now(), delay = 500, version = generation) {
   } catch (e) {
     if (version !== generation) return;
     if (e instanceof DOMException && e.name === "AbortError") return;
-    if (e instanceof ApiError && e.status === 401) {
-      saveSession(null);
-      session.value = null;
-      pollNote.value = "登录已过期，请重新登录后查询。";
-      refreshing.value = false;
-      return;
-    }
     pollNote.value =
       e instanceof ApiError && e.status === 404
         ? "暂未查到结果，正在继续确认；请勿重复提交。"
@@ -648,6 +749,7 @@ async function refundPayment() {
 }
 
 async function loadPage() {
+  const previousFocus = document.activeElement;
   stopPoll();
   order.value = null;
   paymentInfo.value = null;
@@ -670,9 +772,10 @@ async function loadPage() {
     if (await requireSession()) void poll();
   }
   await nextTick();
-  document
-    .querySelector<HTMLElement>("main h1")
-    ?.focus({ preventScroll: true });
+  const active = document.activeElement;
+  if ((active === previousFocus || active === document.body) && !active?.closest(".account-menu, dialog")) {
+    document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+  }
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 watch(route, () => {
@@ -685,8 +788,10 @@ watch(route, () => {
 watch([authOpen, captchaOpen], async () => {
   await nextTick();
   if (authOpen.value || captchaOpen.value) {
-    opener = document.activeElement as HTMLElement;
-    dialog.value?.showModal();
+    if (!dialog.value?.open) {
+      opener = document.activeElement as HTMLElement;
+      dialog.value?.showModal();
+    }
     dialog.value?.querySelector<HTMLInputElement>("input")?.focus();
   } else {
     dialog.value?.close();
@@ -697,11 +802,18 @@ function closeDialog() {
   if (busy.value || authBusy.value) return;
   authOpen.value = false;
   captchaOpen.value = false;
+  password.value = "";
+  showPassword.value = false;
+  mfaRequired.value = false;
+  mfaCode.value = "";
+  returnTo.value = null;
 }
 /**
  * 响应统一401事件，清理本页会话/轮询并引导重新登录。
  */
-function expired() {
+function expired(event: Event) {
+  if (!session.value || (event as CustomEvent<string>).detail !== (session.value.browserSessionId ?? session.value.token)) return;
+  const pending = captchaOpen.value && attempt.value?.submitted ? attempt.value : null;
   stopPoll();
   saveSession(null);
   session.value = null;
@@ -709,20 +821,35 @@ function expired() {
   paymentInfo.value = null;
   orders.value = [];
   captchaOpen.value = false;
-  notice.value = "登录已过期或账号已停用，请重新登录。";
+  attempt.value = null;
+  shippingAddresses.value = [];
+  shippingAddress.value = "";
+  openAuth(pending ? `/request/${pending.requestId}` : route.value);
+  notice.value = "登录状态已失效，请用原账号重新登录，无需重新注册。";
+  authError.value = notice.value;
 }
 onMounted(async () => {
   window.addEventListener("hashchange", hash);
   window.addEventListener("mall-session-expired", expired);
   ticker = setInterval(() => (clock.value = Date.now()), 1000);
+  await finishWechatLogin();
   if (session.value) {
     try {
       await api("/api/auth/me", session.value);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        saveSession(null);
-        session.value = null;
-      }
+      if (!(e instanceof ApiError && e.status === 401)) notice.value = message(e);
+    }
+  }
+  if (location.protocol === "https:") {
+    try {
+      recoveryEnabled.value = (await api<{enabled: boolean}>("/api/auth/recovery/config")).enabled;
+    } catch {
+      recoveryEnabled.value = false;
+    }
+    try {
+      wechatLogin.value = await api<{enabled: boolean; fixture: boolean}>("/api/auth/wechat/config");
+    } catch {
+      wechatLogin.value = {enabled: false, fixture: false};
     }
   }
   await loadCatalog();
@@ -774,7 +901,7 @@ onUnmounted(() => {
       <a v-if="session?.role === 'ADMIN'" href="#/admin">管理</a
       ><button v-if="!session" class="text-button" @click="openAuth()">
         登录 / 注册</button
-      ><AccountMenu v-else :key="session.userId" :session="session" :busy="busy" @logout="logout" />
+      ><AccountMenu v-else :key="session.userId" :session="session" :busy="busy" :route="route" :recovery-enabled="recoveryEnabled" :wechat-login="wechatLogin" @logout="logout()" @logout-all="logout(true)" @mfa-enabled="endSession('二次验证已启用，请重新登录。')" @password-changed="endSession('密码已修改，请重新登录。')" />
       <button
         class="bag-button"
         aria-label="打开抢购清单"
@@ -800,8 +927,15 @@ onUnmounted(() => {
     {{ notice }}<button aria-label="关闭提示" @click="notice = ''">×</button>
   </div>
   <main id="main">
+    <section v-if="recoveryLink" class="commerce account-recovery-page">
+      <h1>{{ recoveryLink[1] === "verify" ? "验证邮箱" : "重置密码" }}</h1>
+      <AccountRecovery :key="recoveryLink[2]" :mode="recoveryLink[1] === 'verify' ? 'verify' : 'reset'"
+        :token="recoveryLink[2]" @password-reset="passwordReset" />
+      <a class="underlink" href="#/">返回商城</a>
+    </section>
+
     <ShopFront
-      v-if="['home', 'catalog', 'flash'].includes(page)"
+      v-else-if="['home', 'catalog', 'flash'].includes(page)"
       :page="page"
       :goods="goods"
       :catalog-items="catalogItems"
@@ -818,6 +952,7 @@ onUnmounted(() => {
       @catalog-change="changeCatalog"
       @catalog-more="loadMoreCatalog"
     />
+    <CouponWallet v-else-if="page === 'shop' && route.split('/')[2] === 'coupons'" :session="session" :route="route" @login="openAuth(route)" />
     <Commerce v-else-if="page === 'shop'" :session="session" :route="route" @login="openAuth(route)" />
     <template v-else-if="page === 'product'">
       <div v-if="loading" class="empty" role="status">正在加载鞋款…</div>
@@ -1050,6 +1185,7 @@ onUnmounted(() => {
         ><a class="underlink" href="#/catalog">继续浏览鞋款 ↗</a>
       </div>
     </section>
+    <CouponAdmin v-else-if="page === 'admin' && route.split('/')[2] === 'coupons' && session?.role === 'ADMIN'" :session="session" />
     <Admin
       v-else-if="page === 'admin' && session?.role === 'ADMIN'"
       :session="session"
@@ -1094,6 +1230,7 @@ onUnmounted(() => {
   <dialog
     ref="dialog"
     class="dialog"
+    :class="{ 'account-dialog': authOpen }"
     @cancel.prevent="closeDialog"
     aria-labelledby="dialog-title"
   >
@@ -1104,14 +1241,19 @@ onUnmounted(() => {
       @click="closeDialog"
     >
       ×</button
-    ><template v-if="authOpen"
+    ><template v-if="authOpen && forgotPassword">
+      <p class="eyebrow">SNKR//DROP / ACCOUNT</p>
+      <h2 id="dialog-title">找回密码</h2>
+      <AccountRecovery mode="request" />
+      <button type="button" class="underlink" @click="forgotPassword = false">返回登录</button>
+    </template><template v-else-if="authOpen"
       ><p class="eyebrow">WELCOME TO SNKR//DROP</p>
       <h2 id="dialog-title">
         {{ register ? "认识你，很高兴。" : "欢迎回到主场。" }}
       </h2>
       <p class="muted">
         {{
-          register ? "创建账号，保存每一次喜欢。" : "登录后参与活动、查询订单。"
+          register ? "创建账号，保存每一次喜欢。" : "账号长期保留，登录失效后使用原账号即可。"
         }}
       </p>
       <form @submit.prevent="login">
@@ -1123,32 +1265,53 @@ onUnmounted(() => {
             pattern="[A-Za-z0-9_\x2D]{3,64}"
             minlength="3"
             maxlength="64"
-            placeholder="3–64 位字母、数字、下划线" /></label
+            placeholder="3–64 位字母、数字、下划线或连字符" /></label
         ><label
           >密码<input
             v-model="password"
             :autocomplete="register ? 'new-password' : 'current-password'"
-            type="password"
+            :type="showPassword ? 'text' : 'password'"
             required
             :minlength="register ? 12 : 1"
             :placeholder="register ? '至少 12 个字符' : '请输入密码'"
         /></label>
+        <button type="button" class="underlink" :aria-pressed="showPassword" @click="showPassword = !showPassword">显示密码</button>
+        <label v-if="mfaRequired">验证码或恢复码
+          <input id="login-mfa" v-model="mfaCode" autocomplete="one-time-code" required minlength="6" maxlength="24">
+        </label>
         <p v-if="authError" class="error" role="alert">{{ authError }}</p>
         <button class="button full" :disabled="authBusy">
           {{ authBusy ? "正在确认…" : register ? "创建并登录" : "登录" }}
         </button>
       </form>
-      <button
-        class="underlink auth-toggle"
-        :disabled="authBusy"
-        @click="
-          register = !register;
-          authError = '';
-        "
-      >
-        {{ register ? "已有账号？去登录" : "第一次来？创建账号" }} ↗
-      </button></template
-    ><template v-else-if="captchaOpen"
+      <div class="account-alternatives">
+        <button v-if="wechatLogin.enabled && !register && !mfaRequired" type="button" class="secondary"
+          :disabled="authBusy" @click="startWechatLogin">
+          {{ wechatLogin.fixture ? "微信授权（本地演练）" : "微信扫码登录" }}
+        </button>
+        <div class="account-links">
+        <button v-if="recoveryEnabled && !register" type="button" class="underlink"
+          :disabled="authBusy" @click="forgotPassword = true; password = ''; showPassword = false">
+          忘记密码
+        </button>
+        <button
+          class="underlink auth-toggle"
+          :disabled="authBusy"
+          @click="
+            register = !register;
+            authError = '';
+            password = '';
+            showPassword = false;
+            mfaRequired = false;
+            mfaCode = '';
+          "
+        >
+          {{ register ? "已有账号？去登录" : "第一次来？创建账号" }} ↗
+        </button>
+        </div>
+      </div>
+      </template>
+    <template v-else-if="captchaOpen"
       ><p class="eyebrow">ONE LAST STEP</p>
       <h2 id="dialog-title">确认这一次喜欢。</h2>
       <p class="muted">{{ captchaMode === "image" ? "输入图片里的 6 位数字，完成抢购验证。" : "使用屏幕阅读器读取题目，输入计算结果完成抢购验证。" }}</p>
@@ -1157,6 +1320,12 @@ onUnmounted(() => {
         <p v-else class="small">收货信息已保存到本次抢购，下单后保留快照。</p>
         <p v-if="shippingError" class="error" role="alert">{{shippingError}}</p>
         <p class="small muted">下单前须填写收货人、联系电话和完整地址。<a href="#/shop/addresses" @click="closeDialog">管理收货地址</a></p>
+        <template v-if="attempt">
+          <CouponSelector v-if="!attempt.addressId" :session="session" :items="[{skuId:attempt.skuId,quantity:'1'}]" :seckill="{activityId:attempt.activityId,skuId:attempt.skuId}" :disabled="busy" @change="seckillCoupon=$event" @pending="seckillCouponLoading=$event" />
+          <p v-if="seckillCoupon||attempt.userCouponId" class="small">优惠券抵扣 ¥{{money(attempt.couponDiscountFen||seckillCoupon?.couponDiscountFen)}} · 预计实付 ¥{{money(attempt.couponPayableAmountFen||seckillCoupon?.payableAmountFen)}}。以系统建单复核结果为准。</p>
+          <p v-else class="small muted">本次未使用优惠券，按活动价结算。</p>
+          <button v-if="attempt.addressId&&!attempt.submitted" type="button" class="underlink" :disabled="busy" @click="editSeckillSelection">重新选择地址和优惠券（尚未发送抢购）</button>
+        </template>
         <div class="captcha-image">
           <img
             v-if="captcha?.mode === 'image' && captcha.imageDataUrl"
@@ -1199,7 +1368,7 @@ onUnmounted(() => {
         <button
           class="button full"
           :disabled="
-            busy || !shippingAddress || !captcha || clock + offset >= Number(captcha.expiresAtMs)
+            busy || seckillCouponLoading || !shippingAddress || !captcha || clock + offset >= Number(captcha.expiresAtMs)
           "
         >
           {{ busy ? "正在提交…" : "验证并抢购" }}

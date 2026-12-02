@@ -1,0 +1,8 @@
+# 可选 HTTPS 覆盖层。证书目录只读挂载，HTTP 入口仍供回环开发和脚本使用。
+services:
+  gateway:
+    ports:
+      - "127.0.0.1:${MALL_TLS_PORT:-18443}:443"
+    volumes:
+      - ./nginx/tls.conf:/etc/nginx/mall-tls/site.conf:ro
+      - ${MALL_TLS_DIR:?Specify an absolute certificate directory}:/run/mall-tls:ro

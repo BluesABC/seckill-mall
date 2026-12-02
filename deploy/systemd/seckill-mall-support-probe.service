@@ -1,0 +1,17 @@
+[Unit]
+Description=Seckill mall support readiness and metrics probe
+After=docker.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=seckill-mall-support-probe
+StateDirectoryMode=0700
+LoadCredential=alert-config:/opt/seckill-mall/deploy/.support-alert.json
+ExecStart=/usr/bin/python3 /usr/local/libexec/seckill-mall/support-health-probe.py --state /var/lib/seckill-mall-support-probe/state.json
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=64M
+TimeoutStartSec=20

@@ -25,10 +25,17 @@ public final class Orders {
    * 消费预留事件；事务成功返回后，调用方才可向Broker确认消费。
    */
   public void accept(ReservedEvent event) {
-    store.transaction(() -> {
-      consumeLocked(event, false, "ORDER_FAILED");
-      return null;
-    });
+    try {
+      store.transaction(() -> {
+        consumeLocked(event, false, "ORDER_FAILED");
+        return null;
+      });
+    } catch(Fault error) {
+      // 券冲突可能发生在扣库存之后；先回滚完整建单事务，再登记持久补偿。
+      // 数据库/Redis异常仍交给消息重投，不把未知结果当业务失败。
+      if(!error.code.startsWith("COUPON_")&&!"QUOTE_CHANGED".equals(error.code))throw error;
+      terminate(event,error.code);
+    }
   }
   /**
    * 以同一预留身份建立持久终止事实；不直接越过outbox修改Redis库存。
@@ -69,7 +76,7 @@ public final class Orders {
     if (store.one("SELECT id FROM users WHERE id=?", e.userId()) == null)
       throw new Fault(404, "UNKNOWN_USER");
     String reason = terminate ? failure : null;
-    var shipping=store.one("SELECT recipient,phone,address FROM seckill_checkouts WHERE user_id=? AND activity_id=? AND sku_id=? AND request_id=?",e.userId(),e.activityId(),e.skuId(),e.requestId());
+    var shipping=store.one("SELECT recipient,phone,address,user_coupon_id,coupon_quote_hash FROM seckill_checkouts WHERE user_id=? AND activity_id=? AND sku_id=? AND request_id=?",e.userId(),e.activityId(),e.skuId(),e.requestId());
     // 即便有人绕过HTTP入口投递预留，缺少收货快照也只能补偿，不能生成无地址订单。
     if(shipping==null)reason="ADDRESS_REQUIRED";
     if (e.epoch() != Store.number(stock, "epoch"))
@@ -85,6 +92,12 @@ public final class Orders {
       reason = "ALREADY_PURCHASED";
     if (Store.number(stock, "available_stock") < 1)
       reason = "SOLD_OUT";
+    String coupon=shipping==null?null:Objects.toString(shipping.get("user_coupon_id"),null);
+    CouponQuote.Result quote=null;
+    if(reason==null&&coupon!=null){
+      quote=SeckillCoupon.quote(store,e.userId(),e.activityId(),e.skuId(),coupon);
+      if(!quote.quoteHash().equals(shipping.get("coupon_quote_hash")))throw new Fault(409,"QUOTE_CHANGED");
+    }
     // Acquire the inventory row's exclusive lock before inserting the request
     // row whose FK references it. Otherwise concurrent transactions can each
     // hold the FK's shared parent lock and deadlock while upgrading to UPDATE.
@@ -108,11 +121,14 @@ public final class Orders {
     }
     long now = store.now();
     String orderId=UUID.randomUUID().toString();
+    if(coupon!=null)new CouponLifecycle(store).lock(e.userId(),coupon,"SECKILL",orderId);
+    long payable=quote==null?e.priceFen():quote.amounts().payableAmountFen();
+    long discount=quote==null?0:quote.amounts().discountFen();
     store.db.update("INSERT INTO "
                     + "orders(id,reservation_id,activity_id,sku_id,user_id,amount_fen,status,"
-                    + "created_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?,'PENDING_PAYMENT',?,?)",
+                    + "created_at_ms,expires_at_ms,goods_amount_fen,coupon_discount_fen,user_coupon_id,coupon_rule_snapshot) VALUES(?,?,?,?,?,?,'PENDING_PAYMENT',?,?,?,?,?,?)",
         orderId, e.reservationId(), e.activityId(), e.skuId(), e.userId(),
-        e.priceFen(), now, Math.addExact(now, ttl));
+        payable, now, Math.addExact(now, ttl),e.priceFen(),discount,coupon,quote==null?null:quote.snapshot());
     store.db.update("INSERT INTO shop_seckill_delivery(order_id,recipient,phone,address) VALUES(?,?,?,?)",orderId,shipping.get("recipient"),shipping.get("phone"),shipping.get("address"));
     store.db.update("UPDATE seckill_requests SET status='ORDER_CREATED' WHERE reservation_id=?",
         e.reservationId());
@@ -276,6 +292,7 @@ public final class Orders {
           != 1)
         throw new Fault(409, "ORDER_CLOSED");
       String payment = UUID.randomUUID().toString();
+      new CouponLifecycle(store).useForOrder("SECKILL",id);
       store.db.update("INSERT INTO "
                       + "payments(id,order_id,idempotency_key,amount_fen,status,provider,provider_"
                       + "transaction_id,created_at_ms) VALUES(?,?,?,?,'SUCCEEDED','MOCK',?,?)",
@@ -350,6 +367,7 @@ public final class Orders {
       if(!PaymentGuard.mayClose(store,"SECKILL",id))throw new Fault(409,"WECHAT_CLOSE_REQUIRED");
       if("PENDING_PAYMENT".equals(o.get("status"))){
         store.db.update("UPDATE orders SET status='CLOSED',version=version+1 WHERE id=?",id);
+        new CouponLifecycle(store).releaseForOrder("SECKILL",id);
         if(store.db.update("UPDATE activity_stock SET available_stock=available_stock+1,version=version+1 WHERE activity_id=? AND sku_id=? AND available_stock<initial_stock",o.get("activity_id"),o.get("sku_id"))!=1)throw new Fault(409,"STOCK_CONFLICT");
         outbox(o.get("reservation_id").toString(),"RESERVATION_RELEASE");}
       return null;});
@@ -387,6 +405,7 @@ public final class Orders {
                 order.get("id"), store.now())
             != 1)
           return null;
+        new CouponLifecycle(store).releaseForOrder("SECKILL",order.get("id").toString());
         if (store.db.update(
                 "UPDATE activity_stock SET available_stock=available_stock+1,version=version+1 "
                 + "WHERE activity_id=? AND sku_id=? AND available_stock<initial_stock",

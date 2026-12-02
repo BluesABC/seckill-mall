@@ -1,0 +1,56 @@
+-- 只读一致性检查：在一致快照中汇总异常数，不自动修复。需先应用015–019。
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY;
+SELECT 'campaign_quota' AS check_name,COUNT(*) AS violations
+FROM coupon_campaigns c WHERE c.issued_count>c.total_count OR c.issued_count<>
+ (SELECT COUNT(*) FROM user_coupons u WHERE u.campaign_id=c.id);
+SELECT 'successful_claim_without_coupon' AS check_name,COUNT(*) AS violations
+FROM coupon_claims c LEFT JOIN user_coupons u ON u.claim_request_id=c.request_id
+WHERE c.state='SUCCEEDED' AND (u.id IS NULL OR u.user_id<>c.user_id OR u.campaign_id<>c.campaign_id);
+SELECT 'locked_coupon_order' AS check_name,COUNT(*) AS violations
+FROM user_coupons u
+LEFT JOIN shop_orders s ON u.order_kind='SHOP' AND s.id=u.locked_order_id
+LEFT JOIN orders o ON u.order_kind='SECKILL' AND o.id=u.locked_order_id
+WHERE u.state='LOCKED' AND
+ (COALESCE(s.status,o.status,'MISSING')<>'PENDING_PAYMENT'
+ OR COALESCE(s.user_id,o.user_id,0)<>u.user_id
+ OR COALESCE(s.user_coupon_id,o.user_coupon_id,'')<>u.id);
+SELECT 'used_coupon_order' AS check_name,COUNT(*) AS violations
+FROM user_coupons u
+LEFT JOIN shop_orders s ON u.order_kind='SHOP' AND s.id=u.locked_order_id
+LEFT JOIN orders o ON u.order_kind='SECKILL' AND o.id=u.locked_order_id
+WHERE u.state='USED' AND
+ (COALESCE(s.status,o.status,'MISSING') NOT IN ('PAID','SHIPPED','DELIVERED','REFUNDED')
+ OR COALESCE(s.user_id,o.user_id,0)<>u.user_id
+ OR COALESCE(s.user_coupon_id,o.user_coupon_id,'')<>u.id);
+SELECT 'order_amounts' AS check_name,COUNT(*) AS violations FROM (
+ SELECT goods_amount_fen,coupon_discount_fen,amount_fen FROM shop_orders
+ UNION ALL SELECT goods_amount_fen,coupon_discount_fen,amount_fen FROM orders
+) amounts WHERE coupon_discount_fen>goods_amount_fen OR
+ amount_fen<>goods_amount_fen-coupon_discount_fen OR amount_fen<1;
+SELECT 'shop_item_allocation' AS check_name,COUNT(*) AS violations
+FROM shop_orders s WHERE s.coupon_discount_fen<>
+ (SELECT COALESCE(SUM(i.coupon_discount_fen),0) FROM shop_items i WHERE i.order_id=s.id);
+SELECT 'seckill_coupon_payment' AS check_name,COUNT(*) AS violations
+FROM user_coupons u JOIN orders o ON u.order_kind='SECKILL' AND o.id=u.locked_order_id
+LEFT JOIN payments p ON p.order_id=o.id
+WHERE u.state='USED' AND (p.id IS NULL OR p.status<>'SUCCEEDED' OR p.amount_fen<>o.amount_fen);
+SELECT 'mock_refund_bounds' AS check_name,COUNT(*) AS violations
+FROM mock_refunds r JOIN payments p ON p.id=r.payment_id
+WHERE r.amount_fen>p.amount_fen;
+SELECT 'shop_coupon_payment' AS check_name,COUNT(*) AS violations
+FROM user_coupons u JOIN shop_orders s ON u.order_kind='SHOP' AND s.id=u.locked_order_id
+LEFT JOIN wx_payments w ON w.order_kind='SHOP' AND w.order_id=s.id
+WHERE u.state='USED' AND (
+ (s.provider='MOCK' AND (s.payment_id IS NULL OR s.paid_at_ms IS NULL)) OR
+ (s.provider='WECHAT' AND (w.id IS NULL OR w.transaction_id IS NULL OR
+   w.state NOT IN ('SUCCESS','REFUNDING','REFUNDED') OR w.amount_fen<>s.amount_fen OR w.user_id<>s.user_id)));
+SELECT 'shop_refund_evidence' AS check_name,COUNT(*) AS violations
+FROM shop_orders s LEFT JOIN wx_payments w ON w.order_kind='SHOP' AND w.order_id=s.id
+WHERE s.status='REFUNDED' AND (
+ (s.provider='MOCK' AND (s.refund_id IS NULL OR s.refunded_at_ms IS NULL OR s.payment_id IS NULL)) OR
+ (s.provider='WECHAT' AND (w.id IS NULL OR w.state<>'REFUNDED' OR w.refund_id IS NULL)));
+SELECT 'shop_item_paid_amounts' AS check_name,COUNT(*) AS violations
+FROM shop_items i WHERE i.coupon_discount_fen>i.price_fen*i.quantity OR
+ i.paid_amount_fen<>i.price_fen*i.quantity-i.coupon_discount_fen;
+COMMIT;

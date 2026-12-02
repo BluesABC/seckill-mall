@@ -52,14 +52,28 @@ public class Retail {
   /** 设置绝对数量，不在网络重试时重复累加；购物车不锁库存。 */
   @PutMapping("/api/shop/cart")
   public Object putCart(@RequestBody JsonNode b,HttpServletRequest r) {
-    long u=user(r);Input.fields(b,"skuId","quantity");long sku=Input.id(b,"skuId"),q=Input.id(b,"quantity");
-    if(q>10)throw new Fault(400,"INVALID_ARGUMENT");
-    return store.transaction(()->{lockUser(u);
-      if(store.one("SELECT s.id FROM skus s JOIN goods g ON g.id=s.goods_id WHERE s.id=? AND g.enabled=1",sku)==null)throw new Fault(404,"NOT_FOUND");
-      if(store.one("SELECT sku_id FROM shop_cart WHERE user_id=? AND sku_id=?",u,sku)==null && store.db.queryForObject("SELECT COUNT(*) FROM shop_cart WHERE user_id=?",Integer.class,u)>=20)throw new Fault(409,"CART_LIMIT");
-      store.db.update("INSERT INTO shop_cart VALUES(?,?,?) ON DUPLICATE KEY UPDATE quantity=?",u,sku,q,q);return Map.of("status","SAVED");
+    long u=user(r);
+    // mode仅用于客服的最低数量幂等写；普通购物车允许增减绝对数量，不得强制要求该字段。
+    if(b.has("mode"))Input.fields(b,"skuId","quantity","mode");
+    else Input.fields(b,"skuId","quantity");
+    long sku=Input.id(b,"skuId"),q=Input.id(b,"quantity");
+    boolean minimum=b.has("mode");
+    if(q>10 || (minimum && !"minimum".equals(Input.text(b,"mode",7,7))))
+      throw new Fault(400,"INVALID_ARGUMENT");
+    return store.transaction(()->{
+      lockUser(u);
+      var stock=store.one("SELECT s.unallocated_stock FROM skus s JOIN goods g ON g.id=s.goods_id WHERE s.id=? AND g.enabled=1",sku);
+      if(stock==null)throw new Fault(404,"NOT_FOUND");
+      var existing=store.one("SELECT quantity FROM shop_cart WHERE user_id=? AND sku_id=?",u,sku);
+      long quantity=minimum && existing!=null ? Math.max(q,Store.number(existing,"quantity")) : q;
+      if(minimum && quantity>Store.number(stock,"unallocated_stock"))throw new Fault(409,"INSUFFICIENT_STOCK");
+      if(existing==null && store.db.queryForObject("SELECT COUNT(*) FROM shop_cart WHERE user_id=?",Integer.class,u)>=20)
+        throw new Fault(409,"CART_LIMIT");
+      store.db.update("INSERT INTO shop_cart VALUES(?,?,?) ON DUPLICATE KEY UPDATE quantity=?",u,sku,quantity,quantity);
+      return Map.of("status","SAVED");
     });
   }
+
   @DeleteMapping("/api/shop/cart/{id}")
   public Object deleteCart(@PathVariable String id,HttpServletRequest r) {
     long u=user(r),sku=Input.id(id);
@@ -72,12 +86,49 @@ public class Retail {
       if(q>10 || map.put(Input.id(v,"skuId"),q)!=null)throw new Fault(400,"INVALID_ARGUMENT");}
     return map;
   }
+  /** 试算不占库存或券，报价摘要用于下单时提示价格/规则发生变化。 */
+  @PostMapping("/api/shop/checkout/coupons")
+  public Object couponOptions(@RequestBody JsonNode body,HttpServletRequest request){
+    long owner=user(request);boolean cursor=body!=null&&body.has("before");
+    if(cursor)Input.fields(body,"items","before");else Input.fields(body,"items");
+    var quantities=items(body.get("items"));String before=cursor?Input.text(body,"before",0,36):"";
+    return store.transaction(()->{
+      List<Map<String,Object>> snapshots=new ArrayList<>();
+      for(long skuId:quantities.keySet()){
+        var sku=store.one("SELECT s.*,g.enabled FROM skus s JOIN goods g ON g.id=s.goods_id WHERE s.id=?",skuId);
+        if(sku==null||!Store.flag(sku,"enabled"))throw new Fault(409,"PRODUCT_UNAVAILABLE");snapshots.add(sku);
+      }
+      return new CouponQuote(store).options(owner,snapshots,quantities,before);
+    });
+  }
+  /** 单张券最终试算，不锁库存；建单仍需重新验证。 */
+  @PostMapping("/api/shop/checkout/quote")
+  public Object quote(@RequestBody JsonNode b,HttpServletRequest r){
+    long u=user(r);boolean selected=b!=null&&b.has("userCouponId");
+    if(selected)Input.fields(b,"items","userCouponId");else Input.fields(b,"items");
+    var quantities=items(b.get("items"));String coupon=selected?Input.uuid(Input.text(b,"userCouponId",36,36)):"";
+    return store.transaction(()->{
+      List<Map<String,Object>> snapshots=new ArrayList<>();
+      for(var entry:quantities.entrySet()){
+        var sku=store.one("SELECT s.*,g.enabled FROM skus s JOIN goods g ON g.id=s.goods_id WHERE s.id=?",entry.getKey());
+        if(sku==null||!Store.flag(sku,"enabled"))throw new Fault(409,"PRODUCT_UNAVAILABLE");
+        if(Store.number(sku,"unallocated_stock")<entry.getValue())throw new Fault(409,"INSUFFICIENT_STOCK");
+        snapshots.add(sku);
+      }
+      var result=new CouponQuote(store).evaluate(u,coupon,"SHOP",snapshots,quantities);
+      return Map.of("goodsAmountFen",Long.toString(result.amounts().goodsAmountFen()),"eligibleAmountFen",Long.toString(result.amounts().eligibleAmountFen()),"couponDiscountFen",Long.toString(result.amounts().discountFen()),"payableAmountFen",Long.toString(result.amounts().payableAmountFen()),"quoteHash",result.quoteHash());
+    });
+  }
   /** 全部明细同一事务，价格从加锁SKU读取；任一库存不足整单回滚。 */
   @PostMapping("/api/shop/checkout")
   public Object checkout(@RequestBody JsonNode b,HttpServletRequest r) {
-    long u=user(r);Input.fields(b,"items","addressId","idempotencyKey");
+    long u=user(r);boolean hasCoupon=b!=null&&b.has("userCouponId");
+    if(hasCoupon)Input.fields(b,"items","addressId","idempotencyKey","userCouponId","quoteHash");
+    else Input.fields(b,"items","addressId","idempotencyKey");
+    String coupon=hasCoupon?Input.uuid(Input.text(b,"userCouponId",36,36)):"";
+    String expectedHash=hasCoupon?Input.text(b,"quoteHash",64,64):"";
     var quantities=items(b.get("items"));long aid=Input.id(b,"addressId");String retry=Input.uuid(Input.text(b,"idempotencyKey",36,36));
-    String fingerprint=Cache.hash(quantities.toString()+":"+aid);
+    String fingerprint=Cache.hash(quantities.toString()+":"+aid+(hasCoupon?":"+coupon+":"+expectedHash:""));
     return store.transaction(()->{
       lockUser(u);var prior=store.one("SELECT id,fingerprint FROM shop_orders WHERE user_id=? AND retry_key=?",u,retry);
       if(prior!=null){if(!fingerprint.equals(prior.get("fingerprint")))throw new Fault(409,"IDEMPOTENCY_CONFLICT");return detail(u,prior.get("id").toString());}
@@ -91,9 +142,13 @@ public class Retail {
         amount=Math.addExact(amount,Math.multiplyExact(Store.number(sku,"price_fen"),entry.getValue()));snapshots.add(sku);
       }
       String id=UUID.randomUUID().toString();long now=store.now();
-      store.db.update("INSERT INTO shop_orders(id,user_id,retry_key,fingerprint,recipient,phone,address,amount_fen,status,created_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?,?,?,'PENDING_PAYMENT',?,?)",id,u,retry,fingerprint,address.get("recipient"),address.get("phone"),address.get("address"),amount,now,now+ttl);
+      var quote=new CouponQuote(store).evaluate(u,coupon,"SHOP",snapshots,quantities);
+      if(hasCoupon&&!expectedHash.equals(quote.quoteHash()))throw new Fault(409,"QUOTE_CHANGED");
+      if(hasCoupon)new CouponLifecycle(store).lock(u,coupon,"SHOP",id);
+      store.db.update("INSERT INTO shop_orders(id,user_id,retry_key,fingerprint,recipient,phone,address,amount_fen,goods_amount_fen,coupon_discount_fen,user_coupon_id,coupon_rule_snapshot,status,created_at_ms,expires_at_ms) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,'PENDING_PAYMENT',?,?)",id,u,retry,fingerprint,address.get("recipient"),address.get("phone"),address.get("address"),quote.amounts().payableAmountFen(),amount,quote.amounts().discountFen(),hasCoupon?coupon:null,quote.snapshot(),now,now+ttl);
       for(var sku:snapshots){long sid=Store.number(sku,"id");
-        store.db.update("INSERT INTO shop_items VALUES(?,?,?,?,?,?,?)",id,sid,sku.get("title"),Objects.toString(sku.get("size_eu"),""),sku.get("image_url"),quantities.get(sid),sku.get("price_fen"));
+        long discount=quote.amounts().allocations().get(sid);
+        store.db.update("INSERT INTO shop_items(order_id,sku_id,title,size_eu,image_url,quantity,price_fen,coupon_discount_fen,paid_amount_fen) VALUES(?,?,?,?,?,?,?,?,?)",id,sid,sku.get("title"),Objects.toString(sku.get("size_eu"),""),sku.get("image_url"),quantities.get(sid),sku.get("price_fen"),discount,Math.multiplyExact(Store.number(sku,"price_fen"),quantities.get(sid))-discount);
         // 仅清除数量仍与提交快照一致的购物车行，避免误删后来的数量调整。
         store.db.update("DELETE FROM shop_cart WHERE user_id=? AND sku_id=? AND quantity=?",u,sid,quantities.get(sid));}
       return detail(u,id);
@@ -114,6 +169,7 @@ public class Retail {
   public Object get(@PathVariable String id,HttpServletRequest r) {long u=user(r);Input.uuid(id);expire(u);return detail(u,id);}
   /** 释放订单占用的普通库存，明细按SKU排序；仅状态转换成功时调用一次。 */
   void release(String id) {
+    new CouponLifecycle(store).releaseForOrder("SHOP",id);
     for(var item:store.db.queryForList("SELECT sku_id,quantity FROM shop_items WHERE order_id=? ORDER BY sku_id",id))
       store.db.update("UPDATE skus SET unallocated_stock=unallocated_stock+?,version=version+1 WHERE id=?",item.get("quantity"),item.get("sku_id"));
   }
@@ -143,7 +199,8 @@ public class Retail {
         PaymentGuard.mockPay(store,"SHOP",id);
         if(!Set.of("PAID","SHIPPED","DELIVERED","REFUNDED").contains(state)){
           if(!state.equals("PENDING_PAYMENT") || Store.number(order,"expires_at_ms")<=store.now())throw new Fault(409,"ORDER_CLOSED");
-          store.db.update("UPDATE shop_orders SET status='PAID',payment_id=?,paid_at_ms=? WHERE id=?",UUID.randomUUID().toString(),store.now(),id);}
+          store.db.update("UPDATE shop_orders SET status='PAID',payment_id=?,paid_at_ms=? WHERE id=?",UUID.randomUUID().toString(),store.now(),id);
+          new CouponLifecycle(store).useForOrder("SHOP",id);}
       } else if(action.equals("cancel")){
         if(!PaymentGuard.mayClose(store,"SHOP",id))throw new Fault(409,"USE_WECHAT_CLOSE");
         if(!state.equals("CLOSED")){if(!state.equals("PENDING_PAYMENT"))throw new Fault(409,"STATE_CONFLICT");store.db.update("UPDATE shop_orders SET status='CLOSED' WHERE id=?",id);release(id);}

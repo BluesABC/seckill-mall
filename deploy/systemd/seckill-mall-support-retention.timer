@@ -1,0 +1,11 @@
+[Unit]
+Description=Enforce seckill mall active chat retention hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=60s
+Unit=seckill-mall-support-retention.service
+
+[Install]
+WantedBy=timers.target

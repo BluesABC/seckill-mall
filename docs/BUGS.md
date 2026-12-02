@@ -66,3 +66,79 @@ T055（2026-10-19）为代码可读性维护：移除新增注释后源内容与
 2026-11-02 T063（P1，已修复）：旧秒杀可先建单/支付而无收货人和地址。现增加前端必选、C++预扣前标记和消费者SQL快照复核；订单/收货快照同事务，无快照只能补偿。用户指定旧MOCK订单尾号c71973fa已模拟退款+逻辑删除；普通/秒杀终态删除已实现，见T063报告。旧S5全量页面测试的统一订单/收银断言仍待整体对齐，本任务使用新真实浏览器入口；新增链路后的容量目标须另行复测。
 
 - Redis Sentinel：WSL 日常宿主机观察到 TILT，默认保护期间可能延迟选主。隔离演练的强停结果使用临时 TILT 参数，待用默认参数复验日常和跨宿主机故障切换。见[部署说明](DEPLOYMENT.md#日常商城-sentinel)。
+
+2026-11-13 T072：云端 Nginx nginx -t 通过，但提示 worker_connections=2048 超过文件句柄软限制1024。公网只读功能通过，容量影响未测，后续调整网关 ulimits 并复验。
+
+2026-11-19 T073环境观察：同时运行多套历史容器时出现WSL WSAETIMEDOUT和Docker构建DNS失败。停止本次自有隔离栈后恢复，最终WSL单元、源码构建及普通订单客服业务验收通过；不能将本次单机结果作为容量或HA证明。
+
+2026-11-19 T077（已修复）：sessions.escalated在意图识别前直接返回人工工单回复，导致后续加购无法执行。改为最新明确新动作优先恢复路由，原工单仍保留，旧PENDING确认作废。WSL17项及真实DeepSeek连续切换验证通过。
+
+2026-11-19 T078（已修复）：退款缺任意槽位时统一回复“请提供订单号和申请原因”，且无退款持久槽位。改为refund_context记录订单号与原因，按missing_slots单独追问。WSL18项通过。
+
+2026-11-19账号维护观察：本机18080登录返回503 DEPENDENCY_UNAVAILABLE，当前依赖不可用；此次密码更新不作为该依赖问题修复。云端回环登录通过，但本机访问公网HTTPS出现URLError，外部访问暂未验证。
+
+2026-12-02 T105（P0，已修复）：上述“本机18080依赖不可用”的根因确认为数据库结构落后于代码：本机栈MySQL只应用到`010_seckill_checkout_delete`，而订单/客服/优惠券代码依赖011–019，运行中的`seckill-mall-tools:local`迁移镜像停留在13天前；`migrate`一次性服务只在`up`时执行，重新构建订单镜像不会重跑迁移。表现为登录缺`admin_mfa`、加购结算缺`shop_orders.goods_amount_fen`、客服缺`support_cases`、券维护缺`coupon_outbox`，全部被映射成可重试`503 DEPENDENCY_UNAVAILABLE`，页面“重新查询”永远无效。
+
+修复：重建工具镜像并执行迁移（001–019全部在册）；`Errors`改为按错误本身决定可重试性——未知路由`404 NOT_FOUND`、结构漂移`500 SCHEMA_MISMATCH`（均不可重试），依赖故障保留`503`可重试；`/health/ready`由只检查002/003改为检查全部必需迁移并回传首个阻塞原因（`MISSING_MIGRATIONS`等）；新增`scripts/stack.sh migrate`入口；前端为上述错误码补充中文说明。验证：WSL `mvn -o -B verify` 31/31、前端构建退出0、真实HTTP登录/加购/结算/模拟支付全通、未知路由404、只读对账CLEAN、真实Chromium 6/6。见[T105报告](../tests/reports/T105-stack-schema-drift.md)。
+
+2026-12-03 T106（P1，已修复）：`scripts/renew-demo.py`用固定家居演示标题（`AERO/01 · 轻量跑鞋`等）挑选续场目标，当前Nike目录下永远匹配不到，脚本恒返回“No expired demo SKUs need renewal”，本机16款鞋的秒杀场次因此全部停留在过期状态。改为按“每个在售商品取未分配库存最多且没有未过期READY/ACTIVE活动的SKU”选择，重复执行幂等；本机续开16场七天活动。同轮修复抢券部署缺口：C++镜像停在3周前、`/api/seckill/coupons/*`返回404，重建后在线；`audit-coupon-cross-store.py`增加`--redis-container/--mysql-container`以便对日常栈对账。见[T106报告](../tests/reports/T106-coupons-demo.md)。
+
+2026-11-19 T079（已修复）：模型Reflection曾将成功工具结果判为停止，改为不能无依据推翻成功事实；模型计划步骤名称不规范时枚举校验并安全回退，实际模型计划及工具协议验证通过。此行为不扩大写操作权限。
+
+
+2026-11-20 T080（AI，进行中）：客服生产改造 skill 已写入 .agents/skills/support-production/SKILL.md；已实现配额检查写事务串行化、审计索引及连接/状态库故障稳定503。初次 WSL pytest 因缺 fastapi 收集失败，正在修复隔离依赖；尚未完成生产门禁，不宣称生产可用。耗时：未记录。
+
+
+## 2026-11-20 T081 客服会话隔离（AI，进行中）
+
+Python chat 新增可选 session_id（UUID）；响应返回该字段。不传时兼容每用户固定会话。服务端校验会话属于当前 Java 认证用户，不存在/越权返回404；同会话处理中返回409。历史保存在 SQLite turns，每轮模型上下文取最近4轮，不采信客户端传入的旧助手回复。补槽、人工状态、待确认操作按会话隔离，配额仍按用户计算。GET /api/support/sessions/{session_id} 返回最近100轮，仅限拥有者。前端传递 session_id，提供新会话按钮，身份变化清空页面上下文。
+
+边界：尚未提供会话列表和刷新后自动恢复界面；历史未配置保留周期。当前300秒占用租约不是分布式执行锁，运行超过租约仍有并发风险，生产上线前必须替换为带续租及 fencing 的锁或单实例会话执行器。SQLite 单实例部署限制保持。未完成完整生产验收。耗时未记录。
+
+
+2026-11-20 T081 后续加固：整轮会话执行改用Linux fcntl非阻塞文件锁，256固定分片，覆盖共享状态文件的单机进程；退出自动释放，不再按300秒接管。分片碰撞会保守返回409。旧busy_until列仅兼容保留。只支持Linux同机文件锁语义，不是跨主机HA方案。新增推理异常后释放锁的回归；确认/加购迟到结果与错误增加代际检查。
+验证：WSL pytest 30 passed（17.06秒），证据 tests/reports/wsl/support-session-lock-unit.log；前端构建退出0（4.45秒）；WSL source scripts/env-wsl.sh 后 node tests/browser/support-sessions.mjs 退出0，真实Chromium+HTTP替身验证刷新、新会话、切换及登录失效后迟到回复不进入游客会话。测试初次未携带失效事件身份，后按真实事件协议修正；登录对话框按Escape关闭后验证游客聊天。未运行真实Docker/模型链路。历史保留、备份恢复与真实部署门禁仍待办，T081进行中。耗时未记录。
+
+
+2026-11-20 T086 真实集成进展：Python/Java/前端与新镜像构建成功，独立网关和客服容器已启动。新增 tests/support_sessions_live.py，WSL退出0：真实网关+Java认证+SQLite验证同用户双会话历史/列表和跨用户404拒绝，证据 tests/reports/wsl/support-session-real.log、support-session-real.txt。真实模型审计脚本改用响应session_id查agent_runs；验收入口补会话测试并重设根目录。
+
+完整验收未通过：首次业务脚本启动出现cwd FileNotFoundError，单独重跑明确出现orjson导入Cannot allocate memory。WSL7.6GB内存、2GB交换空间近满；尝试仅停独立support-lab的seckill/broker/namesrv（保留卷）后WSL出现WSAETIMEDOUT，未取得停止完成与重跑成功证据。没有停止其他项目或日常商城。当前完整真实售后/模型/浏览器链路未完成，不能宣称生产通过。耗时未记录。
+
+
+2026-11-20 T082 原子备份修订（AI，进行中）：先在目标同目录创建0600临时文件，快照/校验/fsync完成后硬链接发布，拒绝覆盖已有目标；Linux刷目录，失败清理临时文件。修复sqlite连接上下文仅提交却未关闭的资源泄漏（backup与prune显式closing）。新增 src/support/test_storage_atomic.py 验证发布失败无半成品及不覆盖。
+
+补充Windows Python3.14标准库单测2项通过（0.219秒），命令 python -m unittest discover -s src/support -p test_storage_atomic.py -v；不替代WSL验收。WSL探测进程27982已终止并报WSAETIMEDOUT，上一轮进程82844亦确认失败；本轮未再次启动完整业务测试。新原子备份与连接关闭改动尚待WSL验证，不计入历史35项已通过结果。耗时其他未记录。
+
+T086接续进程24990退出1：独立support-lab管理员登录返回401，测试env管理员凭据未匹配持久库，未重置密码或业务数据。真实售后未执行，证据support-business-recovered.log；无需管理员的真实模型检查另行启动，结果待定。
+
+
+2026-11-20 T074/T091：用户授权后已发布客服。首次IP冲突导致网关中断与回退失败，修正support静态.20后新服务健康；014已应用。云端Linux HTTPS功能检查通过，外部本机连接重置尚未验收。完整经过和证据见 [云端发布报告](../tests/reports/SUPPORT-cloud-release.md)。整体生产目标未完成，耗时按报告边界。
+
+
+2026-11-20 T092外部HTTPS排查（AI，进行中）：本机DNS正确1.12.76.148；curl直连指定IP/域名均TLS reset，TLS1.2也reset；HTTP80正确308；study HTTPS同样reset。云端443监听、TLS配置正常，云端自身HTTPS功能验收成功。12秒仅TCP头部捕获（限定SSH客户端源+443）见SYN/SYNACK/数据标志/RST，不能据此确定中间网络或服务端根因；证据SUPPORT-cloud-external-network.json。已询问用户浏览器结果，不关闭证书校验。
+
+云端50真实模型只读查询进程84854运行中：5专属账号，使用公网TLS域名但客户端位于云端容器，不代替外部浏览器验收；结果尚未完成，不能计通过。无订单/退款/库存变更。耗时未记录。
+
+
+2026-11-20 T092网络证据：外部测试TCP头部正常客户端TTL117，RST来源标记client但TTL251，服务端TTL63；Nginx同期无握手错误。SUPPORT-cloud-tcp-directions.json只存方向/TTL/flags，不含IP或载荷。此证据提示中间网络注入/不同来源，非确定根因；不据此变更防火墙或关闭TLS。用户浏览器核对仍待回复。
+
+T091回滚保护：远端rollback.images.json与发布前order/gateway镜像ID逐项匹配，SUPPORT-cloud-rollback-check.json。修正本地发布脚本，重复执行不覆盖原回滚镜像引用、不重复添加客服include；仅语法检查通过，未再次执行发布，不将静态检查说成重部署验收。线上保持当前健康版本。耗时未记录。
+
+
+2026-11-21 T095（AI，完成）：修复AERO/01补“42码的”串款。纯尺码/数量回复只更新显式槽位；通过公开目录精确定位款式并读取全尺码，避免AERO/01 WOMEN前缀碰撞与12行SKU截断。批准计划与执行工具参数一致。WSL49项通过（31.51秒）；线上仅重建support，真实DeepSeek三轮“我要买AERO/01→42码的→2双”锁定该款42码并生成确认，未执行加购。证据：[WSL](../tests/reports/wsl/support-aero-memory-unit.log)、[真实对话](../tests/reports/SUPPORT-aero-memory-live.json)、[发布](../tests/reports/SUPPORT-aero-memory-release.json)。耗时其余未记录。
+
+2026-11-21 T096，已修复并验证：次按钮缺少border样式/宽度和padding，在Tailwind重置后像纯文字；购物车PUT强制要求可选mode导致普通加购/数量更新400；HTTPS标签页关闭丢失会话编号造成误认账号消失。实际账号无TTL删除，云端卷和26条既有账号摘要均已验证。本次不声称登录永久有效，过期后使用原账号。
+
+2026-11-25 T097：已修复知识路由把“购物车是否预留库存”误当加购；知识库路由移到原退款/购物槽位合并后，避免启用后打断退款补订单号。WSL60项及真实对话验证通过。仍有字符匹配可能召回较宽泛片段/抽取式答复偏长，T099跟踪精度与摘要增强，不宣称已完成语义召回。
+
+2026-11-26 T100公网持续负载失败，未自动重放：86请求中1次HTTP200但正确证据断言失败，测试40.91秒提前停止；P95 23461.5ms。失败worker4/iteration0，不能宣称公网50在途持续达标。服务仍healthy。证据KNOWLEDGE-production-public-soak.json；进入定位，最终验收未完成。
+
+2026-11-30 T103已修复：选券组件监听包含新建数组的getter导致父页面重绘重复请求、长期加载；改为比较账号及商品内容签名。coupons-ui/result.json已验证选券报价和下单。
+
+T103测试数据说明（2026-12-02）：coupon_test_dc928b9998e74dc7包含schema约束测试成功claim33333333但无用户券，对账已检出1条；非已确认运行时发券缺陷，保留夹具，不据此忽略其他异常。
+
+## 2026-12-02 本机客服商品图与加购
+
+| ID | 现象 | 复现步骤 | 优先级 | 修复状态 | 关联任务/证据 |
+| --- | --- | --- | --- | --- | --- |
+| SUPPORT-001 | 客服返回的鞋款卡片没有照片；点击“确认加购”后普通购物车为空 | 本机18080打开客服，查询“推荐跑步鞋 42码”，点击商品卡“确认加购”，再打开`#/shop/cart` | P1 | 已修复（本机） | T104：[报告](../tests/reports/SUPPORT-local-cart-image-fix.md)。根因是网关仍运行不含`product-picture`/`cart_choice`的旧前端，订单镜像`putCart`无条件要求`mode`导致旧前端加购400，且主栈未启用Python support。已部署当前订单JAR/Lua、含图片和确认加购的前端并启用support；27项Java测试、接口及真实Edge浏览器商品图/购物车图片通过。保留`pre-cart-fix`/`pre-chat-fix`回退标签；云端未改。 |

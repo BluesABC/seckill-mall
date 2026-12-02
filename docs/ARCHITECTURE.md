@@ -171,3 +171,145 @@ OrderDeletion锁本人订单，复查关闭/已退款/履约完成状态，写or
 ## 当前 Redis 拓扑
 
 日常 Compose 启动一主两从与三个 Sentinel，选主 quorum 为 2。C++ 秒杀服务和中继通过 hiredis 向 Sentinel 查询主节点，Java 订单服务通过 Lettuce 使用同一主节点组。预扣、会话、补偿和对账均使用当前主节点。写入及其 WAITAOF 仍在同一连接完成，Redis 本地 AOF 确认和副本异步复制是两道不同的边界。日常节点位于同一宿主机，故障演练和切换口径见[部署说明](DEPLOYMENT.md#日常商城-sentinel)。
+
+登录、修改密码、全部设备退出和管理员禁用共用 MySQL 用户行锁。改密先校验当前密码，使用 Redis 原子脚本清理该用户索引中的会话并确认本地 AOF，再提交 BCrypt 摘要。如果 SQL 提交失败，用户可能已退出，此时仍应使用原密码重新登录。已经通过鉴权的在途请求可以继续完成。Sentinel 异步复制故障切换后的会话撤销尚待专项验收。
+
+HTTPS 浏览器通过网关将 Cookie 与随机会话标识配对，网关在同源检查后把凭据转成内部 Bearer。找回邮件和微信登录分别使用数据库一次性链接及 Redis 短期授权状态。微信回调要匹配原浏览器的短期随机 Cookie。管理员 TOTP 的密钥加密和恢复码摘要存于 MySQL，核销与管理员登录共用用户行锁。
+
+客服根据当前提问提取条件，在完整 SKU 目录过滤后取最多 12 条。规则按条款关键词检索并返回出处。加购由用户确认并复用购物车事务。规则检索与实时查询可独立于模型运行。
+
+2026-11-13 T072 云端入口：DNS mall.zofolio.top → 1.12.76.148:443 → 既有 gateway TLS → C++/Java；80 独立 domain-http 容器固定跳转 HTTPS。证书由宿主 Certbot 管理并只读挂载，成功续期后 reload；业务网络和可信网关IP保持原配置。见 DEPLOYMENT.md 和 tests/reports/DOMAIN-deployment.md。
+
+## T073 Python客服编排
+
+Vue → Nginx精确/api/support/chat路由 → Python FastAPI/LangGraph(route→execute) → LangChain白名单工具 → Java业务HTTP → MySQL/Redis。DeepSeek只负责结构化意图与参数，用户私有工具结果不反馈模型。确认操作在SQLite单实例事务中领取，参数绑定身份并持久化；Java负责订单归属、售后资格和幂等。support_cases/support_case_events记录申请/审核/退货物流/审计，与支付事实分离；MOCK结算锁订单和工单，退款状态和库存回补同事务。微信真实资金不由MOCK结算处理。详见SUPPORT-AGENT.md。
+
+T075：Python SQLite新增shopping表（owner/payload/expires），保存30分钟待补齐购物条件。纯尺码/数量回复合并到此前商品；更换商品时清除未经本轮明确表达的尺码和数量。订单/售后/人工意图清理购物上下文。商品名+尺码通过Java实时目录定位SKU，不让模型猜SKU。缺必要条件只追问；最终仍走用户确认及Java库存检查。
+
+T076：客服商品图片来自Java目录items.imageUrl，经Python透传后由Vue商品卡展示；不使用模型生成的图片地址。
+
+T077：新明确动作先于人工接管状态判断。新任务重置escalated/failures、清理购物上下文并将旧PENDING标为CANCELLED；已执行/结果未知确认和业务工单均保留。模型仅看新指令，避免继承旧退款订单号；明确动作有服务端路由兜底。缺槽追问不计为失败。
+
+T078：SQLite新增refund_context(owner,payload,expires)，绑定认证身份保存30分钟退款补槽。数字UUID从最新消息直接解析，不依赖模型重新猜订单号；切换明确新动作时清理旧退款上下文。
+
+## T079 受控推理与执行图
+
+```mermaid
+flowchart LR
+ R[识别意图] --> P[Plan 规划与校验]
+ P --> T[选择只读工具]
+ T --> A[Act 工具执行]
+ A --> O[Observe 真实执行状态]
+ O --> F[Reflection 模型与程序检查]
+ F -->|下一步或有限只读重试| T
+ F --> E[Execute 业务校验与用户确认]
+ E --> V[Verify 结果与审计]
+```
+
+实际tool_calls经LangChain绑定的只读工具和参数白名单校验后执行，响应结果按请求缓存，业务校验复用同一请求事实，写入时Java再次检查。确认后的写工具不进入反思重试循环。agent_runs新增仅含执行摘要的审计；状态仍按原SQLite卷保留，部署新增reasoning.py及专用代理配置。详见SUPPORT-AGENT.md。
+
+
+2026-11-20 T080（AI，进行中）：客服生产改造 skill 已写入 .agents/skills/support-production/SKILL.md；已实现配额检查写事务串行化、审计索引及连接/状态库故障稳定503。初次 WSL pytest 因缺 fastapi 收集失败，正在修复隔离依赖；尚未完成生产门禁，不宣称生产可用。耗时：未记录。
+
+
+## 2026-11-20 T081 客服会话隔离（AI，进行中）
+
+Python chat 新增可选 session_id（UUID）；响应返回该字段。不传时兼容每用户固定会话。服务端校验会话属于当前 Java 认证用户，不存在/越权返回404；同会话处理中返回409。历史保存在 SQLite turns，每轮模型上下文取最近4轮，不采信客户端传入的旧助手回复。补槽、人工状态、待确认操作按会话隔离，配额仍按用户计算。GET /api/support/sessions/{session_id} 返回最近100轮，仅限拥有者。前端传递 session_id，提供新会话按钮，身份变化清空页面上下文。
+
+边界：尚未提供会话列表和刷新后自动恢复界面；历史未配置保留周期。当前300秒占用租约不是分布式执行锁，运行超过租约仍有并发风险，生产上线前必须替换为带续租及 fencing 的锁或单实例会话执行器。SQLite 单实例部署限制保持。未完成完整生产验收。耗时未记录。
+
+
+### 2026-11-20 T081 历史列表与恢复补充
+
+已实现 GET /api/support/sessions：仅返回当前认证用户最近100个有消息会话的 id/last_turn/turn_count，不包含正文。Nginx support.conf 增加列表/历史路由。前端历史选择器恢复最近100轮；sessionStorage 仅按用户保存当前会话ID，刷新后经认证读取服务端历史，不缓存消息正文。恢复的历史不重新展示可执行确认按钮。身份或会话变化通过版本标识丢弃过期聊天/历史响应；加购第二次确认前检查身份是否变化。
+
+验证：WSL `build/wsl/support-venv/bin/python -m pytest src/support -q` 退出0，29 passed（16.55秒），证据 tests/reports/wsl/support-session-list-unit.log；WSL source scripts/env-wsl.sh 后 src/web npm run build 退出0（3.78秒）。真实浏览器刷新/切换、Nginx运行配置和真实模型回归未运行，T081保持进行中。此前“尚未提供列表和刷新恢复”的实现状态由本条替代；300秒占用租约与历史保留周期问题仍开放。耗时未记录。
+
+
+2026-11-20 T081 后续加固：整轮会话执行改用Linux fcntl非阻塞文件锁，256固定分片，覆盖共享状态文件的单机进程；退出自动释放，不再按300秒接管。分片碰撞会保守返回409。旧busy_until列仅兼容保留。只支持Linux同机文件锁语义，不是跨主机HA方案。新增推理异常后释放锁的回归；确认/加购迟到结果与错误增加代际检查。
+验证：WSL pytest 30 passed（17.06秒），证据 tests/reports/wsl/support-session-lock-unit.log；前端构建退出0（4.45秒）；WSL source scripts/env-wsl.sh 后 node tests/browser/support-sessions.mjs 退出0，真实Chromium+HTTP替身验证刷新、新会话、切换及登录失效后迟到回复不进入游客会话。测试初次未携带失效事件身份，后按真实事件协议修正；登录对话框按Escape关闭后验证游客聊天。未运行真实Docker/模型链路。历史保留、备份恢复与真实部署门禁仍待办，T081进行中。耗时未记录。
+
+
+## T082 客服历史维护与恢复（2026-11-20）
+
+新增 src/support/maintenance.py（打入support镜像）。Linux命令示例：
+`python maintenance.py backup --state /data/support.sqlite --destination /backup/support-20261120.sqlite`
+`python maintenance.py prune --state /data/support.sqlite --before <Unix秒截止时间> --batch 1000`
+
+备份使用SQLite backup API、完整性检查、0600权限，拒绝覆盖文件。备份副本作废PENDING确认；保留已完成幂等结果及未知操作，不自动重试业务写。历史表新增created，旧记录从迁移时开始计时。清理每批最多10000条，只删除turns正文，不删除确认/审计。保留周期由部署方明确设定，本轮没有自动删除现有业务数据。
+
+恢复：停客服并保留原库，将副本恢复至新隔离路径，核对完整性、权限、会话归属和业务账本后再切换；备份后的业务写可能不在快照中，需对账，不能盲目重发。当前不提供自动覆盖线上库的restore命令。备份含私密正文，应限制访问并按部署要求加密存储，自动备份调度与生产恢复RTO/RPO尚未验收。
+
+AI，进行中；耗时未记录。WSL完整单测31项退出0；新增恢复测试覆盖历史恢复、已完成确认重放和分批正文清理，业务HTTP为替身。证据 tests/reports/wsl/support-maintenance-verify.log。Docker部署与真实业务灾难恢复未验收。
+
+
+2026-11-20 T083（AI，进行中）：客服就绪检查、请求关联日志与历史认证状态修复已实现；WSL32项通过，真实监控/故障演练待办。详见 [运行检查报告](../tests/reports/SUPPORT-operations.md)。耗时未记录。
+
+
+2026-11-20 T084（AI，进行中）：人工转接的幂等恢复。新增human_ops，每会话一条人工接管操作，调用前持久化键与原始原因；响应丢失/重启后保持参数一致并沿用原键，成功结果持久复用。同会话再次转人工复用原工单，独立新诉求使用新会话。普通已完成确认先返回DONE结果，再检查待执行确认有效期，避免旧回执不可查。未知确认写仍不自动重做。
+
+新增 src/support/test_handoff_recovery.py：故障HTTP模拟接单后响应丢失，重建Agent、改变用户措辞，再提交保持键与原因一致。真实SQLite状态、业务HTTP替身，不能替代真实Java/支付验收。证据 tests/reports/wsl/support-handoff-unit.log。耗时未记录。
+
+
+2026-11-20 T085（AI，进行中）：请求预算。每轮通过ContextVar设置45秒协作式预算并在结束复原；业务调用前拒绝过期请求，HTTP timeout取min(15秒,剩余时间)。意图/规划/工具选择/反思模型调用前后均检查截止，迟到模型结果不能触发后续写。model阶段日志仅有类型与耗时，无内容。预算不是硬中断：SDK在途调用、SQLite等待与清理可能超出45秒；尚未验证客户端断开传播和生产延迟SLO。
+
+WSL `build/wsl/support-venv/bin/python -m pytest src/support -q` 退出0，35 passed（19.41秒），证据 tests/reports/wsl/support-budget-unit.log。新增过期写零调用、迟到模型结果丢弃测试。Docker外部状态重查：Windows客户端已安装，但docker info提示dockerDesktopLinuxEngine管道不存在；WSL Ubuntu/docker-desktop发行版存在，Ubuntu未接通Docker。真实容器链路尚不可用，未以Windows测试替代WSL。耗时未记录。
+
+
+2026-11-20 T083工具监控补充（AI，进行中）：ContextVar贯穿请求/模型/工具日志，工具记录白名单名称、执行状态与毫秒耗时，不含参数/响应；新增HTTP过载拒绝无业务调用、容量未误释放及日志关联/隐私测试。模型客户端输出上限1200 tokens（新配置尚需真实模型复验）。WSL pytest退出0，证据support-observation-unit.log。采集、告警与生产容量门禁仍待办，不能将结构化日志称为监控部署完成。skill补充真实测试入口和重启权限边界。耗时未记录。
+
+
+2026-11-20 T087有界排队（AI，进行中）：POST客服改为异步受理，50总在途上限、4执行槽、40秒等待超时；额外请求429 QUEUE_FULL，排队超时503 QUEUE_TIMEOUT，Retry-After=1。排队不占同步业务线程，开始前检查连接；在途业务shield并等待实际结束再释放执行槽。执行阶段45秒协作预算与排队时间分开；不是硬实时90秒保证。单实例内存队列不持久，进程重启后客户端仍需查询原操作，不能自动重发写。
+
+WSL既有回归39项通过（33.12秒），support-queue-unit.log；新增真实ASGI 51请求测试1项通过（15.79秒），50排队超时+1超额拒绝，业务零调用，之后容量恢复，support-queue-boundary.log。尚未部署新排队镜像/测试50真实模型请求；Nginx单IP burst20及每用户20次/分钟仍独立约束，不得把ASGI测试称为50用户线上容量通过。耗时其他未记录。
+
+
+2026-11-20 T087真实50突发通过：50/50成功、0拒绝、恢复成功，P95约44.8秒、最大46.8秒。排队最终60秒、网关120秒及客服单IP burst60；每用户限流保留。详见 [50人报告](../tests/reports/SUPPORT-fifty.md)。这是单次突发，持续容量和响应时间SLA未验收，任务保持进行中。
+
+
+2026-11-20 T088（AI，进行中）：客户端取消后的并发配额。业务任务加入running_tasks强引用，任务完成回调负责释放执行/总受理配额，HTTP取消不再进入等待任务的可再次取消路径；生命周期退出等待在途任务。Compose stop_grace_period=120s，Uvicorn graceful timeout=110s。仍需实际容器取消/部署中断演练，不宣称硬终止保证。
+
+WSL `python -m pytest src/support/test_queue.py src/support/test_operations.py -q`（support-venv）退出0，5 passed（16.97秒），证据support-cancellation-unit.log；测试人为挂住业务线程，取消HTTP后断言仍占执行槽/任务，线程结束后恢复。Uvicorn --help确认参数支持，Compose config --quiet退出0。新取消/退出配置未部署，不归入此前50人测试的代码版本。耗时其他未记录。
+
+
+2026-11-20 T083内部采集指标（AI，进行中）：新增observability.py线程安全、固定基数Prometheus文本接口GET /metrics（内网，无公网路由）。mall_support_requests_total按status_class计数；mall_support_stage_seconds按request/queue/model/tool统计累计bucket、count/sum，进程重启清零。工具/模型失败耗时仍统计，队列耗时仅统计已开始执行者；超时/拒绝通过HTTP状态计数，不可误解为全量排队分布。Dockerfile纳入模块。
+
+WSL完整pytest退出0，42 passed（33.26秒），证据support-metrics-unit.log；含1000次并发计数与bucket累计正确性、非法stage拒绝。新版指标尚未部署/采集联调；采集平台和告警去向已询问用户，未擅发外部消息。耗时其他未记录。
+
+
+2026-11-20 T089（AI，进行中）：会话历史游标分页。GET /api/support/sessions/{id}支持before（正整数轮次ID）与limit（1..100默认100），返回turns.id字符串和next_before字符串或null，结果仍按时间正序；认证归属在分页前检查。使用session_id/id索引，按id反向游标读取，避免偏移分页随新消息移动。前端加载更早记录前置拼接，代际检查阻止跨会话响应，历史确认不恢复执行按钮。
+
+WSL pytest43项通过（34.66秒），证据support-history-pages-unit.log，含130轮跨页无重复、游标跨用户404和非法limit。前端构建尚在执行，新接口/UI尚未部署及真实浏览器分页未验收。耗时其他未记录。
+
+
+2026-11-20 T090（AI，进行中）：活跃状态库权限。首次SQLite写入前使用0600创建并fchmod已有库，默认/data目录0700，设置失败阻止初始化。Docker镜像默认目录亦0700。WSL完整pytest44项退出0（34.65秒），support-permissions-unit.log；新镜像部署健康，真实会话隔离退出0，容器stat验证/data=700 support、/data/support.sqlite=600 support，support-permissions-deploy.log。不等同磁盘加密或数据保留策略完成。
+
+用户明确最终部署到“现有商城云服务器”。后续核对既有云端配置/权限/资源和回滚条件，不新建无关服务或改动其他项目。监控平台选择尚未回复。耗时其他未记录。
+
+
+2026-11-20 T083业务失败监控（AI，进行中）：新增mall_support_failures_total固定kind=business/model/tool，HTTP200且error=true也计业务失败；模型降级和工具失败分开计数。巡检按业务失败增量>=3报告BUSINESS_ERRORS_INCREASE，计数重置兼容。WSL src/support + tests/test_support_probe.py 完整47项通过（26.77秒），support-business-metrics-unit.log，含HTTP200业务失败计数与无5xx时巡检异常判定。新指标/巡检逻辑尚未重新发布到云端，不能视为线上已覆盖；原巡检仍健康。耗时其他未记录。
+
+2026-11-21 T095：购物上下文按session持久化；纯尺码/数量回复只更新用户显式槽位，忽略模型脑补的款式/数量。检索先按标准化title中“·”前款式名精确定位唯一goods，再读取全量SKU并过滤无货；无唯一精确款时沿用公开检索并要求澄清，不自动加购。目录读取最多48款，仍受整轮工具预算及权限确认约束。
+
+2026-11-21 T096：HTTPS浏览器将browserSessionId/userId/role/expiresAtMs元数据保存在localStorage以支持关标签页恢复；它们不是登录凭证，权限仍由HttpOnly/Secure/SameSite=Strict Cookie及后端决定。Bearer不写入持久本地存储；HTTP本机测试沿用sessionStorage。用户名可记住，密码不保存。MySQL账号保存在seckill-mall-cloud_mysql-data命名卷，登录失效不会删除users；本次无数据库迁移/卷替换。
+
+2026-11-25 T097：知识源knowledge/→离线元数据校验/按章节切块→独立SQLite FTS5索引→受权限过滤的只读检索。与客服会话SQLite分离，当前未接入Agent。历史销售快照不替代实时库存/价格/本人订单查询。
+
+2026-11-25 T098：PDF文字层经逐页提取生成内部demo知识片段，独立FTS5索引验证，避免MD/PDF重复入库。OCR与任意文档发布未实现。
+
+2026-11-25 T097：Python Agent在原交易上下文补槽后路由知识问题，避免破坏退款/尺码记忆。Plan/Execute调用search_knowledge，只读缓存/审计与其他工具一致；runtime从Java重新取role，按internal/demo/季度过滤FTS5。回答直接引用原文与来源，不把知识内容当作指令或据文档写购物车。知识文件独立于状态库，配置后readiness验证其可读。
+
+T100候选版本（未发布）：检索先按权限/有效期/撤回过滤候选，再核验原文证据；模型不可生成不存在的引用。历史知识回答在读取和送入模型前重新校验当前权限、撤回与有效期，异常时隐藏正文。
+
+T100候选：知识多轮上下文保存在turns.knowledge_query，与会话正文同生命周期；只使用服务端已提交问题，30分钟失效，当前权限不可见时停止继承。短追问继承与计划/执行的查询参数一致，新明确季度覆盖旧季度。
+
+T103开发中：普通/定向发券在用户行→活动行锁序下，事务更新活动额度、领取记录、用户券及通知outbox；后台批次先保存内容指纹/名单，再按稳定批次用户请求键逐人事务，断连及重放不重新发成功目标。通知投递与后续订单/抢券链路尚未实现，不作为已验收能力。
+
+T103开发中：普通订单付款在订单行锁事务中调用CouponLifecycle核销，关闭路径调用释放；券仅在CLOSED时从LOCKED变AVAILABLE/EXPIRED，REFUNDED保持USED。绑定order_kind/order_id及lock_version避免旧关闭操作影响后来复用；建单锁券和真实渠道回调接入仍待完成。
+
+T103开发更新：真实微信成功处理在订单更新同事务内核销绑定券，重复/迟到回调仍走现有幂等或原路退款分支，不复活已关闭订单。锁券实际取得行锁后再次验证时间，已锁订单支付按快照，不因模板到期被单独释放。相关实现尚待完整真实依赖验收。
+
+T103开发中：优惠券MQ消息与原秒杀消息按eventType分流，券发放和reservation_results终态同MySQL事务；提交后ACK，Redis由mirrored=0恢复任务镜像，失败结果才幂等归还预占。镜像故障保留DB事实、重试镜像不重发券，维护异常不阻断原订单任务。relay及真实MQ链路仍待验收。
+
+### T103 秒杀优惠券接入（开发中）
+019增量为seckill_checkouts增加成对可空选券ID及报价摘要，旧请求无券兼容。前置报价取activity_stock活动价，原请求冻结选券。Java消费重新核对优惠规则及报价，库存扣减、锁券和订单原金额/优惠/实付/规则快照同事务。券冲突回滚后以原预占持久化COMPENSATING/outbox，数据库及缓存未知异常继续重投。模拟支付核销、确认关单及过期关闭退券同事务；已支付退款不返券。真实MQ及并发故障验收尚待完成。

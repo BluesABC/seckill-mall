@@ -31,7 +31,8 @@ export interface Activity {
   imageUrl: string;
 }
 export interface Session {
-  token: string;
+  token?: string;
+  browserSessionId?: string;
   userId: string;
   role: string;
   expiresAtMs: string;
@@ -59,6 +60,10 @@ export interface Order {
  * 本地请求恢复标识；submitted在发送buy之前写入，不代表后端已经受理成功。
  */
 export interface Attempt {
+  userCouponId?:string;
+  couponQuoteHash?:string;
+  couponDiscountFen?:string;
+  couponPayableAmountFen?:string;
   addressId?: string;
   userId: string;
   activityId: string;
@@ -78,12 +83,15 @@ export class ApiError extends Error {
 }
 const sessionKey = "shijian.session";
 /**
- * 只从本标签页sessionStorage读取会话；本地格式通过不等于服务端鉴权通过。
+ * HTTPS只持久保存非凭证会话编号，密钥仍在HttpOnly Cookie；HTTP测试令牌仅存标签页。
  */
 export function readSession(): Session | null {
   try {
-    const s = JSON.parse(sessionStorage.getItem(sessionKey) || "null");
-    return s && typeof s.token === "string" && /^[0-9a-f]{64}$/.test(s.token)
+    const s = JSON.parse((location.protocol === "https:" ? localStorage.getItem(sessionKey) : null)
+      || sessionStorage.getItem(sessionKey) || "null");
+    return s && (location.protocol === "https:"
+      ? typeof s.browserSessionId === "string" && /^[0-9a-f]{32}$/.test(s.browserSessionId)
+      : typeof s.token === "string" && /^[0-9a-f]{64}$/.test(s.token))
       ? s
       : null;
   } catch {
@@ -91,9 +99,13 @@ export function readSession(): Session | null {
   }
 }
 export function saveSession(s: Session | null) {
-  s
-    ? sessionStorage.setItem(sessionKey, JSON.stringify(s))
-    : sessionStorage.removeItem(sessionKey);
+  localStorage.removeItem(sessionKey);
+  sessionStorage.removeItem(sessionKey);
+  if (!s) return;
+  if (location.protocol === 'https:' && s.browserSessionId) {
+    const { browserSessionId, userId, role, expiresAtMs } = s;
+    localStorage.setItem(sessionKey, JSON.stringify({ browserSessionId, userId, role, expiresAtMs }));
+  } else sessionStorage.setItem(sessionKey, JSON.stringify(s));
 }
 /**
  * 同源请求统一封装；传输错误标为NETWORK_UNKNOWN，不自动重发可能已生效的写请求。
@@ -111,7 +123,9 @@ export async function api<T>(
       method: method || (body === undefined ? "GET" : "POST"),
       headers: {
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-        ...(session ? { Authorization: `Bearer ${session.token}` } : {}),
+        ...(location.protocol === "https:" ? { "X-Mall-Browser": "1" } : {}),
+        ...(session?.browserSessionId ? { "X-Mall-Session": session.browserSessionId } : {}),
+        ...(session?.token ? { Authorization: `Bearer ${session.token}` } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal,
@@ -133,8 +147,7 @@ export async function api<T>(
     }));
   if (!response.ok) {
     if (response.status === 401 && session) {
-      saveSession(null);
-      window.dispatchEvent(new Event("mall-session-expired"));
+      window.dispatchEvent(new CustomEvent("mall-session-expired", { detail: session.browserSessionId ?? session.token }));
     }
     throw new ApiError(
       data.code || "UNKNOWN",
@@ -196,6 +209,12 @@ const messages: Record<string, string> = {
   ORDER_CLOSED: "订单已关闭，无法继续支付。",
   REQUEST_CONFLICT: "请求记录冲突，请查询已有订单。",
   ACCEPTANCE_UNKNOWN: "服务正在确认受理结果，请保留此请求并继续查询。",
+  // 依赖与结构类错误的可读说明：重试无用的永久失败必须明确提示，避免反复“重新查询”。
+  DEPENDENCY_UNAVAILABLE: "数据库或缓存暂不可用，请稍后重新查询；重复点击不会重复下单。",
+  NOT_READY: "服务尚未就绪，请稍后重新查询。",
+  SCHEMA_MISMATCH: "服务端数据库结构未更新，请联系管理员执行数据库迁移。",
+  INTERNAL_ERROR: "服务端处理失败，请稍后重新查询；重复点击不会重复下单。",
+  NOT_FOUND: "接口不存在或内容已删除，请刷新页面后再试。",
 };
 export function message(e: unknown) {
   return e instanceof ApiError

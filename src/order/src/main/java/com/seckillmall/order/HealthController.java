@@ -19,11 +19,14 @@ public class HealthController {
         return Map.of("service", "order", "status", "UP", "stage", "S4");
     }
 
+    /** 未就绪时给出首个阻塞原因，便于区分迁移缺失与依赖故障。 */
     @GetMapping("/health/ready")
     public ResponseEntity<Map<String, Object>> ready() {
         var runtime=workers.getIfAvailable();
-        if(runtime!=null&&runtime.ready())return ResponseEntity.ok(Map.of("ready",true,"scope","order-db-redis-consumer"));
-        return ResponseEntity.status(503).body(Map.of("ready", false,
+        if(runtime==null)return ResponseEntity.status(503).body(Map.of("ready", false,
             "reason", "Business dependencies are not integrated"));
+        String blocker=runtime.blocker();
+        if(blocker==null)return ResponseEntity.ok(Map.of("ready",true,"scope","order-db-redis-consumer"));
+        return ResponseEntity.status(503).body(Map.of("ready", false, "reason", blocker));
     }
 }

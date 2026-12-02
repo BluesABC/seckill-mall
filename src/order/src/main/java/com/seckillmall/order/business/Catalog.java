@@ -28,6 +28,23 @@ public final class Catalog {
         .map(Store::wire)
         .toList();
   }
+  /** 在完整在售 SKU 上先筛选，再限制展示数量。 */
+  List<Map<String,Object>> supportProducts(String name, String category, String color,
+      String size, long budget) {
+    return store.db.queryForList("""
+        SELECT g.id AS goodsId,g.title,g.image_url AS imageUrl,s.id AS skuId,
+               s.size_eu AS sizeEu,s.category,s.colorway,s.price_fen AS priceFen,
+               s.unallocated_stock AS unallocatedStock
+        FROM goods g JOIN skus s ON s.goods_id=g.id
+        WHERE g.enabled=1 AND s.unallocated_stock>0
+          AND LOCATE(?,g.title)>0 AND (?='' OR s.category=?)
+          AND LOCATE(?,s.colorway)>0 AND (?='' OR s.size_eu=NULLIF(?,''))
+          AND (?=0 OR s.price_fen<=?)
+        ORDER BY s.price_fen,s.id LIMIT 12
+        """, name,category,category,color,size,size,budget,budget)
+        .stream().map(Store::wire).toList();
+  }
+
   /**
    * 服务端组合筛选及0起始分页；每款取最早SKU作卡片，排序字段来自白名单而非任意SQL。
    */

@@ -1,0 +1,19 @@
+[Unit]
+Description=Seckill mall daily private support state backup
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/libexec/seckill-mall/support-backup.py --directory /var/lib/seckill-mall-support-backups
+Environment=DOCKER_CONFIG=/run/seckill-mall-support-backup
+RuntimeDirectory=seckill-mall-support-backup
+RuntimeDirectoryMode=0700
+StateDirectory=seckill-mall-support-backups
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/seckill-mall-support-health
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=96M
+TimeoutStartSec=180

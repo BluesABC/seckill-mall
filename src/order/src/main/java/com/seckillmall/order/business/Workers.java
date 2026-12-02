@@ -41,12 +41,21 @@ public final class Workers implements AutoCloseable {
   private volatile boolean closing;
   private volatile String lastError = "STARTING";
   private volatile String lastOutboxError = "NOT_STARTED";
+  private volatile String lastCouponError = "NOT_STARTED";
   private final AtomicLong outboxCycles = new AtomicLong();
   private Cursor<String> ledgerScan;
   private final Map<String, Cursor<Map.Entry<Object, Object>>> requests = new LinkedHashMap<>();
   private final AtomicLong received = new AtomicLong(), confirmed = new AtomicLong(),
                            failed = new AtomicLong();
   private static final long CONSUMER_CLOSE_WAIT_SECONDS = 20;
+  /**
+   * 就绪必须覆盖当前代码依赖的全部迁移；新增 scripts/sql 迁移时同步追加到此列表，
+   * 否则数据库落后仍然报告healthy，把结构漂移伪装成偶发依赖故障。
+   */
+  private static final List<String> REQUIRED_MIGRATIONS = List.of(
+      "002_order_runtime", "003_sneaker_attributes", "011_account_recovery", "012_admin_mfa",
+      "013_wechat_login", "014_support_cases", "015_coupons", "016_coupon_notifications",
+      "017_coupon_flash_runtime", "018_coupon_reservation_results", "019_seckill_coupon_choice");
   Workers(Store s, Cache c, Orders o, String endpoint, String topic, String group, long recoveryAge,
       boolean jobs) {
     if (recoveryAge < 1000)
@@ -113,6 +122,11 @@ public final class Workers implements AutoCloseable {
       body = RocketMessageReceiver.body(message);
       if (body.length() > 16384)
         throw new Fault(400, "INVALID_EVENT");
+      JsonNode payload=cache.json(body);
+      if("COUPON_RESERVED".equals(payload.path("eventType").asText())){
+        new CouponFlashConsumer(store,cache).accept(CouponReservedEvent.parse(payload));
+        resolve(body);confirmed.incrementAndGet();return ConsumeResult.SUCCESS;
+      }
       ReservedEvent event = ReservedEvent.parse(cache.json(body));
       reservation = event.reservationId();
       trace = event.traceId();
@@ -190,12 +204,20 @@ public final class Workers implements AutoCloseable {
    * 有界关闭过期单、重试失败消息并扫描老预留；不承担outbox主派发循环。
    */
   private synchronized void maintenance() {
+    try{
+      new CouponNotifications(store).drain();new CouponFlashMirror(store,cache).drain();lastCouponError="NONE";
+    }catch(Exception error){
+      lastCouponError=error instanceof Fault fault?fault.code:error.getClass().getSimpleName();
+      System.err.println("coupon-maintenance error="+lastCouponError);
+    }
     orders.closeExpired();
     for (var row : store.db.queryForList("SELECT message_hash,payload FROM mq_failures WHERE "
              + "status='RETRY' ORDER BY updated_at_ms LIMIT 20")) {
       String body = row.get("payload").toString();
       try {
-        orders.accept(ReservedEvent.parse(cache.json(body)));
+        JsonNode payload=cache.json(body);
+        if("COUPON_RESERVED".equals(payload.path("eventType").asText()))new CouponFlashConsumer(store,cache).accept(CouponReservedEvent.parse(payload));
+        else orders.accept(ReservedEvent.parse(payload));
         resolve(body);
       } catch (Fault f) {
         journal(body, f.code, true);
@@ -265,7 +287,9 @@ public final class Workers implements AutoCloseable {
     if (row == null)
       throw new Fault(404, "NOT_FOUND");
     String body = row.get("payload").toString();
-    orders.accept(ReservedEvent.parse(cache.json(body)));
+    JsonNode payload=cache.json(body);
+    if("COUPON_RESERVED".equals(payload.path("eventType").asText()))new CouponFlashConsumer(store,cache).accept(CouponReservedEvent.parse(payload));
+    else orders.accept(ReservedEvent.parse(payload));
     resolve(body);
     return Map.of("status", "RESOLVED", "messageHash", hash);
   }
@@ -281,33 +305,50 @@ public final class Workers implements AutoCloseable {
         store.db.queryForObject(
             "SELECT COUNT(*) FROM mq_failures WHERE status='QUARANTINED'", Long.class),
         "lastWorkerError", lastError, "lastOutboxError", lastOutboxError,
-        "outboxDispatchCycles", outboxCycles.get());
+        "outboxDispatchCycles", outboxCycles.get(), "lastCouponError", lastCouponError);
   }
   /**
    * 检查迁移、DB、Redis持久化策略、Proxy端口和消费者实例；不等同于HA或容量证明。
    */
   public boolean ready() {
+    return blocker() == null;
+  }
+  /**
+   * 返回首个未满足的就绪条件，null表示就绪。迁移缺失是永久性失败，必须运行
+   * scripts/data.py migrate；重试请求不会自愈，因此不并入可重试依赖故障。
+   */
+  public String blocker() {
     try (var connection = cache.redis.getConnectionFactory().getConnection();
          var socket = new java.net.Socket()) {
       int colon = endpoint.lastIndexOf(':');
       socket.connect(new java.net.InetSocketAddress(endpoint.substring(0, colon),
                          Integer.parseInt(endpoint.substring(colon + 1))),
           250);
-      return !closing
-          && store.db.queryForObject(
-                 "SELECT COUNT(*) FROM schema_migrations WHERE version IN ('002_order_runtime','003_sneaker_attributes')",
-                 Long.class)
-          == 2
-          && consumer != null && "PONG".equals(connection.ping())
-          && "yes".equals(
-              connection.serverCommands().getConfig("appendonly").getProperty("appendonly"))
-          && "always".equals(
-              connection.serverCommands().getConfig("appendfsync").getProperty("appendfsync"))
-          && "noeviction".equals(connection.serverCommands()
-                                       .getConfig("maxmemory-policy")
-                                       .getProperty("maxmemory-policy"));
+      if (closing)
+        return "SHUTTING_DOWN";
+      String placeholders = String.join(",", Collections.nCopies(REQUIRED_MIGRATIONS.size(), "?"));
+      Long applied = store.db.queryForObject(
+          "SELECT COUNT(*) FROM schema_migrations WHERE version IN (" + placeholders + ")",
+          Long.class, REQUIRED_MIGRATIONS.toArray());
+      if (applied == null || applied != REQUIRED_MIGRATIONS.size())
+        return "MISSING_MIGRATIONS";
+      if (consumer == null)
+        return "CONSUMER_NOT_STARTED";
+      if (!"PONG".equals(connection.ping()))
+        return "REDIS_UNREACHABLE";
+      if (!"yes".equals(
+              connection.serverCommands().getConfig("appendonly").getProperty("appendonly")))
+        return "REDIS_AOF_DISABLED";
+      if (!"always".equals(
+              connection.serverCommands().getConfig("appendfsync").getProperty("appendfsync")))
+        return "REDIS_AOF_UNSAFE";
+      if (!"noeviction".equals(connection.serverCommands()
+                                   .getConfig("maxmemory-policy")
+                                   .getProperty("maxmemory-policy")))
+        return "REDIS_EVICTION_ENABLED";
+      return null;
     } catch (Exception e) {
-      return false;
+      return "DEPENDENCY_ERROR";
     }
   }
   @Override

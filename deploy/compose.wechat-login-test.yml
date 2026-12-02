@@ -1,0 +1,18 @@
+
+# 本地微信授权替身。仅用于独立验收栈，不能访问真实微信。
+services:
+  order:
+    environment:
+      MALL_WECHAT_LOGIN_FIXTURE: "true"
+      MALL_WECHAT_LOGIN_APP_ID: local-fixture
+      MALL_WECHAT_LOGIN_APP_SECRET: local-fixture-only
+      MALL_WECHAT_LOGIN_ORIGIN: https://127.0.0.1:18443
+  mock-wechat:
+    image: python:3.12.12-slim-bookworm
+    networks: [backend]
+    ports:
+      - "127.0.0.1:18086:8080"
+    volumes:
+      - ../tests/mock_wechat_login.py:/fixture.py:ro
+    command: [python, /fixture.py]
+

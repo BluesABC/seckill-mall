@@ -98,6 +98,7 @@ public final class WechatPayments implements AutoCloseable {
           store.db.update("INSERT INTO payments(id,order_id,idempotency_key,amount_fen,status,provider,provider_transaction_id,created_at_ms) VALUES(?,?,?,?,'SUCCEEDED','WECHAT',?,?)",p.get("id"),id,p.get("id"),p.get("amount_fen"),payment.transactionId(),store.now());
           orders.paidOutbox(text(o,"reservation_id"));
         }
+        if(o.get("user_coupon_id")!=null)new CouponLifecycle(store).useForOrder(kind,id);
       }
       store.db.update("UPDATE wx_payments SET state='SUCCESS' WHERE id=?",p.get("id"));return null;
     });

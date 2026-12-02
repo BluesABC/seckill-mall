@@ -1,0 +1,27 @@
+# 在基础栈上显式启用Python客服，避免覆盖未升级的环境。
+services:
+  support:
+    build: {context: .., dockerfile: deploy/Dockerfile.support}
+    image: seckill-mall-support:local
+    environment:
+      MALL_BUSINESS_URL: http://order:8082
+      MALL_SUPPORT_ENDPOINT: ${MALL_SUPPORT_ENDPOINT:-https://api.deepseek.com/chat/completions}
+      MALL_SUPPORT_MODEL: ${MALL_SUPPORT_MODEL:-deepseek-chat}
+      MALL_SUPPORT_API_KEY: ${MALL_SUPPORT_API_KEY:-}
+    volumes: [support-data:/data]
+    networks: [backend]
+    restart: unless-stopped
+    stop_grace_period: 120s
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8090/health/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  gateway:
+    volumes:
+      - ./nginx/support-proxy.conf:/etc/nginx/support-proxy.conf:ro
+      - ./nginx/support.conf:/etc/nginx/mall-support/chat.conf:ro
+    depends_on:
+      support: {condition: service_healthy}
+volumes:
+  support-data:

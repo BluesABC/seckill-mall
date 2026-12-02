@@ -233,7 +233,7 @@ function display(key: string, value: unknown) {
 <template>
   <section class="container page-section admin">
     <p class="eyebrow">STORE MANAGEMENT</p>
-    <h1 tabindex="-1">商城管理</h1>
+    <h1 tabindex="-1">商城管理</h1><a class="secondary" href="#/admin/coupons">优惠券管理 →</a>
     <p class="muted">商品、活动与订单，清晰有序。</p>
     <nav class="tabs" aria-label="管理分类">
       <button

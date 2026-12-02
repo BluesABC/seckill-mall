@@ -11,6 +11,9 @@ project="${MALL_STACK_PROJECT:-seckill-mall-stack}"
 [[ -f "$env_file" ]] || { echo 'Generate credentials: python3 scripts/prepare-deploy.py'; exit 2; }
 env_args=(--env-file "$env_file")
 compose_args=(-f deploy/compose.yml)
+if [[ "${MALL_SUPPORT_AGENT:-0}" == 1 ]]; then
+  compose_args+=(-f deploy/compose.support.yml)
+fi
 sentinel_mode=${MALL_STACK_SENTINEL:-0}
 if [[ "$project" == seckill-mall-stack && ! -v MALL_STACK_SENTINEL ]]; then
   sentinel_mode=1
@@ -23,6 +26,13 @@ if [[ -n "${MALL_WECHAT_ENV:-}" ]]; then
   [[ -f "$MALL_WECHAT_ENV" ]] || { echo 'WeChat config file missing' >&2; exit 2; }
   env_args+=(--env-file "$MALL_WECHAT_ENV")
   compose_args+=(-f deploy/compose.wechat.yml)
+fi
+if [[ -n "${MALL_TLS_DIR:-}" ]]; then
+  [[ "$MALL_TLS_DIR" == /* && -f "$MALL_TLS_DIR/cert.pem" && -f "$MALL_TLS_DIR/key.pem" ]] || {
+    echo 'MALL_TLS_DIR must be an absolute directory containing cert.pem and key.pem' >&2
+    exit 2
+  }
+  compose_args+=(-f deploy/compose.tls.yml)
 fi
 dc=(docker compose -p "$project" "${env_args[@]}" "${compose_args[@]}")
 "${dc[@]}" config --quiet
@@ -74,10 +84,12 @@ case "$mode" in
     "${dc[@]}" run --rm --no-deps -T "${redis_args[@]}" migrate python scripts/reconcile.py "${@:2}"
     ;;
   build) "${dc[@]}" build;;
+  # 只重建工具镜像并补齐增量迁移：更新order/前端后不必整栈重建即可消除结构漂移。
+  migrate) "${dc[@]}" build migrate; "${dc[@]}" run --rm migrate;;
   seed) "${dc[@]}" run --rm seed;;
-  renew-demo) "${dc[@]}" run --rm seed python scripts/renew-demo.py;;
+  renew-demo) "${dc[@]}" run --rm -e MALL_ADMIN_MFA_CODE seed python scripts/renew-demo.py;;
   down) "${dc[@]}" down;;
   status) "${dc[@]}" ps -a;;
   logs) "${dc[@]}" logs --tail 100;;
-  *) echo 'Usage: bash scripts/stack.sh [up|build|seed|renew-demo|reconcile|down|status|logs]' >&2; exit 2;;
+  *) echo 'Usage: bash scripts/stack.sh [up|build|migrate|seed|renew-demo|reconcile|down|status|logs]' >&2; exit 2;;
 esac

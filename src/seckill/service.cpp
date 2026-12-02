@@ -132,11 +132,12 @@ class Service {
 public:
   Config config;
   Counters counters;
-  std::string reserve_script, proof_script, limit_script;
+  std::string reserve_script, proof_script, limit_script, coupon_script;
   explicit Service(Config c)
       : config(std::move(c)), reserve_script(read_script(config, "reserve")),
         proof_script(read_script(config, "issue_proof")),
-        limit_script(read_script(config, "rate_limit")) {}
+        limit_script(read_script(config, "rate_limit")),
+        coupon_script(read_script(config, "coupon_claim")) {}
   /**
    * @brief 获取当前HTTP线程的独立连接，避免hiredis上下文并发读写。
    */
@@ -351,6 +352,43 @@ public:
    * @brief 注册健康、活动、验证码、抢购及诊断路由，交易路由按下面的流程分段阅读。
    */
   void bind(httplib::Server &server) {
+    // 优惠券独立账本：受理仅预占，真正发券由持久事件消费完成。
+    server.Post("/api/seckill/coupons/claim",wrap([this](auto &req,auto &out,auto &){
+      auto session=auth(req);
+      auto input=body(req,{"campaignId","requestId"});
+      std::string campaign=input["campaignId"],request=input["requestId"];
+      identifier(campaign);if(!uuid(request))throw ApiError(400,"INVALID_ARGUMENT");
+      auto key=config.prefix+":coupon:{"+campaign+"}:ledger";
+      try {
+        auto epoch=redis().command({"HGET",key,"epoch"});checked(epoch.get());
+        if(epoch->type==REDIS_REPLY_NIL)throw ApiError(503,"NOT_READY");
+        auto registered=redis().command({"SADD",config.prefix+":coupon_ledgers",key});checked(registered.get());
+        auto reply=redis().eval(coupon_script,{key},{session.user,request,random_uuid(),text(epoch.get()),std::to_string(config.max_pending)});
+        if(reply->type!=REDIS_REPLY_ARRAY||reply->elements<1)throw RedisFailure("Invalid coupon reply");
+        auto code=text(reply->element[0]);
+        if(code=="ACCEPTED"||code=="REPLAY"||code=="ALREADY_CLAIMED"){
+          if(reply->elements!=2)throw RedisFailure("Missing coupon result");
+          durability_fence(key,code=="ACCEPTED");
+          auto result=Json::parse(text(reply->element[1]));
+          result["statusUrl"]="/api/seckill/coupons/result?campaignId="+campaign+"&requestId="+result.at("requestId").template get<std::string>();
+          if(code=="ACCEPTED"){++counters.reserved;++counters.accepted;}else ++counters.replayed;
+          json(out,code=="ACCEPTED"?202:200,result);return;
+        }
+        if(code=="BACKPRESSURE"||code=="NOT_READY")throw ApiError(503,code);
+        if(code=="INVALID_ARGUMENT")throw ApiError(400,code);
+        throw ApiError(409,code);
+      }catch(const RedisFailure &){++counters.unknown;throw ApiError(503,"ACCEPTANCE_UNKNOWN");}
+    }));
+    server.Get("/api/seckill/coupons/result",wrap([this](auto &req,auto &out,auto &){
+      auto session=auth(req);query_keys(req,{"campaignId","requestId"});
+      auto campaign=query(req,"campaignId"),request=query(req,"requestId");
+      identifier(campaign);if(!uuid(request))throw ApiError(400,"INVALID_ARGUMENT");
+      auto raw=redis().command({"HGET",config.prefix+":coupon:{"+campaign+"}:ledger","req:"+request});checked(raw.get());
+      if(raw->type==REDIS_REPLY_NIL)throw ApiError(404,"CLAIM_NOT_FOUND");
+      auto result=Json::parse(text(raw.get()));
+      if(result.at("userId").template get<std::string>()!=session.user)throw ApiError(404,"CLAIM_NOT_FOUND");
+      json(out,200,result);
+    }));
     server.Get(
         "/health/live",
         wrap(

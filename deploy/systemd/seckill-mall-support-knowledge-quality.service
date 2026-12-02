@@ -1,0 +1,10 @@
+[Unit]
+Description=Mall support knowledge evidence quality sample
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/libexec/seckill-mall/support-knowledge-quality.py
+TimeoutStartSec=90
+UMask=0077

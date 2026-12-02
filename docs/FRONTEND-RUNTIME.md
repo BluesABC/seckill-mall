@@ -57,3 +57,14 @@ sudo apt-get install -y fonts-noto-cjk
 截图与逐项结果见 `tests/reports/wsl/s5/`，阶段结论见 `tests/reports/S5-acceptance.md`，分页回归见`tests/reports/S9-acceptance.md`。桌面 1440×1000，移动 390×844。WSL浏览器验收端口可通过`MALL_WEB_PORT`指定，默认15173，不会占用本机展厅5173。自动 axe 检查不等于完整无障碍认证；当前图片验证码没有语音替代，属于已知限制。
 
 工具行为参照 [Playwright 浏览器安装](https://playwright.dev/docs/browsers)、[Vite 开发代理](https://vite.dev/config/server-options#server-proxy) 与 [preview 代理](https://vite.dev/config/preview-options#preview-proxy)。
+
+## 登录恢复
+
+已登录请求收到 401 后，只有发出请求的会话仍为当前会话时才清理页面状态并打开登录框。登录后回到原页面。秒杀提交已发出时，重新登录优先查询原请求号，恢复过程不自动重放提交。原请求记录按账号隔离。注册成功而后续登录失败时，弹窗切换到登录模式。
+
+### T103 优惠券页面
+入口`#/shop/coupons/center`、`#/shop/coupons/wallet`、`#/shop/coupons/notifications`，账号菜单与购物车导航可达。每个用户/活动的领取requestId在sessionStorage保存，受理未知仍查询/重试原请求；FLASH显示处理中直到结果确认。普通结算选券只使用后端试算与不可用原因，商品/用户变化撤销报价，核对中禁用提交。浏览器隔离验证`source scripts/env-wsl.sh; node tests/browser/coupons-ui.mjs`，fixture不替代数据库/MQ及真实HTTP验收。
+
+T103运营入口`#/admin/coupons`从商城管理进入，仅管理员展示，所有接口仍服务端鉴权。模板不可原地改，创建活动后为草稿；FLASH发布中断可沿原活动“核对并恢复发布”，不会重置缺失账本。定向批次按用户/内容保留sessionStorage批次ID，未知结果先查询或同内容重试，成功目标不会重发。WSL页面验收：`source scripts/env-wsl.sh; node tests/browser/coupons-admin-ui.mjs`，fixture范围见结果报告。
+
+T103秒杀选券：确认弹窗复用CouponSelector，以activityId/skuId调用秒杀券选项/报价；前置checkout发送前将地址与券/hash及金额显示快照写入原Attempt。HTTP未知也不能在同requestId换内容，刷新恢复原快照。submitted=true表示已发送或可能已发送buy，禁止更换请求；仅submitted=false的前置快照可通过明确按钮重新选择（无库存/券锁）。浏览器coupons-ui.mjs覆盖断网后刷新恢复，同原请求和快照重试；fixture不替代真实HTTP事务测试。

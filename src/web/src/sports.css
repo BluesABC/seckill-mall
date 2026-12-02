@@ -193,10 +193,22 @@ select:focus-visible {
   opacity: 0.4;
 }
 .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 20px;
+  border: 1px solid #b6b6b6;
+  border-radius: 999px;
+  font-weight: 600;
   background: #fff;
   color: #111;
   border-color: #bbb;
 }
+.action-icon { flex: 0 0 auto; }
+.button:active:not(:disabled), .secondary:active:not(:disabled) { transform: translateY(1px); }
+@media(prefers-reduced-motion:reduce) { .button, .secondary { transition: none; } }
 .secondary:hover:not(:disabled) {
   background: #eee;
 }

@@ -14,6 +14,7 @@
 #include <rocketmq/Message.h>
 #include <rocketmq/Producer.h>
 #include <stdexcept>
+#include <nlohmann/json.hpp>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -91,6 +92,13 @@ PublishResult RocketMqPublisher::publish(const Message &message) {
       message.partition_key.empty() || message.payload_utf8.empty() ||
       message.payload_utf8.size() > 1048576)
     return {PublishOutcome::rejected, "", "INVALID_LOCAL_MESSAGE"};
+  std::string tag;
+  try {
+    const auto body=nlohmann::json::parse(message.payload_utf8);
+    tag=body.at("eventType").get<std::string>();
+    if((tag!="SECKILL_RESERVED"&&tag!="COUPON_RESERVED")||body.at("eventId")!=message.event_id||body.at("reservationId")!=message.event_id)
+      return {PublishOutcome::rejected,"","INVALID_LOCAL_EVENT"};
+  }catch(const std::exception &){return {PublishOutcome::rejected,"","INVALID_LOCAL_EVENT"};}
   // 正常Topic的keys仅用于索引，不保证同SKU顺序；顺序/重复问题由业务状态机兜底。
   try {
     const auto relay_send_started_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -98,7 +106,7 @@ PublishResult RocketMqPublisher::publish(const Message &message) {
     auto packet =
         sdk::Message::newBuilder()
             .withTopic(message.topic)
-            .withTag("SECKILL_RESERVED")
+            .withTag(tag)
             .withKeys({message.event_id, message.partition_key})
             .withProperties({{"mallActivitySku", message.partition_key},
                              {"mallEventId", message.event_id},

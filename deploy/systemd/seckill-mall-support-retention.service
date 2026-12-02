@@ -1,0 +1,17 @@
+[Unit]
+Description=Seckill mall approved thirty-day active chat retention
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/libexec/seckill-mall/support-retention.py
+Environment=DOCKER_CONFIG=/run/seckill-mall-support-retention
+RuntimeDirectory=seckill-mall-support-retention
+RuntimeDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/seckill-mall-support-health
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=96M
+TimeoutStartSec=120
