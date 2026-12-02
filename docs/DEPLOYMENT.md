@@ -181,6 +181,21 @@ docker compose -p seckill-mall-cloud --env-file deploy/.env.stack -f deploy/comp
 
 T079：Python镜像需同时包含agent.py和reasoning.py；compose.support.yml新增只读挂载nginx/support-proxy.conf，客服等待90秒，其他接口保持原代理配置。应同时重建support并重建gateway以应用挂载配置，保留support-data卷。云端仍需单独上线并保留域名TLS覆盖层。
 
+### 升级 support 镜像（知识库 + 券工具）
+
+当前 `Dockerfile.support` 会把知识索引与评测清单打进镜像并在构建期执行 `validate_gate`，因此**重建 support 前必须有 `deploy/knowledge-release/{knowledge.sqlite,knowledge-evaluation.json}`**（该目录gitignore，只在本机保留）。门禁绑定索引/检索引擎/校验器的SHA256与模型名：这三者与发布包不一致时构建会直接失败，需要重新生成索引并重跑220题评测，不能用旧成绩替代。若代码只是新增工具（例如 `query_coupons`、`query_coupon_eligibility`）而知识侧文件未变，直接用既有发布包重建即可。
+
+```bash
+docker compose -p seckill-mall-stack --env-file deploy/.env.stack \
+  -f deploy/compose.yml -f deploy/compose.sentinel.yml -f deploy/compose.support.yml \
+  build support
+docker compose -p seckill-mall-stack --env-file deploy/.env.stack \
+  -f deploy/compose.yml -f deploy/compose.sentinel.yml -f deploy/compose.support.yml \
+  up -d --no-deps support
+```
+
+首次启动会把镜像内 `/app/knowledge.sqlite` 发布到 `/data/knowledge/current.sqlite`（软链到 `releases/<sha256>.sqlite`），`support-data` 卷上的对话库 `/data/support.sqlite` 保持不变并在代码内自动升级表结构。建议先在独立卷演练一次再切换。基础镜像固定为 `python:3.12.12-slim-bookworm`（与Dockerfile.tools一致）：本机镜像加速源对浮动 `python:3.12-slim` 常返回EOF，固定补丁版本可直接使用本地层。验证见 [T107报告](../tests/reports/T107-support-upgrade.md)。
+
 
 2026-11-20 T091（AI，进行中）：现有云服务器只读SSH/容器/资源预检通过，未读取env或修改服务；云端无源码/迁移目录、无Python客服，需核对迁移与镜像发布/回滚。证据 [云端预检](../tests/reports/SUPPORT-cloud-preflight.md)及JSON。耗时未记录。
 

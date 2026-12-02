@@ -4,6 +4,8 @@
 
 ## 未发布
 
+- 2026-12-03 T107：本机 support 升级到当前源码（知识库 + 券工具）。容器补齐 `knowledge_runtime.py`/`knowledge_lifecycle.py`/`start_support.py`，客服工具 7→10（新增 `search_knowledge`、`query_coupons`、`query_coupon_eligibility`）；复用既有知识发布包，未重跑评测（索引/引擎/校验器/生命周期哈希与评测清单一致）。基础镜像钉为 `python:3.12.12-slim-bookworm`。验证：网关真实问答带引用、券问题走真实工具、无依据安全拒答、Chromium 4/4、商城 6/6，`support-data` 卷对话 18 轮历史保留。见[报告](../tests/reports/T107-support-upgrade.md)。
+
 - 2026-12-03 T106：抢券链路在本机栈可用并完成演示发券。重建 C++ 镜像（含 `/api/seckill/coupons/claim|result`）；`renew-demo.py` 改为对任意在售商品续开七天场次（原固定标题列表对当前目录不生效），续开 16 场；新增 `scripts/seed-coupons-demo.py` 建立 3 模板/2 公开领取/1 限时抢券/1 定向活动并向 40 个启用账号定向发券；工具镜像纳入发券种子与券对账脚本，跨存储对账支持覆盖容器名；新增 `tests/browser/coupons-flow.mjs`。验证：真实 Redis 40 并发抢 5 张无超发、抢券约 2 秒到账、结算用券与支付核销、SQL 与跨存储对账通过、浏览器旅程 8/8。见[报告](../tests/reports/T106-coupons-demo.md)。
 
 - 2026-12-02 T105：修复本机商城“加购/结算返回DEPENDENCY_UNAVAILABLE、重新查询无效”。根因为本机栈数据库只到010迁移而代码依赖011–019；已补齐迁移，并让`Errors`按错误性质决定可重试性（未知路由404 NOT_FOUND、结构漂移500 SCHEMA_MISMATCH均不可重试），`/health/ready`改为检查全部必需迁移并返回阻塞原因，新增`stack.sh migrate`入口，前端补充对应中文提示，重建并部署当前前端。WSL Java 31/31、前端构建、真实HTTP与Chromium 6/6通过；见[报告](../tests/reports/T105-stack-schema-drift.md)。

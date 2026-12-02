@@ -115,6 +115,8 @@ STATUS: T105完成；S0–S19阶段记录保留；S20与生产HA/SLA、TLS、真
 
 - V037，2026-12-03：[T106 抢券完善、演示发券与秒杀续场](../tests/reports/T106-coupons-demo.md)。重建 `seckill-mall-cpp:local` 并重建 `seckill`/`relay`，`/api/seckill/coupons/claim|result` 在线；`renew-demo.py` 改为按“在售且无未过期活动”选品，续开 16 场七天活动（原实现只匹配旧家居标题，对当前目录永不生效）；新增 `seed-coupons-demo.py` 建立 3 个模板、2 个公开领取、1 个限时抢券、1 个定向活动，并把定向券实际发给全部 40 个启用账号（40 张 AVAILABLE、40 条到账通知、outbox 无积压）。验证：真实 Redis 抢券并发 40 争 5（5 受理/35 售罄，重放/重复/跨用户/epoch 全通过）、C++→relay→RocketMQ→Java 抢券约 2 秒到账、公开领取幂等、结算用券 999→919 元并支付核销、券 SQL 只读对账 11 项 CLEAN、FLASH 活动跨存储对账通过、真实 Chromium 用户旅程 8/8 与原商城 6/6 回归通过。限制：未做数百并发整链路容量验证，秒杀用券仍默认关闭，support 镜像未重建。代码/脚本/部署/文档与验收证据已分两次提交并推送至 GitHub（`main` 3b4ed0e）；宿主 `https://github.com` 被重置，改用 `ssh://git@ssh.github.com:443` 远端推送。
 
+- V038，2026-12-03：[T107 本机 support 升级](../tests/reports/T107-support-upgrade.md)。客服镜像由 11‑20 旧版升级到当前源码：容器 `/app` 由 4 个源文件补齐为含 `knowledge_runtime.py`/`knowledge_lifecycle.py`/`start_support.py`，工具由 7 个增至 10 个（新增 `search_knowledge`、`query_coupons`、`query_coupon_eligibility`）。按用户要求复用既有知识发布包、未重跑评测：索引/检索引擎/校验器/生命周期四个产物SHA256与 `knowledge-evaluation.json` 记录逐字节一致，模型同为 `deepseek-flash`，评测报告 136 正例/84 负例、evidence_recall 1.0、false_acceptance 0，因此构建期 `validate_gate` 直接通过。基础镜像钉为 `python:3.12.12-slim-bookworm`（镜像加速源拉取浮动 `python:3.12-slim` 返回EOF）。先在独立卷演练首次发布知识索引，再切换 `support` 并保留 `support-data` 卷（升级前后对话 18 轮/6 会话不变）。验证：经网关真实问答命中知识并带引用、券问题走真实券工具返回本人券、无依据问题安全拒答、真实 Chromium 4/4、商城回归 6/6。限制：发布包不进仓库（换机重建前必须重新生成并评测索引）、知识库暂无退货政策类文档、知识回答多一次证据核验调用，未复测客服容量。
+
 
 - 2026-11-03 T065：个人资料与退出入口移至顶部头像。客服浮标支持拖动和点击打开聊天。WSL 构建和浏览器悬停、拖动、问答实测通过。镜像源断开，本机运行容器使用 WSL 构建的静态资源。
 

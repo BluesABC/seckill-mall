@@ -83,6 +83,8 @@ T055（2026-10-19）为代码可读性维护：移除新增注释后源内容与
 
 2026-12-03 T106（P1，已修复）：`scripts/renew-demo.py`用固定家居演示标题（`AERO/01 · 轻量跑鞋`等）挑选续场目标，当前Nike目录下永远匹配不到，脚本恒返回“No expired demo SKUs need renewal”，本机16款鞋的秒杀场次因此全部停留在过期状态。改为按“每个在售商品取未分配库存最多且没有未过期READY/ACTIVE活动的SKU”选择，重复执行幂等；本机续开16场七天活动。同轮修复抢券部署缺口：C++镜像停在3周前、`/api/seckill/coupons/*`返回404，重建后在线；`audit-coupon-cross-store.py`增加`--redis-container/--mysql-container`以便对日常栈对账。见[T106报告](../tests/reports/T106-coupons-demo.md)。
 
+2026-12-03 T107（P1，已修复）：本机support镜像停在11-20，容器`/app`只有4个py文件、无知识库运行时，工具仅7个；后续新增的`search_knowledge`（知识库检索+来源引用）、`query_coupons`/`query_coupon_eligibility`（本人券与可用性）在本机从未生效，属于“不报错的静默降级”。已复用既有知识发布包重建镜像（四个产物哈希与评测清单一致，未重跑评测）、独立卷演练后切换并保留`support-data`卷。真实问答与Chromium验证通过。限制：`deploy/knowledge-release/`不进仓库，换机重建前必须重新生成并评测索引；知识库暂无退货政策类文档，相关提问会安全拒答。见[T107报告](../tests/reports/T107-support-upgrade.md)。
+
 2026-11-19 T079（已修复）：模型Reflection曾将成功工具结果判为停止，改为不能无依据推翻成功事实；模型计划步骤名称不规范时枚举校验并安全回退，实际模型计划及工具协议验证通过。此行为不扩大写操作权限。
 
 

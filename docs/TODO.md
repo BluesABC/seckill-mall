@@ -194,3 +194,5 @@ T103检查点：真实双账号隔离探针通过；当前验收证据/缺口矩
 T105（P0，负责人AI，完成）：修复本机商城加购/结算返回DEPENDENCY_UNAVAILABLE。根因为本机栈数据库只到010迁移而代码依赖011–019；已补齐迁移，错误映射按性质区分可重试性（NOT_FOUND/SCHEMA_MISMATCH不可重试），`/health/ready`改为检查全部必需迁移并回传阻塞原因，新增`stack.sh migrate`，重建并部署当前前端。证据：[报告](../tests/reports/T105-stack-schema-drift.md)。遗留：C++（3周）与support（11-20）镜像仍早于源码，重建需单独验收。
 
 T106（P0，负责人AI，完成）：抢券完善、演示发券与秒杀续场。重建C++镜像使`/api/seckill/coupons/claim|result`在线；`renew-demo.py`泛化为按“在售且无未过期活动”选品，续开16场七天活动；新增`seed-coupons-demo.py`建立3模板/2公开领取/1限时抢券/1定向活动并向40个启用账号发券。验证：真实Redis 40并发争5张无超发、抢券约2秒到账、结算用券与支付核销、SQL与跨存储对账CLEAN、浏览器旅程8/8。证据：[报告](../tests/reports/T106-coupons-demo.md)。未完成：数百并发整链路容量、秒杀叠券、support镜像重建。
+
+T107（P0，负责人AI，完成）：本机support升级到当前源码（知识库+券工具）。复用既有知识发布包、未重跑评测（四个产物SHA256与评测清单一致，构建期`validate_gate`通过）；容器工具7→10，新增`search_knowledge`/`query_coupons`/`query_coupon_eligibility`；基础镜像钉`python:3.12.12-slim-bookworm`；独立卷演练后切换并保留`support-data`卷（对话18轮不变）。验证：网关真实问答带引用、券问题走真实券工具、无依据安全拒答、Chromium 4/4、商城6/6。证据：[报告](../tests/reports/T107-support-upgrade.md)。未完成：发布包未入仓库需本机保留、知识库缺退货政策文档、客服容量未复测、云端未改。

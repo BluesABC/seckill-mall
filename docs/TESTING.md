@@ -387,3 +387,15 @@ MALL_SUPPORT_AGENT=1 docker compose -p seckill-mall-stack --env-file deploy/.env
 对账入口：`python3 scripts/audit-coupons.py --database seckill_mall --container seckill-mall-stack-mysql-1`；跨存储用 `python3 scripts/audit-coupon-cross-store.py --database seckill_mall --prefix seckill --campaign <FLASH活动ID> --redis-container <当前主节点容器> --mysql-container seckill-mall-stack-mysql-1`，Redis 容器必须是主节点（副本不接受 WAITAOF/EVAL 写入语义）。
 
 优惠券浏览器用户旅程：`source scripts/env-wsl.sh; MALL_WEB_ORIGIN=http://127.0.0.1:18080 node tests/browser/coupons-flow.mjs`，覆盖新用户注册、公开领取、限量抢券（C++ 异步）到账、钱包、建地址、结算用券与券转订单占用。需要栈内已有可领取活动与有库存鞋款。
+
+### 客服知识库与券工具（T107）
+
+```bash
+source scripts/env-wsl.sh
+MALL_WEB_ORIGIN=http://127.0.0.1:18080 MALL_UI_USER=<管理员> MALL_UI_PASSWORD=<密码> \
+  node tests/browser/support-knowledge-coupons.mjs
+```
+
+打开真实客服浮窗，先问一条知识库覆盖的问题（断言回答含文档原文与来源引用），再问一条券问题（断言走真实券工具）。前置：support 镜像已包含知识索引并通过 `validate_gate`；证据写入 `tests/reports/wsl/support-chat/`。
+
+只读接口级核对（替代浏览器时）：经网关 `POST /api/support/chat`，请求体 `{"session_id":"<uuid>","messages":[{"role":"user","content":"…"}]}`，响应里 `decision.intent` 为 `knowledge`/`query_coupons`，知识答案带 `citations`，券答案带 `data.items`。知识库没有对应文档时会返回“没有找到可靠的知识依据”，这是拒答而不是故障，不要据此判定客服不可用。
