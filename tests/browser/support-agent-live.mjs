@@ -1,0 +1,43 @@
+/** WSL Chromium真实客服验收，限定独立测试端口；不操作线上商城。 */
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {chromium,expect} from '../../build/wsl/browser/node_modules/@playwright/test/index.mjs';
+const base='http://127.0.0.1:18891';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const credentials={username:'support_ui_'+Date.now(),password:'Support-ui-only-2026'};
+ assert.equal((await page.request.post(base+'/api/auth/register',{data:credentials})).status(),201);
+ const session=await (await page.request.post(base+'/api/auth/login',{data:credentials})).json();
+ await page.goto(base);
+ await page.evaluate(s=>sessionStorage.setItem('shijian.session',JSON.stringify(s)),session);
+ await page.reload();
+ await page.getByRole('button',{name:'商城客服',exact:true}).click();
+ const panel=page.getByRole('dialog',{name:'商城客服'});
+ await expect(panel).toBeVisible();
+ await page.getByLabel('你的问题').fill('查询我的订单');
+ await page.getByRole('button',{name:'发送',exact:true}).click();
+ await expect(page.getByRole('log')).toContainText('本人',{timeout:45000});
+ const first=await page.getByLabel('历史会话').inputValue();
+ await page.reload();
+ await page.getByRole('button',{name:'商城客服',exact:true}).click();
+ await expect(page.getByRole('log')).toContainText('本人',{timeout:15000});
+ await page.getByRole('button',{name:'新会话',exact:true}).click();
+ await expect(page.getByRole('log')).not.toContainText('查询我的订单');
+ await page.getByLabel('历史会话').selectOption(first);
+ await expect(page.getByRole('log')).toContainText('本人',{timeout:15000});
+ await page.getByText('售后申请与人工工单',{exact:true}).click();
+ await expect(page.getByText('暂无工单。',{exact:true})).toBeVisible();
+ await page.getByLabel('你的问题').fill('请转人工');
+ await page.getByRole('button',{name:'发送',exact:true}).click();
+ await expect(page.getByRole('log')).toContainText('已提交人工工单',{timeout:20000});
+ await page.getByRole('button',{name:'刷新工单',exact:true}).click();
+ await expect(panel).toContainText('待审核');
+ await mkdir('tests/reports/wsl/support-ui',{recursive:true});
+ await page.screenshot({path:'tests/reports/wsl/support-ui/mobile.png',fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
+ await page.screenshot({path:'tests/reports/wsl/support-ui/desktop.png',fullPage:true});
+ assert.deepEqual(errors,[]);
+ console.log('PASS real model order query, human ticket, case list and mobile/desktop UI');
+}finally{await browser.close();}

@@ -1,0 +1,5 @@
+{
+  "unauthorized_request_rejected": true,
+  "query_marker_absent_from_support_and_gateway_logs": true,
+  "raw_uvicorn_access_log_disabled": true
+}

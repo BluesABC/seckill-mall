@@ -1,0 +1,1 @@
+{"image": "seckill-mall-support:knowledge-production-66abaf60d846", "health": "healthy", "jobs": {"backup": {"result": "success", "timer": "active"}, "knowledge-quality": {"result": "success", "timer": "active"}, "probe": {"result": "success", "timer": "active"}}, "quality": {"last_attempt": 1795669454.4450262, "status": "OK", "last_success": 1795669454.4450262}}

@@ -1,0 +1,21 @@
+[
+  {
+    "tls_verified": true,
+    "existing_public_routes": [
+      "/",
+      "/health/live",
+      "/health/order",
+      "/health/seckill",
+      "/api/goods/catalog"
+    ],
+    "agent_query_success": true,
+    "history_and_list": true,
+    "unauthenticated_history": 401,
+    "study_route_status": 200,
+    "query_ms": 2679.74,
+    "scope": "dedicated account, no orders/refunds/stock mutation"
+  },
+  {
+    "new_failure_metrics_present": true
+  }
+]

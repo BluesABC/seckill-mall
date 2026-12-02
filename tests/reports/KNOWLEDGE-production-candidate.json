@@ -1,0 +1,18 @@
+{
+  "staged": true,
+  "activated": false,
+  "image": "seckill-mall-support:knowledge-production-66abaf60d846",
+  "previous_image_id": "sha256:3c03c58aab49556c12f1957325d82675581fb36097e70561d5eab6581b0e7a27",
+  "directory": "/opt/seckill-mall/incoming/knowledge-production/66abaf60d846140a2b8f0cc1ccfa3e9c1e620edbbb326413d5591e181f8ec2c4",
+  "files": {
+    "agent.py": "32f262d137073ad01845a37fcfdbcee6fd4674c6c6b9a8222e19511adf39b461",
+    "reasoning.py": "f0d90490e9066743bb62b96feb9f079a8a696f8b1e7fb5e0fa8e1d3309575e63",
+    "knowledge_runtime.py": "96a23857bdc5435bb434650b0cf9c8ebfe605a1cee5516247ad06058a15201a2",
+    "knowledge_lifecycle.py": "5a24d2f32aa23a82f6ae618131788b4bb456117cd00447f8d7a3f61734faa150",
+    "start_support.py": "470825331eb5fd039b133dbec9d52d46a644e14da2677260fc52f7e28d793fe8",
+    "observability.py": "4a25d0fa429456863f5d1b320172e41c5f968ab111cdfe3eefcbaf46f6d6a280",
+    "knowledge_index.py": "4cc70114893e1b7121483ba08350cd111bd48bc5c7525f5270276c2d74b981fe",
+    "knowledge.sqlite": "634457bbd60c202c29eb20b6da5175940cb3aa1f63380b8341d5c81022984749",
+    "knowledge-evaluation.json": "d76cd42fc896056d2f4aff26a84956e1a9510233c3b6bf6654fd59c921c87903"
+  }
+}

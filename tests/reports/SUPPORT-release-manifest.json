@@ -1,0 +1,31 @@
+{
+  "status": "candidate-not-deployed",
+  "images": {
+    "order": {
+      "id": "sha256:54f18290fdffe475caacf8e729e7263fad2683a2e702906bbd7591e8ff6c54ca",
+      "tag": "seckill-mall-order:support-54f18290fdff"
+    },
+    "gateway": {
+      "id": "sha256:dc41aaf56d65109d12b93a1b7e1ad5b5482cd6c39489cf58426462ace0b10ec0",
+      "tag": "seckill-mall-gateway:support-dc41aaf56d65"
+    },
+    "support": {
+      "id": "sha256:b4b039f7f9798db2f08b3e69f9560f65b4fdf243e9037f8f3c4629079f48c9a8",
+      "tag": "seckill-mall-support:support-b4b039f7f979"
+    },
+    "migrate": {
+      "id": "sha256:a406c90822c6a68d5e52507b3063e3126b5f75f45d06507a0eba22e299bceacc",
+      "tag": "seckill-mall-migrate:support-a406c90822c6"
+    }
+  },
+  "sha256": {
+    "images.tar": "d024f3d7728a84d8b9121ebb31e989beedeea72ebb933faa176ffe9ca83ac572",
+    "deploy/compose.support.images.json": "648f87475c9311751d038c9a5ee0b5a63155ea521ef8c8706aa7b8d247e8f3d7",
+    "deploy/compose.support.yml": "4d9d5832a84b29f73946032e54248e7f2250cf4fcb6211b5da0fcac07872f846",
+    "deploy/nginx/support-proxy.conf": "4592bcbf7217a5325a5e031e0b1d1df68553bb947a1eda616d5bde1696f05930",
+    "deploy/nginx/support.conf": "70e8dd696841a71bb0bc4bac578914edd493171ebaeabab960d61addf41d6dfe",
+    "scripts/sql/014_support_cases.sql": "89ac5b8302737e325458286f884253d6b15dcf4caa4e6c2006b0511f607cea6d"
+  },
+  "required_migration": "014_support_cases",
+  "preserve": "existing domain TLS overlay and all business volumes"
+}

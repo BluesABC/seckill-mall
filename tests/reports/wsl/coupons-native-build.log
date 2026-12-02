@@ -1,0 +1,58 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.13")  
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.3")  
+-- Found PNG: /usr/lib/x86_64-linux-gnu/libpng.so (found version "1.6.43") 
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found nlohmann_json: /usr/share/cmake/nlohmann_json/nlohmann_jsonConfig.cmake (found suitable version "3.11.3", minimum required is "3.11") 
+-- Configuring done (17.9s)
+-- Generating done (2.5s)
+-- Build files have been written to: /mnt/e/c++project/seckill-mall/build/wsl/coupons-native
+gmake: Warning: File 'Makefile' has modification time 0.97 s in the future
+gmake[1]: Warning: File 'CMakeFiles/Makefile2' has modification time 2.1 s in the future
+gmake[2]: Warning: File 'CMakeFiles/contract_tests.dir/flags.make' has modification time 0.76 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'CMakeFiles/contract_tests.dir/flags.make' has modification time 0.71 s in the future
+[  7%] Building CXX object CMakeFiles/contract_tests.dir/tests/contracts_test.cpp.o
+[ 15%] Linking CXX executable contract_tests
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 15%] Built target contract_tests
+gmake[2]: Warning: File 'src/seckill/CMakeFiles/seckill_core.dir/progress.make' has modification time 0.21 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'src/seckill/CMakeFiles/seckill_core.dir/progress.make' has modification time 0.13 s in the future
+[ 23%] Building CXX object src/seckill/CMakeFiles/seckill_core.dir/redis.cpp.o
+[ 30%] Building CXX object src/seckill/CMakeFiles/seckill_core.dir/captcha.cpp.o
+[ 38%] Building CXX object src/seckill/CMakeFiles/seckill_core.dir/relay.cpp.o
+[ 46%] Linking CXX static library libseckill_core.a
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 46%] Built target seckill_core
+[ 53%] Building CXX object CMakeFiles/relay_probe.dir/tests/relay_probe.cpp.o
+[ 61%] Linking CXX executable relay_probe
+[ 61%] Built target relay_probe
+[ 69%] Building CXX object src/seckill/CMakeFiles/seckill_service.dir/main.cpp.o
+[ 76%] Building CXX object src/seckill/CMakeFiles/seckill_service.dir/service.cpp.o
+[ 84%] Linking CXX executable seckill_service
+[ 84%] Built target seckill_service
+[ 92%] Building CXX object src/mq/CMakeFiles/mall_mq.dir/main.cpp.o
+[100%] Linking CXX executable mall_mq
+[100%] Built target mall_mq
+gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake: warning:  Clock skew detected.  Your build may be incomplete.
+Internal ctest changing into directory: /mnt/e/c++project/seckill-mall/build/wsl/coupons-native
+Test project /mnt/e/c++project/seckill-mall/build/wsl/coupons-native
+    Start 1: state_contracts
+1/3 Test #1: state_contracts ..................   Passed    0.01 sec
+    Start 2: seckill_configuration
+2/3 Test #2: seckill_configuration ............   Passed    0.01 sec
+    Start 3: mq_configuration
+3/3 Test #3: mq_configuration .................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.11 sec

@@ -1,0 +1,8 @@
+{
+  "healthy": true,
+  "image": "seckill-mall-support:knowledge-production-4a6a05ee11df",
+  "previous_image_id": "sha256:3ee67097c3b711eef8a27be691f90482f9e5e9da3f8ce23cca729ee019f40f60",
+  "state_backup": "/data/pre-knowledge-production-20261126T043617Z.sqlite",
+  "configuration_archive": "/opt/seckill-mall/incoming/knowledge-production/activation-20261126T043617Z",
+  "only_support_recreated": true
+}

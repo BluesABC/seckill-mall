@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/mnt/e/c++project/seckill-mall/tests/support_live.py", line 22, in <module>
+    admin=call('POST','/api/auth/login',{'username':'admin','password':os.getenv('SUPPORT_TEST_ADMIN_PASSWORD',env['MALL_ADMIN_PASSWORD'])})['token']
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/e/c++project/seckill-mall/tests/support_live.py", line 19, in call
+    assert r.status_code==expected,(path,r.status_code,r.text[:200])
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('/api/auth/login', 401, '{"traceId":"d3c78e95-1aba-49e6-902a-6e29aac158d2","message":"UNAUTHENTICATED","code":"UNAUTHENTICATED","retryable":false}')

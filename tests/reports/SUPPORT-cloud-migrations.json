@@ -1,0 +1,21 @@
+{
+  "applied_versions": [
+    "001_schema",
+    "002_order_runtime",
+    "003_sneaker_attributes",
+    "004_mock_refunds",
+    "005_retail_shop",
+    "006_retail_restock",
+    "007_seckill_delivery",
+    "008_wechat_payments",
+    "009_wechat_prepay_lease",
+    "010_seckill_checkout_delete",
+    "011_account_recovery",
+    "012_admin_mfa",
+    "013_wechat_login"
+  ],
+  "missing_versions": [
+    "014_support_cases"
+  ],
+  "checksum_mismatches": []
+}

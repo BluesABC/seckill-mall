@@ -1,0 +1,146 @@
+{
+  "register": 201,
+  "login_status": 200,
+  "cart_put_no_mode": [
+    200,
+    {
+      "status": "SAVED"
+    }
+  ],
+  "cart_after_put": [
+    200,
+    [
+      {
+        "skuId": "22",
+        "quantity": "1",
+        "priceFen": "99900",
+        "sizeEu": "42",
+        "stock": "28",
+        "title": "Ja 4 EP",
+        "imageUrl": "/assets/nike/IM4136-001.webp",
+        "enabled": true
+      }
+    ]
+  ],
+  "chat_product": [
+    200,
+    {
+      "items": [
+        {
+          "goodsId": "4",
+          "title": "AERO/01 WOMEN · 跑步鞋",
+          "imageUrl": "/assets/shoe-run-v1.webp",
+          "skuId": "5",
+          "sizeEu": "42",
+          "category": "跑步",
+          "colorway": "白 / 荧光黄",
+          "priceFen": "69900",
+          "unallocatedStock": "18"
+        },
+        {
+          "goodsId": "20",
+          "title": "Nike Pegasus Plus 2",
+          "imageUrl": "/assets/nike/IM2541-600.webp",
+          "skuId": "21",
+          "sizeEu": "42",
+          "category": "跑步",
+          "colorway": "官网展示配色",
+          "priceFen": "99900",
+          "unallocatedStock": "29"
+        },
+        {
+          "goodsId": "1",
+          "title": "AERO/01 · 轻量跑鞋",
+          "imageUrl": "/assets/shoe-run-v1.webp",
+          "skuId": "1",
+          "sizeEu": "42",
+          "category": "跑步",
+          "colorway": "白 / 荧光黄",
+          "priceFen": "109900",
+          "unallocatedStock": "20"
+        }
+      ],
+      "answer": "找到以下符合条件的有货商品。",
+      "decision": {
+        "intent": "clarify",
+        "order_id": "",
+        "sku_id": "",
+        "quantity": null,
+        "reason": "",
+        "return_goods": false,
+        "query": "推荐跑步鞋 42码",
+        "product_name": "",
+        "size": "42",
+        "case_id": "",
+        "carrier": "",
+        "tracking": "",
+        "order_kind": "SHOP"
+      },
+      "session_id": "a434bd9d-1359-4ba0-9c16-dad17652160f"
+    }
+  ],
+  "chat_cart_choice": [
+    200,
+    {
+      "answer": "请确认将选中的商品加入购物车，数量至少为 1 件。购物车不占库存。",
+      "confirmation": "6302b016ef3bf56b69a2963ccd184007b65180a7bb3014a313a63b26eea1584e",
+      "requiresConfirmation": true,
+      "decision": {
+        "intent": "add_to_cart",
+        "order_id": "",
+        "sku_id": "22",
+        "quantity": 1,
+        "reason": "",
+        "return_goods": false,
+        "query": "",
+        "product_name": "",
+        "size": "",
+        "case_id": "",
+        "carrier": "",
+        "tracking": "",
+        "order_kind": "SHOP"
+      },
+      "session_id": "a434bd9d-1359-4ba0-9c16-dad17652160f"
+    }
+  ],
+  "chat_confirm": [
+    200,
+    {
+      "answer": "已加入购物车。",
+      "data": {
+        "status": "SAVED"
+      },
+      "decision": {
+        "intent": "clarify",
+        "order_id": "",
+        "sku_id": "",
+        "quantity": null,
+        "reason": "",
+        "return_goods": false,
+        "query": "",
+        "product_name": "",
+        "size": "",
+        "case_id": "",
+        "carrier": "",
+        "tracking": "",
+        "order_kind": "SHOP"
+      },
+      "session_id": "a434bd9d-1359-4ba0-9c16-dad17652160f"
+    }
+  ],
+  "cart_after_agent": [
+    200,
+    [
+      {
+        "skuId": "22",
+        "quantity": "1",
+        "priceFen": "99900",
+        "sizeEu": "42",
+        "stock": "28",
+        "title": "Ja 4 EP",
+        "imageUrl": "/assets/nike/IM4136-001.webp",
+        "enabled": true
+      }
+    ]
+  ]
+}

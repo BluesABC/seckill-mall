@@ -1,0 +1,6 @@
+{
+  "request_correlated": true,
+  "model_events": 4,
+  "tool_events": 1,
+  "private_values_absent": true
+}

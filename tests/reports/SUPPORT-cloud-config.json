@@ -1,0 +1,32 @@
+{
+  "services": [
+    "broker",
+    "domain-http",
+    "gateway",
+    "migrate",
+    "mq-init",
+    "mysql",
+    "namesrv",
+    "order",
+    "prepare-mq",
+    "redis",
+    "redis-replica",
+    "relay",
+    "seckill"
+  ],
+  "networks": [
+    "backend",
+    "default"
+  ],
+  "volumes": [
+    "broker-logs",
+    "broker-store",
+    "mysql-data",
+    "namesrv-logs",
+    "redis-data",
+    "redis-replica-data"
+  ],
+  "model_key_configured": false,
+  "model_endpoint_configured": false,
+  "tls_mount_preserved": true
+}

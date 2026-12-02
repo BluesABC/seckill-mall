@@ -1,0 +1,13 @@
+{
+  "compose_valid": true,
+  "production_model_config_present": true,
+  "tls_preserved": true,
+  "gateway_bind_sources_exist": true,
+  "candidate_services": [
+    "order",
+    "gateway",
+    "support",
+    "migrate"
+  ],
+  "traffic_switched": false
+}

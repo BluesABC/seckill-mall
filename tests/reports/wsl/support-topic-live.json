@@ -1,0 +1,12 @@
+{
+  "model": "real DeepSeek",
+  "topicSwitch": "human -> cart -> order query; original ticket retained",
+  "followup": [
+    "product only -> ask size",
+    "42 -> ask quantity",
+    "2 pairs -> confirmation",
+    "confirmed -> one real SKU size42 quantity2"
+  ],
+  "sourcedStyles": 33,
+  "assetChecks": "all <500KB"
+}

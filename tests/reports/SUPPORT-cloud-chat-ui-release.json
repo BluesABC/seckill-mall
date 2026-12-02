@@ -1,0 +1,8 @@
+{
+  "sha256_verified": true,
+  "gateway_image_id": "sha256:154c437647570bc9aa5859063e47e6c9d057e6de78b8ed354be361d4122255da",
+  "new_tag": "seckill-mall-gateway:patch-154c43764757",
+  "snapshot": "/data/pre-business-metrics-20261120-222902.sqlite",
+  "gateway_healthy": true,
+  "order_support_recreated": false
+}

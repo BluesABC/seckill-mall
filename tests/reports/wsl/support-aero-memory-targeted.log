@@ -1,0 +1,27 @@
+..........................F                                              [100%]
+=================================== FAILURES ===================================
+__________ test_exact_style_reads_all_sizes_without_prefix_collision ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-lzh/pytest-2/test_exact_style_reads_all_siz0')
+
+    def test_exact_style_reads_all_sizes_without_prefix_collision(tmp_path):
+        def handler(r):
+            if r.url.path=='/api/auth/me':return httpx.Response(200,json={'userId':'1'})
+            if r.url.path=='/api/goods/catalog':
+                return httpx.Response(200,json={'items':[
+                    {'goodsId':'1','title':'AERO/01 WOMEN · 跑步鞋'},
+                    {'goodsId':'2','title':'AERO/01 · 竞速跑鞋'}]})
+            assert r.url.path=='/api/goods/2'
+            return httpx.Response(200,json={'items':[
+                {'skuId':'21','title':'AERO/01 · 竞速跑鞋','sizeEu':'42','unallocatedStock':'10'},
+                {'skuId':'22','title':'AERO/01 · 竞速跑鞋','sizeEu':'43','unallocatedStock':'0'}]})
+        a=Agent(httpx.Client(base_url='http://business',transport=httpx.MockTransport(handler)),Model(intent='add_to_cart',product_name='AERO/01'),str(tmp_path/'a.db'))
+        first=chat(a,'我要买AERO/01')
+>       assert [x['skuId'] for x in first['items']]==['21']
+                                    ^^^^^^^^^^^^^^
+E       KeyError: 'items'
+
+src/support/test_agent.py:309: KeyError
+=========================== short test summary info ============================
+FAILED src/support/test_agent.py::test_exact_style_reads_all_sizes_without_prefix_collision
+1 failed, 26 passed in 50.26s

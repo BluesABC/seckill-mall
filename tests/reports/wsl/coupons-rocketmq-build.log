@@ -1,0 +1,34 @@
+-- Found RE2 via pkg-config.
+-- Configuring done (19.0s)
+-- Generating done (4.2s)
+-- Build files have been written to: /mnt/e/c++project/seckill-mall/build/wsl/coupons-rocketmq
+gmake[1]: Warning: File 'CMakeFiles/Makefile2' has modification time 1.2 s in the future
+gmake[2]: Warning: File 'CMakeFiles/contract_tests.dir/progress.make' has modification time 0.89 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File 'CMakeFiles/contract_tests.dir/progress.make' has modification time 0.82 s in the future
+[  5%] Building CXX object CMakeFiles/contract_tests.dir/tests/contracts_test.cpp.o
+[ 11%] Linking CXX executable contract_tests
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 11%] Built target contract_tests
+[ 17%] Building CXX object src/seckill/CMakeFiles/seckill_core.dir/redis.cpp.o
+[ 23%] Building CXX object src/seckill/CMakeFiles/seckill_core.dir/captcha.cpp.o
+[ 29%] Building CXX object src/seckill/CMakeFiles/seckill_core.dir/relay.cpp.o
+[ 35%] Linking CXX static library libseckill_core.a
+[ 35%] Built target seckill_core
+[ 41%] Building CXX object CMakeFiles/relay_probe.dir/tests/relay_probe.cpp.o
+[ 47%] Linking CXX executable relay_probe
+[ 47%] Built target relay_probe
+[ 52%] Building CXX object src/seckill/CMakeFiles/seckill_service.dir/main.cpp.o
+[ 58%] Building CXX object src/seckill/CMakeFiles/seckill_service.dir/service.cpp.o
+[ 64%] Linking CXX executable seckill_service
+[ 64%] Built target seckill_service
+[ 70%] Building CXX object src/mq/CMakeFiles/mall_mq.dir/main.cpp.o
+[ 76%] Linking CXX executable mall_mq
+[ 76%] Built target mall_mq
+[ 82%] Building CXX object src/mq/CMakeFiles/mall_rocketmq_publisher.dir/rocketmq_publisher.cpp.o
+[ 88%] Linking CXX static library libmall_rocketmq_publisher.a
+[ 88%] Built target mall_rocketmq_publisher
+[ 94%] Building CXX object src/mq/CMakeFiles/mall_relay_worker.dir/relay_worker.cpp.o
+[100%] Linking CXX executable mall_relay_worker
+[100%] Built target mall_relay_worker
+gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.

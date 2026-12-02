@@ -1,0 +1,16 @@
+{
+  "archive": "/opt/seckill-mall/incoming/knowledge-production/operations-20261126T043708Z",
+  "jobs": {
+    "backup": {
+      "started": true,
+      "result": "success",
+      "timer": "active"
+    },
+    "probe": {
+      "started": true,
+      "result": "success",
+      "timer": "active"
+    }
+  },
+  "private_notification_configuration_changed": false
+}

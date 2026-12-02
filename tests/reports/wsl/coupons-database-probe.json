@@ -1,0 +1,13 @@
+{
+  "doubleLockRejected": true,
+  "issued": 5,
+  "soldOut": 35,
+  "duplicateClaim": true,
+  "passed": true,
+  "lateCloseSafe": true,
+  "refundPreservesUsed": true,
+  "contenders": 40,
+  "database": "coupon_test_7461a5f9222149fb",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "existing_business_schema_modified": false
+}

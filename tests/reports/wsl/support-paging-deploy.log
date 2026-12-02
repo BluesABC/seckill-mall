@@ -1,0 +1,181 @@
+ Image seckill-mall-support:local Building 
+ Image seckill-mall-web:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.36kB done
+#1 DONE 0.0s
+
+#2 [support internal] load build definition from Dockerfile.support
+#2 transferring dockerfile: 38B 0.1s
+#2 transferring dockerfile: 484B 0.2s done
+#2 DONE 0.2s
+
+#3 [gateway internal] load build definition from Dockerfile.web
+#3 transferring dockerfile: 655B 0.2s done
+#3 DONE 0.3s
+
+#4 [gateway internal] load metadata for docker.io/library/node:22.20.0-bookworm-slim
+#4 ...
+
+#5 [support internal] load metadata for docker.io/library/python:3.12-slim
+#5 DONE 0.6s
+
+#6 [support internal] load .dockerignore
+#6 transferring context: 300B 0.1s done
+#6 DONE 0.1s
+
+#7 [gateway internal] load metadata for docker.io/library/nginx:1.28.0-alpine
+#7 ...
+
+#8 [support 1/5] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#8 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.1s done
+#8 DONE 0.1s
+
+#9 [support internal] load build context
+#9 transferring context: 40.80kB 0.3s done
+#9 DONE 0.3s
+
+#10 [support 2/5] WORKDIR /app
+#10 CACHED
+
+#11 [support 3/5] COPY src/support/requirements.txt ./
+#11 CACHED
+
+#12 [support 4/5] RUN pip install --no-cache-dir -r requirements.txt && useradd -u 10001 -m support && mkdir /data && chown support /data
+#12 CACHED
+
+#13 [support 5/5] COPY src/support/agent.py src/support/reasoning.py src/support/maintenance.py src/support/observability.py ./
+#13 ...
+
+#7 [gateway internal] load metadata for docker.io/library/nginx:1.28.0-alpine
+#7 DONE 1.2s
+
+#13 [support 5/5] COPY src/support/agent.py src/support/reasoning.py src/support/maintenance.py src/support/observability.py ./
+#13 DONE 0.2s
+
+#14 [support] exporting to image
+#14 exporting layers
+#14 exporting layers 0.3s done
+#14 ...
+
+#4 [gateway internal] load metadata for docker.io/library/node:22.20.0-bookworm-slim
+#4 DONE 1.6s
+
+#14 [support] exporting to image
+#14 exporting manifest sha256:8af91eaec3aa1188d2d249a9e8e6a5ebc56a2e1059059ce38ba06e3756233579 0.1s done
+#14 exporting config sha256:95790817d872475085235d060f974284cd0b2a1c625cecd17ad5d52f3d6ca521
+#14 ...
+
+#6 [gateway internal] load .dockerignore
+#6 transferring context: 300B 0.1s done
+#6 DONE 0.1s
+
+#15 [gateway internal] load build context
+#15 DONE 0.0s
+
+#14 [support] exporting to image
+#14 exporting config sha256:95790817d872475085235d060f974284cd0b2a1c625cecd17ad5d52f3d6ca521 0.1s done
+#14 exporting attestation manifest sha256:eea69cb3075c31e89d3ab08da7c10e90e662be939893a9ab934a40e3235ab74b
+#14 exporting attestation manifest sha256:eea69cb3075c31e89d3ab08da7c10e90e662be939893a9ab934a40e3235ab74b 0.1s done
+#14 exporting manifest list sha256:dd86d7b608b6fc218f349c36c15cce3ffc3e68bfea971c530c5ff21588f1cf68
+#14 ...
+
+#16 [gateway builder 1/6] FROM docker.io/library/node:22.20.0-bookworm-slim@sha256:b21fe589dfbe5cc39365d0544b9be3f1f33f55f3c86c87a76ff65a02f8f5848e
+#16 resolve docker.io/library/node:22.20.0-bookworm-slim@sha256:b21fe589dfbe5cc39365d0544b9be3f1f33f55f3c86c87a76ff65a02f8f5848e 0.2s done
+#16 DONE 0.2s
+
+#17 [gateway stage-1 1/5] FROM docker.io/library/nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284
+#17 resolve docker.io/library/nginx:1.28.0-alpine@sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284 0.2s done
+#17 DONE 0.2s
+
+#14 [support] exporting to image
+#14 exporting manifest list sha256:dd86d7b608b6fc218f349c36c15cce3ffc3e68bfea971c530c5ff21588f1cf68 0.1s done
+#14 naming to docker.io/library/seckill-mall-support:local 0.0s done
+#14 unpacking to docker.io/library/seckill-mall-support:local 0.1s done
+#14 DONE 0.8s
+
+#15 [gateway internal] load build context
+#15 ...
+
+#18 [support] resolving provenance for metadata file
+#18 DONE 0.1s
+
+#15 [gateway internal] load build context
+#15 transferring context: 11.13MB 1.1s done
+#15 DONE 1.1s
+
+#19 [gateway builder 3/6] COPY src/web/package*.json ./
+#19 CACHED
+
+#20 [gateway builder 2/6] WORKDIR /app
+#20 CACHED
+
+#21 [gateway builder 4/6] RUN npm ci --no-audit --no-fund
+#21 CACHED
+
+#22 [gateway builder 5/6] COPY src/web/ ./
+#22 DONE 0.2s
+
+#23 [gateway builder 6/6] RUN npm run build
+#23 1.972 
+#23 1.972 > seckill-mall-web@0.1.0 build
+#23 1.972 > vue-tsc --noEmit && vite build
+#23 1.972 
+#23 9.218 vite v7.1.9 building for production...
+#23 9.409 transforming...
+#23 11.61 ✓ 48 modules transformed.
+#23 11.83 rendering chunks...
+#23 11.84 computing gzip size...
+#23 11.85 dist/index.html                   0.54 kB │ gzip:  0.41 kB
+#23 11.85 dist/assets/index-DJEjjY-C.css   52.67 kB │ gzip: 11.66 kB
+#23 11.85 dist/assets/index-C1Hn0dPJ.js   189.33 kB │ gzip: 66.42 kB
+#23 11.85 ✓ built in 2.58s
+#23 11.93 npm notice
+#23 11.93 npm notice New major version of npm available! 10.9.3 -> 12.2.3
+#23 11.93 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#23 11.93 npm notice To update run: npm install -g npm@12.2.3
+#23 11.93 npm notice
+#23 DONE 12.0s
+
+#24 [gateway stage-1 3/5] COPY deploy/nginx/proxy.conf /etc/nginx/proxy.conf
+#24 CACHED
+
+#25 [gateway stage-1 2/5] COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
+#25 CACHED
+
+#26 [gateway stage-1 4/5] COPY deploy/nginx/security.conf /etc/nginx/security.conf
+#26 CACHED
+
+#27 [gateway stage-1 5/5] COPY --from=builder /app/dist /usr/share/nginx/html
+#27 DONE 0.2s
+
+#28 [gateway] exporting to image
+#28 exporting layers
+#28 exporting layers 0.4s done
+#28 exporting manifest sha256:5bf67252c44575453be2b6d8baecc7347f4ee0d584fc336b7b8d8708bfd6a85a 0.0s done
+#28 exporting config sha256:76400e51933aa6173effc5d820b4d9f5bea7ac47589c1e4bcb75fb46cbb57d6e 0.0s done
+#28 exporting attestation manifest sha256:b3a2ca6b866163ede7fce774a0664194d1109b53d7289c11db10f93cf2d181fd
+#28 exporting attestation manifest sha256:b3a2ca6b866163ede7fce774a0664194d1109b53d7289c11db10f93cf2d181fd 0.1s done
+#28 exporting manifest list sha256:dc41aaf56d65109d12b93a1b7e1ad5b5482cd6c39489cf58426462ace0b10ec0 0.0s done
+#28 naming to docker.io/library/seckill-mall-web:local
+#28 naming to docker.io/library/seckill-mall-web:local done
+#28 unpacking to docker.io/library/seckill-mall-web:local 0.1s done
+#28 DONE 0.8s
+
+#29 [gateway] resolving provenance for metadata file
+#29 DONE 0.1s
+ Image seckill-mall-support:local Built 
+ Image seckill-mall-web:local Built 
+ Container seckill-mall-support-lab-support-1 Recreate 
+ Container seckill-mall-support-lab-support-1 Recreated 
+ Container seckill-mall-support-lab-gateway-1 Recreate 
+ Container seckill-mall-support-lab-gateway-1 Recreated 
+ Container seckill-mall-support-lab-support-1 Starting 
+ Container seckill-mall-support-lab-support-1 Started 
+ Container seckill-mall-support-lab-support-1 Waiting 
+ Container seckill-mall-support-lab-support-1 Healthy 
+ Container seckill-mall-support-lab-gateway-1 Starting 
+ Container seckill-mall-support-lab-gateway-1 Started 
+ Container seckill-mall-support-lab-gateway-1 Waiting 
+ Container seckill-mall-support-lab-support-1 Waiting 
+ Container seckill-mall-support-lab-support-1 Healthy 
+ Container seckill-mall-support-lab-gateway-1 Healthy 

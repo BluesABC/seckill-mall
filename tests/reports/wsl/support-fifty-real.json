@@ -1,0 +1,257 @@
+{
+  "scope": "WSL single burst 50 concurrent, real model, read-only, not sustained capacity",
+  "requests": [
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 11674.59
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3968.56
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 38308.29
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 42814.6
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 4529.92
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 18127.65
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 8046.96
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3977.56
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 13708.49
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 38737.62
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 6887.33
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 7620.18
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 34819.73
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 42552.23
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 22243.63
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 8208.21
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 17944.46
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 26120.24
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 15082.45
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 22373.64
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 32061.15
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 16996.85
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3620.92
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 46828.39
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 27613.89
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 20627.78
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 24476.91
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 25889.3
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 27903.13
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 34699.33
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 40830.22
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 45546.48
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 10157.89
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 39926.89
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 36568.99
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 30022.26
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 11020.55
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 15581.87
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 30783.06
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 34201.46
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 11248.32
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 37133.83
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 25017.97
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 21346.76
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 29377.47
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 19604.55
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 44771.77
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 43678.64
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 32624.4
+    },
+    {
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 14465.47
+    }
+  ],
+  "recovery_status": 200,
+  "recovery_ok": true
+}

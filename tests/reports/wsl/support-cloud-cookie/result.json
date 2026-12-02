@@ -1,0 +1,8 @@
+{
+  "cookie_http_only_secure_strict": true,
+  "bearer_absent_in_login_json": true,
+  "real_model_query": true,
+  "history_after_reload": true,
+  "tls_errors_ignored": false,
+  "transport": "WSL Chromium through encrypted SSH SOCKS; actual public HTTPS hostname"
+}

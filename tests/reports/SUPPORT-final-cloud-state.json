@@ -1,0 +1,30 @@
+{
+  "services": {
+    "order": {
+      "health": "healthy",
+      "image": "sha256:54f18290fdffe475caacf8e729e7263fad2683a2e702906bbd7591e8ff6c54ca"
+    },
+    "support": {
+      "health": "healthy",
+      "image": "sha256:71a422f782f34104fca9f4102178f407de984d4676a94afa90affb22460f6287"
+    },
+    "gateway": {
+      "health": "healthy",
+      "image": "sha256:154c437647570bc9aa5859063e47e6c9d057e6de78b8ed354be361d4122255da"
+    },
+    "probe": {
+      "timer": "active",
+      "result": "success"
+    },
+    "backup": {
+      "timer": "active",
+      "result": "success"
+    },
+    "retention": {
+      "timer": "active",
+      "result": "success"
+    }
+  },
+  "wecom_configured": false,
+  "wecom_kind": "wecom"
+}

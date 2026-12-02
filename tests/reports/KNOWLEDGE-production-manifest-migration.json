@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "mismatched_manifest_rejected": true,
+  "candidate_starts_after_migration": true,
+  "old_image_starts_after_manifest_restore": true,
+  "live_volume_modified": false,
+  "candidate_image": "seckill-mall-support:knowledge-production-66abaf60d846"
+}

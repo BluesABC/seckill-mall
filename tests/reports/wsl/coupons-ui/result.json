@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "browser fixture only; real database/MQ validated separately",
+  "claimUnknownRetrySameRequest": true,
+  "wallet": true,
+  "notificationsRead": true,
+  "checkoutCoupon": true,
+  "recommendedDefaultAndOptOut": true,
+  "seckillCoupon": true,
+  "seckillPrepareUnknownReloadSameSnapshot": true,
+  "widths": [
+    1440,
+    768,
+    390
+  ]
+}

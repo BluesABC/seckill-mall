@@ -12,14 +12,14 @@ if(!product)throw Error('No active stocked demo campaign; no inventory is reset 
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(s=>sessionStorage.setItem('shijian.session',JSON.stringify(s)),session);
+ await page.addInitScript(s=>{ if (!sessionStorage.getItem('shijian.session')) sessionStorage.setItem('shijian.session',JSON.stringify(s)); },session);
  const url=base+`/#/product/${product.goodsId}/${product.skuId}`;
  await page.goto(url);await page.getByRole('button',{name:'尺码 '+product.sizeEu,exact:true}).click();await page.getByRole('button',{name:/^立即抢购/}).click();
  const dialog=page.getByRole('dialog');await expect(dialog.getByLabel('收货地址（必选）')).toBeVisible();
  await expect(dialog.getByRole('button',{name:'验证并抢购',exact:true})).toBeDisabled();
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Shipping dialog horizontal overflow');
- await mkdir('tests/reports/wsl/shipping-delete',{recursive:true});
- await page.screenshot({path:'tests/reports/wsl/shipping-delete/address-required.png'});
+ if (process.env.TEST_AUTH_RECOVERY !== '1') await mkdir('tests/reports/wsl/shipping-delete',{recursive:true});
+ if (process.env.TEST_AUTH_RECOVERY !== '1') await page.screenshot({path:'tests/reports/wsl/shipping-delete/address-required.png'});
  await dialog.getByRole('link',{name:'管理收货地址',exact:true}).click();
  await page.getByLabel('收货人',{exact:true}).fill('秒杀测试收货人');
  await page.getByLabel('联系电话',{exact:true}).fill('13800138000');
@@ -31,7 +31,27 @@ try{
  await dialog.getByRole('button',{name:'改用屏幕阅读器友好的文字题',exact:true}).click();
  const text=await dialog.locator('.captcha-prompt').innerText();const values=text.match(/\d+/g).map(Number);
  await dialog.getByLabel('验证码',{exact:true}).fill(String(values[0]+values[1]));
- await dialog.getByRole('button',{name:'验证并抢购',exact:true}).click();
+ if (process.env.TEST_AUTH_RECOVERY === '1') {
+  let submittedId;
+  await page.route('**/api/seckill/buy', async route => {
+   if (submittedId) throw Error('Re-login must not resubmit buy');
+   submittedId = route.request().postDataJSON().requestId;
+   const result = await route.fetch();
+   if (result.status() !== 202) throw Error('Real buy did not return 202');
+   await api('/api/auth/logout',null,session.token,'POST');
+   await route.fulfill({status:401,json:{code:'UNAUTHENTICATED'}});
+  });
+  await dialog.getByRole('button',{name:'验证并抢购',exact:true}).click();
+  await expect(dialog.getByRole('alert')).toContainText('登录已过期');
+  await dialog.getByLabel('用户名',{exact:true}).fill(name);
+  await dialog.getByLabel('密码',{exact:true}).fill(password);
+  const resumed = page.waitForRequest(r => r.method() === 'GET' &&
+    new URL(r.url()).searchParams.get('requestId') === submittedId);
+  await dialog.getByRole('button',{name:'登录',exact:true}).click();
+  await resumed;
+ } else {
+  await dialog.getByRole('button',{name:'验证并抢购',exact:true}).click();
+ }
  await expect(page.getByRole('heading',{name:'待支付',exact:true})).toBeVisible({timeout:90000});
  await page.goto(base+'/#/shop/seckill');
  const row=page.locator('.commerce-order').filter({hasText:'秒杀测试收货人'});await expect(row).toBeVisible();
@@ -42,8 +62,8 @@ try{
  page.once('dialog',d=>d.accept());await row.getByRole('button',{name:'删除订单',exact:true}).click();
  await expect(page.getByText('订单已删除',{exact:true})).toBeVisible();await expect(page.locator('.commerce-order')).toHaveCount(0);
  await page.reload();await expect(page.getByText('暂无符合条件的订单。',{exact:false})).toBeVisible();
- await page.screenshot({path:'tests/reports/wsl/shipping-delete/deleted.png'});
+ if (process.env.TEST_AUTH_RECOVERY !== '1') await page.screenshot({path:'tests/reports/wsl/shipping-delete/deleted.png'});
  if(errors.length)throw Error(JSON.stringify(errors));
- await writeFile('tests/reports/wsl/t063-shipping-delete-live.json',JSON.stringify({passed:true,scope:'local real C++/MQ/Java/SQL HTTP + browser; independent test user',checks:['no address disables submit','address book creation','pre-order snapshot','real MQ pending order','no delete on pending','cancel closes owned order','dismiss does not delete','delete hides terminal order','reload stays hidden','no administrator modifications']},null,2));
+ if (process.env.TEST_AUTH_RECOVERY !== '1') await writeFile('tests/reports/wsl/t063-shipping-delete-live.json',JSON.stringify({passed:true,scope:'local real C++/MQ/Java/SQL HTTP + browser; independent test user',checks:['no address disables submit','address book creation','pre-order snapshot','real MQ pending order','no delete on pending','cancel closes owned order','dismiss does not delete','delete hides terminal order','reload stays hidden','no administrator modifications']},null,2));
  console.log('PASS real shipping + cancellation + deletion');
 }finally{await browser.close();}

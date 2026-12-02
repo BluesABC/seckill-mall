@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "database": "coupon_test_dc928b9998e74dc7",
+  "injectedItemPaidMismatchDetected": true,
+  "transactionRolledBack": true,
+  "scope": "one negative fixture; not full reconciliation acceptance"
+}

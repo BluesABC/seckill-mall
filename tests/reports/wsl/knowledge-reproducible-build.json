@@ -1,0 +1,14 @@
+{
+  "index": "build/wsl/knowledge-reproducible.sqlite",
+  "index_sha256": "634457bbd60c202c29eb20b6da5175940cb3aa1f63380b8341d5c81022984749",
+  "public_inputs": {
+    "public/shopping.md": "e27b8a3084c62afc8c09e0d8c734bcfb94ebf33ee692032114430c4033c26407"
+  },
+  "pdf": {
+    "pages": 3,
+    "characters": 1836,
+    "source_pdf": "sales-2026-Q3-demo.pdf",
+    "sha256": "919939187fb34d2e1271512965afe1f397859e342bfb36cf88531105b6af5d05"
+  },
+  "requires_fresh_evaluation": true
+}

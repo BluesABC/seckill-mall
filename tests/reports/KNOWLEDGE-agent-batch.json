@@ -1,0 +1,364 @@
+{
+  "run_id": "8929cf5f0f2847bb8a9a285d88789814",
+  "scope": "cloud real model 50 simultaneous knowledge requests, one batch",
+  "requests": [
+    {
+      "worker": 45,
+      "start_ms": 41.4,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3413.19
+    },
+    {
+      "worker": 6,
+      "start_ms": 22.85,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3503.62
+    },
+    {
+      "worker": 49,
+      "start_ms": 20.24,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3838.65
+    },
+    {
+      "worker": 2,
+      "start_ms": 21.24,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3849.21
+    },
+    {
+      "worker": 34,
+      "start_ms": 32.68,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 5850.44
+    },
+    {
+      "worker": 46,
+      "start_ms": 53.02,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 6176.85
+    },
+    {
+      "worker": 30,
+      "start_ms": 32.16,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 6356.44
+    },
+    {
+      "worker": 25,
+      "start_ms": 29.93,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 6881.09
+    },
+    {
+      "worker": 44,
+      "start_ms": 28.13,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 8829.44
+    },
+    {
+      "worker": 23,
+      "start_ms": 62.28,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 9268.14
+    },
+    {
+      "worker": 11,
+      "start_ms": 25.54,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 9785.95
+    },
+    {
+      "worker": 28,
+      "start_ms": 25.03,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 10130.23
+    },
+    {
+      "worker": 33,
+      "start_ms": 34.08,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 11761.41
+    },
+    {
+      "worker": 27,
+      "start_ms": 46.53,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 12436.16
+    },
+    {
+      "worker": 5,
+      "start_ms": 22.32,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 12729.68
+    },
+    {
+      "worker": 7,
+      "start_ms": 31.71,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 13300.39
+    },
+    {
+      "worker": 38,
+      "start_ms": 30.39,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 15212.33
+    },
+    {
+      "worker": 47,
+      "start_ms": 33.09,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 15313.69
+    },
+    {
+      "worker": 40,
+      "start_ms": 28.61,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 15700.34
+    },
+    {
+      "worker": 20,
+      "start_ms": 36.04,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 16136.33
+    },
+    {
+      "worker": 31,
+      "start_ms": 33.56,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 17768.58
+    },
+    {
+      "worker": 8,
+      "start_ms": 39.52,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 18454.34
+    },
+    {
+      "worker": 18,
+      "start_ms": 45.08,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 19244.95
+    },
+    {
+      "worker": 1,
+      "start_ms": 53.9,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 19513.12
+    },
+    {
+      "worker": 41,
+      "start_ms": 67.53,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 20468.98
+    },
+    {
+      "worker": 12,
+      "start_ms": 49.59,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 21651.39
+    },
+    {
+      "worker": 15,
+      "start_ms": 50.62,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 22581.91
+    },
+    {
+      "worker": 29,
+      "start_ms": 63.04,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 22947.39
+    },
+    {
+      "worker": 0,
+      "start_ms": 42.93,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 23412.71
+    },
+    {
+      "worker": 21,
+      "start_ms": 29.14,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 24640.95
+    },
+    {
+      "worker": 36,
+      "start_ms": 26.66,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 26082.76
+    },
+    {
+      "worker": 43,
+      "start_ms": 36.44,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 26258.62
+    },
+    {
+      "worker": 37,
+      "start_ms": 37.05,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 26481.88
+    },
+    {
+      "worker": 42,
+      "start_ms": 40.92,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 27522.37
+    },
+    {
+      "worker": 39,
+      "start_ms": 26.14,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 29088.25
+    },
+    {
+      "worker": 48,
+      "start_ms": 60.51,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 29539.6
+    },
+    {
+      "worker": 10,
+      "start_ms": 24.1,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 29737.95
+    },
+    {
+      "worker": 17,
+      "start_ms": 31.29,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 30219.48
+    },
+    {
+      "worker": 26,
+      "start_ms": 52.26,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 31606.1
+    },
+    {
+      "worker": 9,
+      "start_ms": 54.9,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 32693.03
+    },
+    {
+      "worker": 3,
+      "start_ms": 51.58,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 32838.76
+    },
+    {
+      "worker": 16,
+      "start_ms": 24.62,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 32913.98
+    },
+    {
+      "worker": 13,
+      "start_ms": 38.37,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 34907.51
+    },
+    {
+      "worker": 4,
+      "start_ms": 21.87,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 35172.54
+    },
+    {
+      "worker": 24,
+      "start_ms": 29.55,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 36173.04
+    },
+    {
+      "worker": 14,
+      "start_ms": 37.79,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 36166.81
+    },
+    {
+      "worker": 32,
+      "start_ms": 27.6,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 38199.15
+    },
+    {
+      "worker": 35,
+      "start_ms": 27.08,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 38637.92
+    },
+    {
+      "worker": 22,
+      "start_ms": 65.37,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 38915.47
+    },
+    {
+      "worker": 19,
+      "start_ms": 55.92,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 39626.41
+    }
+  ],
+  "summary": {
+    "requests": 50,
+    "failures": 0,
+    "p95_ms": 38637.92,
+    "maximum_ms": 39626.41,
+    "elapsed_seconds": 39.69
+  },
+  "gate_passed": true
+}

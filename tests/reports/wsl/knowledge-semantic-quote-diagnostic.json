@@ -1,0 +1,107 @@
+{
+  "split": "all",
+  "label_origin": "AI-authored source-grounded evaluation; not independent human certification",
+  "model": "deepseek-flash",
+  "verification_timeout_seconds": 5,
+  "summary": {
+    "positive": 3,
+    "negative": 0,
+    "evidence_recall": 0.0,
+    "false_acceptance": 0.0,
+    "verification_errors": 3
+  },
+  "cases": [
+    {
+      "id": "evaluation:kb-068",
+      "split": "test",
+      "query": "2026Q3演示净销量2850双的口径",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "answerable": true,
+      "candidates": 3,
+      "correct_evidence": false,
+      "accepted": false,
+      "evidence": [],
+      "error": "ValueError",
+      "proposed": {
+        "supported": true,
+        "evidence": [
+          {
+            "chunk_id": "sales-2026q3-pdf-demo:1:0",
+            "quote": "示例支付销量3000双,退货退款150双,净销量2850双。"
+          },
+          {
+            "chunk_id": "sales-2026q3-pdf-demo:1:0",
+            "quote": "示例以季度内支付成功时间归属订单,普通订单与秒杀订单合并展示,不重复计数。销量按鞋双数,排名按goods款式聚合,不按尺码SKU混排。"
+          },
+          {
+            "chunk_id": "sales-2026q3-pdf-demo:1:0",
+            "quote": "退款仅归属本季度付款订单、且在季度截止前退款成功的金额/双数,跨季度退款另列,不静默改写旧快照。"
+          }
+        ]
+      },
+      "elapsed_ms": 1508.42
+    },
+    {
+      "id": "evaluation:kb-074",
+      "split": "test",
+      "query": "2026Q3演示退款归属哪一个季度",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "answerable": true,
+      "candidates": 3,
+      "correct_evidence": false,
+      "accepted": false,
+      "evidence": [],
+      "error": "ValueError",
+      "proposed": {
+        "supported": true,
+        "evidence": [
+          {
+            "chunk_id": "sales-2026q3-pdf-demo:1:0",
+            "quote": "退款仅归属本季度付款订单、且在季度截止前退款成功的金额/双数,跨季度退款另列,不静默改写旧快照。"
+          }
+        ]
+      },
+      "elapsed_ms": 786.1
+    },
+    {
+      "id": "evaluation:kb-076",
+      "split": "test",
+      "query": "2026Q3演示模拟支付算真实收入吗",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "answerable": true,
+      "candidates": 3,
+      "correct_evidence": false,
+      "accepted": false,
+      "evidence": [],
+      "error": "ValueError",
+      "proposed": {
+        "supported": true,
+        "evidence": [
+          {
+            "chunk_id": "sales-2026q3-pdf-demo:1:0",
+            "quote": "模拟支付在真实报表中单独统计,不算真实收入;本表所有值都是虚构样例。"
+          }
+        ]
+      },
+      "elapsed_ms": 1309.28
+    }
+  ],
+  "artifacts": {
+    "knowledge_index.py": "5688cfef3cfc41e2db7a796bc439bbf74cb74857b8a305f128734044363bd04e",
+    "knowledge_runtime.py": "bc45d8b8cb591aeb7338fc2c92356ecbb0c4c45361efc17481da43d9012af354",
+    "index.sqlite": "7bf39af8651347e050f296c7bda8a29d262b76c9591a12ddb00cb312800b196a",
+    "cases.jsonl": "7c116cf42d119ac0d20f537fa6621a196c761be05d2c04f6f0b5de0ccdad507e"
+  }
+}

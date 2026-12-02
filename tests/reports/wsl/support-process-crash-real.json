@@ -1,0 +1,9 @@
+{
+  "hard_exit_after_business_commit": 42,
+  "restart_exit": 0,
+  "durable_key_reused": true,
+  "cases_before_restart": 1,
+  "cases_after_restart": 1,
+  "agent_receipt_recovered": true,
+  "scope": "WSL process hard exit + real Java API + SQLite, isolated lab only"
+}

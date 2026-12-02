@@ -1,0 +1,17 @@
+{
+  "plan": [
+    "query_order",
+    "validate_and_confirm_or_execute",
+    "verify_result"
+  ],
+  "planning": "model_plan",
+  "reflection": "model_reflection",
+  "observations": [
+    {
+      "tool": "query_order",
+      "status": "OK",
+      "protocol": "model_tool_calls"
+    }
+  ],
+  "verified": true
+}

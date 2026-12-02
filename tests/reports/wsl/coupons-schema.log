@@ -1,0 +1,1 @@
+{"platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39", "database": "coupon_test_dc928b9998e74dc7", "existing_business_schema_modified": false, "migrations_through": "019_seckill_coupon_choice", "old_order_zero_discount": true, "campaign_oversupply_rejected": true, "duplicate_claim_rejected": true, "database_retained_for_diagnostics": true}

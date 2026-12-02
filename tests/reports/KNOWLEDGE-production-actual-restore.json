@@ -1,0 +1,12 @@
+{
+  "restored": true,
+  "index_sha256": "634457bbd60c202c29eb20b6da5175940cb3aa1f63380b8341d5c81022984749",
+  "revocations_preserved": true,
+  "restored_query_verified": true,
+  "backup": "knowledge-20261126T050408Z-c4e749ce.sqlite",
+  "manifest": "knowledge-20261126T050408Z-c4e749ce.manifest.json",
+  "live_volume_modified": false,
+  "image": "seckill-mall-support:knowledge-production-66abaf60d846",
+  "backup_mode": "0o600",
+  "directory_mode": "0o700"
+}

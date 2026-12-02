@@ -1,0 +1,8 @@
+{
+  "migration_executed": true,
+  "services_healthy": true,
+  "original_study_config_modified": false,
+  "original_study_routes_preserved": true,
+  "elapsed_seconds": 32.5,
+  "rollback_overlay": "/opt/seckill-mall/incoming/support-release-20261120/deploy/rollback.images.json"
+}

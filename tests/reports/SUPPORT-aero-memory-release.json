@@ -1,0 +1,8 @@
+{
+  "healthy": true,
+  "new_tag": "seckill-mall-support:aero-memory-2693f5e3a61f",
+  "previous_tag": "seckill-mall-support:aero-memory-149319c8d03a",
+  "agent_sha256": "2693f5e3a61f130ebe37aebf59084eb1b498661398ded0cc902f2851215ce618",
+  "reasoning_sha256": "ab05b34b5b1d3d9831883483bf077e7edadcc3817bc7b93ce0a25656927e57ba",
+  "only_support_recreated": true
+}

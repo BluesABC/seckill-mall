@@ -1,0 +1,19 @@
+{
+  "scope": "explicit user-requested single legacy MOCK order; no real funds",
+  "preview": {
+    "orderId": "adb0083a-8f4f-4cf7-9a18-6a29c71973fa",
+    "eligible": true,
+    "applied": false,
+    "retainedOrder": true,
+    "retainedPayment": true,
+    "stockUnchanged": 9
+  },
+  "applied": {
+    "orderId": "adb0083a-8f4f-4cf7-9a18-6a29c71973fa",
+    "eligible": true,
+    "applied": true,
+    "retainedOrder": true,
+    "retainedPayment": true,
+    "stockUnchanged": 9
+  }
+}

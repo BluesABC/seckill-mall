@@ -1,0 +1,8 @@
+{
+  "in_flight_observed": true,
+  "request_completed": true,
+  "container_exit_code": 0,
+  "stop_and_request_ms": 4058.41,
+  "history_after_restart": true,
+  "scope": "real read-only model request, single lab container, no volume deletion"
+}

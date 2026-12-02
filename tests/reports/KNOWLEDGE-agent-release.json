@@ -1,0 +1,14 @@
+{
+  "healthy": true,
+  "image": "seckill-mall-support:knowledge-be8285ef01fc",
+  "previous": "seckill-mall-support:knowledge-8489227c8b50",
+  "backup": "/data/pre-knowledge-20261125-213238.sqlite",
+  "files": {
+    "agent.py": "a71f363b537b84bc8ce0920540e88509390173386483c36c70d8559ddd6c3250",
+    "reasoning.py": "f18300cd527b56d0e15e2c9d65390f682e15bf34b733c10492d4072f6f1f676e",
+    "knowledge_runtime.py": "8ed2c8702b942d57240ac0ea9480f05237e6fe345990869846d82677920f8205",
+    "knowledge_index.py": "f7050e2ac71c3071841da585d86a9c88bd99935d13ac192b29c5190516256fa2",
+    "knowledge.sqlite": "94c57de39b8a2ab18adaebd158278389d7d9c6a0550caa14c1116337a92bbe4f"
+  },
+  "only_support_recreated": true
+}

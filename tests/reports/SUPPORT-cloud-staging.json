@@ -1,0 +1,10 @@
+{
+  "package_hashes_verified": 6,
+  "staged_model_config_mode": "0600",
+  "backup_directory": "/opt/seckill-mall/backups/support-20261120-205608",
+  "database_backup_uncompressed_bytes": 44513,
+  "database_gzip_integrity": "ok",
+  "migration_executed": false,
+  "traffic_switched": false,
+  "backup_restore_tested": false
+}

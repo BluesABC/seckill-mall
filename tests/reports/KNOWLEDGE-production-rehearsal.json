@@ -1,0 +1,10 @@
+{
+  "isolated_bootstrap": true,
+  "restart_preserves_index": true,
+  "state_backup_restore": true,
+  "knowledge_backup_restore": true,
+  "restored_query_verified": true,
+  "index_sha256": "634457bbd60c202c29eb20b6da5175940cb3aa1f63380b8341d5c81022984749",
+  "business_volume_touched": false,
+  "image": "seckill-mall-support:knowledge-production-66abaf60d846"
+}

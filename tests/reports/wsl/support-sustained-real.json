@@ -1,0 +1,185 @@
+{
+  "scope": "WSL real model, 60-second arrival window, 0.5 requests/s, read-only",
+  "requests": [
+    {
+      "index": 0,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 2884.58
+    },
+    {
+      "index": 1,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3096.18
+    },
+    {
+      "index": 2,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3900.79
+    },
+    {
+      "index": 3,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3177.96
+    },
+    {
+      "index": 4,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3286.99
+    },
+    {
+      "index": 5,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 4085.23
+    },
+    {
+      "index": 6,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 4133.57
+    },
+    {
+      "index": 7,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3079.66
+    },
+    {
+      "index": 8,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3290.49
+    },
+    {
+      "index": 9,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 4343.02
+    },
+    {
+      "index": 10,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 2919.16
+    },
+    {
+      "index": 11,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3831.04
+    },
+    {
+      "index": 12,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 4256.72
+    },
+    {
+      "index": 13,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3005.11
+    },
+    {
+      "index": 14,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3850.78
+    },
+    {
+      "index": 15,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3204.48
+    },
+    {
+      "index": 16,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 4107.66
+    },
+    {
+      "index": 17,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 2836.93
+    },
+    {
+      "index": 18,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3301.52
+    },
+    {
+      "index": 19,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3400.68
+    },
+    {
+      "index": 20,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3426.26
+    },
+    {
+      "index": 21,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 2564.49
+    },
+    {
+      "index": 22,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3823.18
+    },
+    {
+      "index": 23,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 2996.31
+    },
+    {
+      "index": 24,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 4385.13
+    },
+    {
+      "index": 25,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3761.57
+    },
+    {
+      "index": 26,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 2997.0
+    },
+    {
+      "index": 27,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3284.25
+    },
+    {
+      "index": 28,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 2759.85
+    },
+    {
+      "index": 29,
+      "status": 200,
+      "error": false,
+      "elapsed_ms": 3226.57
+    }
+  ]
+}

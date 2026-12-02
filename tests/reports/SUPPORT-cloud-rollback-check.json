@@ -1,0 +1,8 @@
+{
+  "original_image_ids_preserved": true,
+  "services": [
+    "order",
+    "gateway"
+  ],
+  "rollback_executed_in_this_check": false
+}

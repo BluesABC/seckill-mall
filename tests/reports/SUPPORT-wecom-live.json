@@ -1,0 +1,9 @@
+{
+  "platform": "wecom",
+  "alarm": "ALARM_SENT",
+  "duplicate": "COOLDOWN",
+  "recovery": "RECOVERY_SENT",
+  "accepted_messages": 2,
+  "real_outage_injected": false,
+  "acceptance": "platform API returned errcode=0; human read receipt not provided"
+}

@@ -1,0 +1,39 @@
+{
+  "memory": {
+    "MemTotal": "3742720 kB",
+    "MemAvailable": "581064 kB",
+    "SwapTotal": "1049596 kB",
+    "SwapFree": "1049596 kB"
+  },
+  "deployment_files": [
+    "compose.yml",
+    "compose.tls.yml",
+    "compose.sentinel.yml",
+    "nginx",
+    "rocketmq",
+    "redis",
+    "compose.public-tls.yml",
+    "compose.domain.yml",
+    "compose.domain.yml.before-study"
+  ],
+  "containers": [
+    {
+      "name": "seckill-mall-cloud-order-1",
+      "image_id": "sha256:2c03c9c35afca78666c6c23e129a0765874da41fe320abc54460fe69e6a3a3bc",
+      "running": true,
+      "health": "healthy",
+      "mount_destinations": []
+    },
+    {
+      "name": "seckill-mall-cloud-gateway-1",
+      "image_id": "sha256:5493e724250c3cbb9250b1604a6fd8cd145e6b4e0a616b7162d2250980cdcedc",
+      "running": true,
+      "health": "healthy",
+      "mount_destinations": [
+        "/run/letsencrypt",
+        "/etc/nginx/nginx.conf",
+        "/etc/nginx/mall-tls/site.conf"
+      ]
+    }
+  ]
+}

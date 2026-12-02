@@ -1,26 +1,17 @@
  Container seckill-mall-s1-redis-1 Running 
  Container seckill-mall-s1-redis-1 Waiting 
  Container seckill-mall-s1-redis-1 Healthy 
--- Configuring done (6.2s)
--- Generating done (2.2s)
+-- Configuring done (7.3s)
+-- Generating done (2.6s)
 -- Build files have been written to: /mnt/e/c++project/seckill-mall/build/wsl/cpp
-gmake[1]: Warning: File 'CMakeFiles/Makefile2' has modification time 0.64 s in the future
-gmake[2]: Warning: File 'CMakeFiles/contract_tests.dir/progress.make' has modification time 0.46 s in the future
-gmake[2]: Warning: File 'src/seckill/CMakeFiles/seckill_core.dir/progress.make' has modification time 0.5 s in the future
-gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
-gmake[2]: Warning: File 'CMakeFiles/contract_tests.dir/compiler_depend.make' has modification time 0.5 s in the future
-gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
 [ 15%] Built target contract_tests
-gmake[2]: Warning: File 'src/mq/CMakeFiles/mall_mq.dir/compiler_depend.make' has modification time 0.43 s in the future
-gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
 [ 30%] Built target mall_mq
-gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
 [ 61%] Built target seckill_core
-gmake[2]: Warning: File 'CMakeFiles/relay_probe.dir/compiler_depend.make' has modification time 0.3 s in the future
-gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
 [ 76%] Built target relay_probe
+[ 84%] Building CXX object src/seckill/CMakeFiles/seckill_service.dir/main.cpp.o
+[ 92%] Building CXX object src/seckill/CMakeFiles/seckill_service.dir/service.cpp.o
+[100%] Linking CXX executable seckill_service
 [100%] Built target seckill_service
-gmake[1]: warning:  Clock skew detected.  Your build may be incomplete.
 Internal ctest changing into directory: /mnt/e/c++project/seckill-mall/build/wsl/cpp
 Test project /mnt/e/c++project/seckill-mall/build/wsl/cpp
     Start 1: state_contracts
@@ -32,7 +23,7 @@ Test project /mnt/e/c++project/seckill-mall/build/wsl/cpp
 
 100% tests passed, 0 tests failed out of 3
 
-Total Test time (real) =   0.13 sec
+Total Test time (real) =   0.10 sec
 Requirement already satisfied: jsonschema==4.25.1 in ./build/wsl/venv/lib/python3.12/site-packages (from -r scripts/requirements-validation.txt (line 1)) (4.25.1)
 Requirement already satisfied: lupa==2.6 in ./build/wsl/venv/lib/python3.12/site-packages (from -r scripts/requirements-validation.txt (line 2)) (2.6)
 Requirement already satisfied: sqlglot==27.20.0 in ./build/wsl/venv/lib/python3.12/site-packages (from -r scripts/requirements-validation.txt (line 3)) (27.20.0)
@@ -47,6 +38,8 @@ Requirement already satisfied: rpds-py>=0.7.1 in ./build/wsl/venv/lib/python3.12
 Requirement already satisfied: cffi>=2.0.0 in ./build/wsl/venv/lib/python3.12/site-packages (from cryptography==46.0.2->-r scripts/requirements-integration.txt (line 3)) (2.1.1)
 Requirement already satisfied: pycparser in ./build/wsl/venv/lib/python3.12/site-packages (from cffi>=2.0.0->cryptography==46.0.2->-r scripts/requirements-integration.txt (line 3)) (3.11)
 Requirement already satisfied: typing-extensions>=4.4.0 in ./build/wsl/venv/lib/python3.12/site-packages (from referencing>=0.28.4->jsonschema==4.25.1->-r scripts/requirements-validation.txt (line 1)) (4.16.0)
+test_accessible_text_challenge_keeps_answer_server_side (__main__.S2Tests.test_accessible_text_challenge_keeps_answer_server_side) ... ok
+test_activity_metadata_missing_and_incomplete (__main__.S2Tests.test_activity_metadata_missing_and_incomplete) ... ok
 test_aof_reply_lost_query_and_replay (__main__.S2Tests.test_aof_reply_lost_query_and_replay) ... ok
 test_auth_missing_invalid_expired_revoked (__main__.S2Tests.test_auth_missing_invalid_expired_revoked) ... ok
 test_blacklist_ip_and_user (__main__.S2Tests.test_blacklist_ip_and_user) ... ok
@@ -58,12 +51,17 @@ test_dependency_outage (__main__.S2Tests.test_dependency_outage) ... ok
 test_duplicate_query_rejected (__main__.S2Tests.test_duplicate_query_rejected) ... ok
 test_graceful_shutdown_releases_port (__main__.S2Tests.test_graceful_shutdown_releases_port) ... ok
 test_health_and_activity_info (__main__.S2Tests.test_health_and_activity_info) ... ok
+test_idle_clients_cannot_pin_http_workers (__main__.S2Tests.test_idle_clients_cannot_pin_http_workers) ... ok
 test_ip_limit_ignores_forwarded_spoof (__main__.S2Tests.test_ip_limit_ignores_forwarded_spoof) ... ok
+test_large_ledger_uses_bounded_metadata_reads (__main__.S2Tests.test_large_ledger_uses_bounded_metadata_reads) ... ok
 test_metrics_admin_only (__main__.S2Tests.test_metrics_admin_only) ... ok
 test_pending_backpressure (__main__.S2Tests.test_pending_backpressure) ... ok
 test_proof_bound_user_request_and_activity (__main__.S2Tests.test_proof_bound_user_request_and_activity) ... ok
 test_proof_expired_and_tampered (__main__.S2Tests.test_proof_expired_and_tampered) ... ok
-test_relay_outcomes_preserve_or_confirm_pending (__main__.S2Tests.test_relay_outcomes_preserve_or_confirm_pending) ... ok
+test_relay_outcomes_preserve_or_confirm_pending (__main__.S2Tests.test_relay_outcomes_preserve_or_confirm_pending) ... event=seckill_stage stage=relay_publish reservationId=1e8e804b-8c69-4286-aa0a-f014125bcc15 traceId=44a6b822-51da-49cc-8d58-4aa23df65fed reservationCreatedAtMs=1792234283568 relayObservedAtMs=1792234283592 relayPendingAgeMs=24 publishCallMs=0 publishReturnedAtMs=1792234283592 outcome=unknown
+event=seckill_stage stage=relay_publish reservationId=1e8e804b-8c69-4286-aa0a-f014125bcc15 traceId=44a6b822-51da-49cc-8d58-4aa23df65fed reservationCreatedAtMs=1792234283568 relayObservedAtMs=1792234283614 relayPendingAgeMs=46 publishCallMs=0 publishReturnedAtMs=1792234283614 outcome=rejected
+event=seckill_stage stage=relay_publish reservationId=1e8e804b-8c69-4286-aa0a-f014125bcc15 traceId=44a6b822-51da-49cc-8d58-4aa23df65fed reservationCreatedAtMs=1792234283568 relayObservedAtMs=1792234283629 relayPendingAgeMs=61 publishCallMs=0 publishReturnedAtMs=1792234283629 outcome=confirmed
+ok
 test_replay_after_proof_expiry (__main__.S2Tests.test_replay_after_proof_expiry) ... ok
 test_request_lookup_ownership_and_no_fabricated_order (__main__.S2Tests.test_request_lookup_ownership_and_no_fabricated_order) ... ok
 test_same_user_different_requests (__main__.S2Tests.test_same_user_different_requests) ... ok
@@ -72,9 +70,10 @@ test_user_rate_limit (__main__.S2Tests.test_user_rate_limit) ... ok
 test_valid_buy_has_pending_no_order (__main__.S2Tests.test_valid_buy_has_pending_no_order) ... ok
 
 ----------------------------------------------------------------------
-Ran 23 tests in 9.182s
+Ran 27 tests in 9.879s
 
 OK
-{"stage": "S2", "platform": "linux", "tests": 23, "failures": 0, "errors": 0, "skipped": 0, "passed": true, "scope": "C++ HTTP + real Redis; relay probe test-only; no RocketMQ/Java order"}
-{"stage": "S0", "platform": "linux", "schemaPositive": 1, "schemaNegative": 6, "mysqlStatementsParsed": 10, "luaSyntax": "pass", "markdownLinks": 156, "redisExecution": "not_run", "mysqlExecution": "not_run", "businessLoadTest": "not_run"}
+{"stage": "S2", "platform": "linux", "tests": 27, "failures": 0, "errors": 0, "skipped": 0, "passed": true, "scope": "C++ HTTP + real Redis; relay probe test-only; no RocketMQ/Java order"}
+{"stage": "S0", "platform": "linux", "schemaPositive": 1, "schemaNegative": 6, "mysqlStatementsParsed": 10, "luaSyntax": "pass", "markdownLinks": 281, "redisExecution": "not_run", "mysqlExecution": "not_run", "businessLoadTest": "not_run"}
 PASS S2 HTTP/Redis stage; actual RocketMQ adapter is S3.
+ExitCode=0

@@ -1,0 +1,9 @@
+{
+  "integrity": "ok",
+  "history_restored": true,
+  "pending_cancelled": true,
+  "permissions": "0600",
+  "snapshot_ms": 32.93,
+  "validation_ms": 51.93,
+  "scope": "live SQLite snapshot, isolated restore, identity HTTP stub, no business writes"
+}

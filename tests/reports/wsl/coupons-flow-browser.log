@@ -1,0 +1,9 @@
+PASS 新用户注册登录
+PASS 公开活动领取到账
+PASS 限量抢券异步到账
+PASS 我的优惠券可见
+PASS 新建收货地址
+PASS 结算用券减 80 元
+PASS 用券后券状态为订单占用
+PASS 无未捕获脚本错误
+8 checks passed

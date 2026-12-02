@@ -1,0 +1,26 @@
+TASTESKILL · INSPECT   tests/reports/wsl/commerce-ui/candidate/cart-review.html
+
+MEASURED (first viewport listed)
+  hero headline   "购物车"  1 words · 1 line(s) · 32px (2.2vw) · Arial 800 · tracking -0.04em · leading 1.35
+  @768px          1 line(s) · 24px
+  @390px          1 line(s) · 24px
+  typefaces       Arial 100%
+  sizes in use    11 / 12 / 14 / 15 / 18 / 20 / 22 / 32 px
+  colour          page #ffffff · button #ffffff
+  page            1 screens · 49 words · 1 images · hero media none
+  headings        1 · longest 1 line(s) · median - words
+
+WARN — fix, or be able to defend
+  [hero-void] @1440px  31% of the first screen is one empty block (960×420px at 0,480).
+      → Place the void on purpose or fill it: move the picture, the film or one fact into it, grow the headline to meet it, or shrink the screen to its content. A void reads as placed only when something closes it on the far side and it is the screen's one rest.
+
+LOOK AT THE RENDER — open these with your image viewer / Read tool before saying anything about quality:
+  desktop 1440px  tests/reports/wsl/commerce-ui/inspect-cart/desktop-fold.jpg
+                  tests/reports/wsl/commerce-ui/inspect-cart/desktop-page-01.jpg
+  tablet 768px    tests/reports/wsl/commerce-ui/inspect-cart/tablet-fold.jpg
+                  tests/reports/wsl/commerce-ui/inspect-cart/tablet-page-01.jpg
+  mobile 390px    tests/reports/wsl/commerce-ui/inspect-cart/mobile-fold.jpg
+                  tests/reports/wsl/commerce-ui/inspect-cart/mobile-page-01.jpg
+
+report: tests/reports/wsl/commerce-ui/inspect-cart/report.json
+RESULT: 0 FAIL, 1 WARN — measurements pass. Passing the meter is the floor, not the grade: score the screenshots with references/critique.md.

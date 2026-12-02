@@ -1,0 +1,5 @@
+{
+  "kind": "wecom",
+  "webhook_configured": false,
+  "mode": "0o600"
+}

@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "confirmed cart and replay",
+    "refund application authorization and idempotent settlement",
+    "return approval tracking receipt and refund",
+    "human ticket persistence",
+    "DeepSeek LangGraph HTTP end to end"
+  ],
+  "passed": 5
+}

@@ -1,0 +1,27 @@
+TASTESKILL · INSPECT   tests/reports/wsl/commerce-ui/candidate/orders-review.html
+
+MEASURED (first viewport listed)
+  hero headline   "我的订单"  1 words · 1 line(s) · 32px (2.2vw) · Arial 800 · tracking -0.04em · leading 1.35
+  @768px          1 line(s) · 24px
+  @390px          1 line(s) · 24px
+  typefaces       Arial 100%
+  sizes in use    11 / 12 / 13 / 14 / 15 / 18 / 20 / 22 / 32 px
+  colour          page #ffffff · sections #f7f7f7 · button #ffffff
+  page            4.4 screens · 158 words · 7 images · hero media none
+  headings        1 · longest 1 line(s) · median - words
+
+WARN — fix, or be able to defend
+  [below-fold] @1440px  Only 1 of 7 blocks start on the first 1440px screen.
+      → Every block the brief names shows its header and first rows on the first desktop screen: size the headline block to its question, cap long lists with "View all", and put time-sensitive blocks before long tables.
+
+LOOK AT THE RENDER — open these with your image viewer / Read tool before saying anything about quality:
+  desktop 1440px  tests/reports/wsl/commerce-ui/inspect-orders/desktop-fold.jpg
+                  tests/reports/wsl/commerce-ui/inspect-orders/desktop-page-01.jpg
+                  tests/reports/wsl/commerce-ui/inspect-orders/desktop-page-02.jpg
+  tablet 768px    tests/reports/wsl/commerce-ui/inspect-orders/tablet-fold.jpg
+                  tests/reports/wsl/commerce-ui/inspect-orders/tablet-page-01.jpg
+  mobile 390px    tests/reports/wsl/commerce-ui/inspect-orders/mobile-fold.jpg
+                  tests/reports/wsl/commerce-ui/inspect-orders/mobile-page-01.jpg
+
+report: tests/reports/wsl/commerce-ui/inspect-orders/report.json
+RESULT: 0 FAIL, 1 WARN — measurements pass. Passing the meter is the floor, not the grade: score the screenshots with references/critique.md.

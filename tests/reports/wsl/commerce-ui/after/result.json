@@ -1,0 +1,42 @@
+{
+  "phase": "after",
+  "button_metrics": [
+    {
+      "label": "移除",
+      "border": "solid",
+      "height": 48.75,
+      "width": 98.015625,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "label": "移除",
+      "border": "solid",
+      "height": 48.75,
+      "width": 98.015625,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "label": "移除",
+      "border": "solid",
+      "height": 48.75,
+      "width": 86.015625,
+      "background": "rgb(255, 255, 255)"
+    }
+  ],
+  "original_account_reused": true,
+  "new_tab_restored": true,
+  "expired_session_relogin_same_account": true,
+  "real_https": true,
+  "tls_errors_ignored": false,
+  "payment_executed": false,
+  "quantity_increase_and_decrease": true,
+  "remove_cart_item": true,
+  "cashier_open_close_without_payment": true,
+  "cancel_and_delete_order": true,
+  "page_errors": 0,
+  "viewports": [
+    1440,
+    768,
+    390
+  ]
+}

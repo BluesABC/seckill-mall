@@ -1,0 +1,9 @@
+{
+  "cloud_database_touched": false,
+  "network": "none",
+  "backup_restored": true,
+  "restored_migrations": 13,
+  "migration_014_schema_tested": true,
+  "elapsed_seconds": 23.94,
+  "platform": "WSL Linux MySQL container; Windows orchestration, no host database restore"
+}

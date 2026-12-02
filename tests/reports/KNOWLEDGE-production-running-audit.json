@@ -1,0 +1,20 @@
+{
+  "matched": true,
+  "application_files": {
+    "agent.py": "32f262d137073ad01845a37fcfdbcee6fd4674c6c6b9a8222e19511adf39b461",
+    "reasoning.py": "f0d90490e9066743bb62b96feb9f079a8a696f8b1e7fb5e0fa8e1d3309575e63",
+    "knowledge_runtime.py": "96a23857bdc5435bb434650b0cf9c8ebfe605a1cee5516247ad06058a15201a2",
+    "knowledge_lifecycle.py": "5a24d2f32aa23a82f6ae618131788b4bb456117cd00447f8d7a3f61734faa150",
+    "start_support.py": "470825331eb5fd039b133dbec9d52d46a644e14da2677260fc52f7e28d793fe8",
+    "observability.py": "4a25d0fa429456863f5d1b320172e41c5f968ab111cdfe3eefcbaf46f6d6a280",
+    "knowledge_index.py": "4cc70114893e1b7121483ba08350cd111bd48bc5c7525f5270276c2d74b981fe"
+  },
+  "operations_files": {
+    "support-backup.py": "917eb90bb85ab78784612cc5d067942851da6cec06d6e6736177816608a119c9",
+    "support-health-probe.py": "4f68d748a61b7e182a212b358ffcb228f514cbeabb189507b490c34db250a530",
+    "support_job_status.py": "17f4698dcd24ca340ac27c0d2cb673366da063bf64b998fe51d940d05a31529c",
+    "support-knowledge-quality.py": "de945d842067f76aef06665323c364e43b44fe2884bb302777cde6b01c769e0b"
+  },
+  "image": "seckill-mall-support:knowledge-production-66abaf60d846",
+  "health": "healthy"
+}

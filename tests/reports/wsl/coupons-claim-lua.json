@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "contenders": 40,
+  "accepted": 5,
+  "sold_out": 35,
+  "initial_pending_events": 5,
+  "same_request_replay": true,
+  "same_user_duplicate": true,
+  "cross_user_request_rejected": true,
+  "preload_preserves_reservations": true,
+  "different_epoch_rejected": true,
+  "send_lease": true,
+  "success_no_restock": true,
+  "failure_restock_once": true,
+  "old_result_preserves_new_claim": true,
+  "scope": "Redis scripts only; trusted DB terminal decision simulated, not actual MQ",
+  "test_key": "coupon-test:{964d18b1cf084e8499a37e5c3d813c6e}:ledger"
+}

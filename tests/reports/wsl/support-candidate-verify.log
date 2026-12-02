@@ -1,0 +1,16 @@
+ Container seckill-mall-support-lab-support-1 Recreate 
+ Container seckill-mall-support-lab-support-1 Recreated 
+ Container seckill-mall-support-lab-gateway-1 Recreate 
+ Container seckill-mall-support-lab-gateway-1 Recreated 
+ Container seckill-mall-support-lab-support-1 Starting 
+ Container seckill-mall-support-lab-support-1 Started 
+ Container seckill-mall-support-lab-support-1 Waiting 
+ Container seckill-mall-support-lab-support-1 Healthy 
+ Container seckill-mall-support-lab-gateway-1 Starting 
+ Container seckill-mall-support-lab-gateway-1 Started 
+ Container seckill-mall-support-lab-support-1 Waiting 
+ Container seckill-mall-support-lab-gateway-1 Waiting 
+ Container seckill-mall-support-lab-support-1 Healthy 
+ Container seckill-mall-support-lab-gateway-1 Healthy 
+PASS real session isolation
+PASS real model plan -> tool_calls -> observation -> model reflection -> verified result

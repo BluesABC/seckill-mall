@@ -1,0 +1,6 @@
+{
+  "timer": "active",
+  "last_result": "success",
+  "retention_days": 30,
+  "schedule": "hourly"
+}

@@ -1,0 +1,32 @@
+{
+  "phase": "candidate",
+  "button_metrics": [
+    {
+      "label": "移除",
+      "border": "solid",
+      "height": 48.75,
+      "width": 98.015625,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "label": "移除",
+      "border": "solid",
+      "height": 48.75,
+      "width": 98.015625,
+      "background": "rgb(255, 255, 255)"
+    },
+    {
+      "label": "移除",
+      "border": "solid",
+      "height": 48.75,
+      "width": 86.015625,
+      "background": "rgb(255, 255, 255)"
+    }
+  ],
+  "original_account_reused": true,
+  "new_tab_restored": true,
+  "expired_session_relogin_same_account": true,
+  "real_https": true,
+  "tls_errors_ignored": false,
+  "payment_executed": false
+}

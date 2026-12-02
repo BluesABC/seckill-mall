@@ -1,0 +1,6 @@
+{
+  "timer": "active",
+  "last_result": "success",
+  "auto_delete": false,
+  "schedule": "daily 02:30 Asia/Shanghai"
+}

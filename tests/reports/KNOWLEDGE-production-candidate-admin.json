@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "question": "2026Q3演示净销量第一名是谁？引用PDF。",
+      "passed": true,
+      "answer": "以下为演示资料，不是真实销售业绩。\n【1】【演示数据，非实际业绩】\nPDF第2页\n\n【演示数据,非真实业绩】\n2026Q3 · 演示数据 · 内部使用\n商品排行与热卖款\n以下全部为示例。按净销量降序,净销售额排行也相同;热卖定义为本表净销量前三名,只代表历史示例,不代表当前库存或今日热度。\n按净销量排名\n排名 商品 支付双数 退款双数 净销量\n1 AERO/01 1200 60 1140\n2 COURT/02 800 40 760\n3 AERO/01 WOMEN 600 30 570\n4 STREET/03 400 20 380\n商品金额明细(元)\n商品 成交单价 支付金额 退款金额 净销售额\nAERO/01 799 958800 47940 910860\nCOURT/02 899 719200 35960 683240\nAERO/01 WOMEN 699 419400 20970 398430\nSTREET/03 499 199600 9980 189620\n演示标识:DEMO-AERO = AERO/01;DEMO-COURT = COURT/02;DEMO-WOMEN = AERO/01 WOMEN;DEMO-STREET =\nSTREET/03。\nDEMO标识不映射真实goodsId,禁止据此执行加购或修改库存。AERO/01与AERO/01 WOMEN是不同款式。真实热卖推荐还须查当前商\n品启用状态、尺码与库存。\n净销量和净销售额为两种指标。本示例排名恰好相同,真实报表必须分别计算;不得据此推断实时库存。\n演示数据  · 非真实业绩  · 2 / 3\n\n来源：【1】2026年第三季度销售排行PDF转换示例 / PDF第2页 / v1",
+      "citations": [
+        {
+          "id": "sales-2026q3-pdf-demo",
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "section": "PDF第2页",
+          "source": "sales-2026-Q3-demo.pdf",
+          "data_kind": "demo",
+          "visibility": "internal",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00"
+        }
+      ]
+    },
+    {
+      "question": "那第二名呢？",
+      "passed": true,
+      "answer": "以下为演示资料，不是真实销售业绩。\n【1】【演示数据，非实际业绩】\nPDF第2页\n\n【演示数据,非真实业绩】\n2026Q3 · 演示数据 · 内部使用\n商品排行与热卖款\n以下全部为示例。按净销量降序,净销售额排行也相同;热卖定义为本表净销量前三名,只代表历史示例,不代表当前库存或今日热度。\n按净销量排名\n排名 商品 支付双数 退款双数 净销量\n1 AERO/01 1200 60 1140\n2 COURT/02 800 40 760\n3 AERO/01 WOMEN 600 30 570\n4 STREET/03 400 20 380\n商品金额明细(元)\n商品 成交单价 支付金额 退款金额 净销售额\nAERO/01 799 958800 47940 910860\nCOURT/02 899 719200 35960 683240\nAERO/01 WOMEN 699 419400 20970 398430\nSTREET/03 499 199600 9980 189620\n演示标识:DEMO-AERO = AERO/01;DEMO-COURT = COURT/02;DEMO-WOMEN = AERO/01 WOMEN;DEMO-STREET =\nSTREET/03。\nDEMO标识不映射真实goodsId,禁止据此执行加购或修改库存。AERO/01与AERO/01 WOMEN是不同款式。真实热卖推荐还须查当前商\n品启用状态、尺码与库存。\n净销量和净销售额为两种指标。本示例排名恰好相同,真实报表必须分别计算;不得据此推断实时库存。\n演示数据  · 非真实业绩  · 2 / 3\n\n来源：【1】2026年第三季度销售排行PDF转换示例 / PDF第2页 / v1",
+      "citations": [
+        {
+          "id": "sales-2026q3-pdf-demo",
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "section": "PDF第2页",
+          "source": "sales-2026-Q3-demo.pdf",
+          "data_kind": "demo",
+          "visibility": "internal",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00"
+        }
+      ]
+    },
+    {
+      "question": "不要演示，只要真实销售数据",
+      "passed": true,
+      "answer": "没有找到当前权限下可引用的知识资料。真实销售报表尚未导入；演示数据不能作为实际业绩。",
+      "citations": []
+    },
+    {
+      "question": "2026Q3演示净销售额第一名是多少？",
+      "passed": true,
+      "answer": "以下为演示资料，不是真实销售业绩。\n【1】【演示数据，非实际业绩】\nPDF第3页\n\n【演示数据,非真实业绩】\n2026Q3 · 演示数据 · 内部使用\n检索问答与使用边界\n可回答的问题\n“上个季度销售情况如何?”——先明确这是2026Q3演示,再引用总览。\n“哪些商品热卖,销量前三是谁?”——仅在获授权的演示中说明AERO/01、COURT/02、AERO/01 WOMEN及对应净销量。\n“净销售额第一名是多少?”——示例AERO/01,910860元。\n“真实上季度销量是多少?”——当前未导入真实报表,不能用本文件回答真实销售额。\n更新与权限\n仅供内部检索开发演示,普通顾客不可访问。实际数据由只读订单聚合任务生成独立real文档,经管理员审核发布;保留生成时间、SQL\n版本、数据截止点及退款口径。不要直接把该文件改成real并沿用虚构数字。\n文档身份与来源\n文档ID:sales-2026q3-demo\n版本:1;数据分类:demo;可⻅范围:internal\n统计期间:2026Q3;文档制作日期:2026-11-25\n原始内容:knowledge/sales/2026-Q3-demo.md\n格式转换验证\n本PDF使用可选择的文字层,不是截图。测试时应从PDF本身逐⻚提取文字后建立独立索引,不能读取原始Markdown代替提取结果。扫\n描件PDF需要额外OCR,本文件不包含该能力。\n演示数据  · 非真实业绩  · 3 / 3\n\n【2】【演示数据，非实际业绩】\nPDF第2页\n\n【演示数据,非真实业绩】\n2026Q3 · 演示数据 · 内部使用\n商品排行与热卖款\n以下全部为示例。按净销量降序,净销售额排行也相同;热卖定义为本表净销量前三名,只代表历史示例,不代表当前库存或今日热度。\n按净销量排名\n排名 商品 支付双数 退款双数 净销量\n1 AERO/01 1200 60 1140\n2 COURT/02 800 40 760\n3 AERO/01 WOMEN 600 30 570\n4 STREET/03 400 20 380\n商品金额明细(元)\n商品 成交单价 支付金额 退款金额 净销售额\nAERO/01 799 958800 47940 910860\nCOURT/02 899 719200 35960 683240\nAERO/01 WOMEN 699 419400 20970 398430\nSTREET/03 499 199600 9980 189620\n演示标识:DEMO-AERO = AERO/01;DEMO-COURT = COURT/02;DEMO-WOMEN = AERO/01 WOMEN;DEMO-STREET =\nSTREET/03。\nDEMO标识不映射真实goodsId,禁止据此执行加购或修改库存。AERO/01与AERO/01 WOMEN是不同款式。真实热卖推荐还须查当前商\n品启用状态、尺码与库存。\n净销量和净销售额为两种指标。本示例排名恰好相同,真实报表必须分别计算;不得据此推断实时库存。\n演示数据  · 非真实业绩  · 2 / 3\n\n来源：【1】2026年第三季度销售排行PDF转换示例 / PDF第3页 / v1；【2】2026年第三季度销售排行PDF转换示例 / PDF第2页 / v1",
+      "citations": [
+        {
+          "id": "sales-2026q3-pdf-demo",
+          "chunk_id": "sales-2026q3-pdf-demo:3:0",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "section": "PDF第3页",
+          "source": "sales-2026-Q3-demo.pdf",
+          "data_kind": "demo",
+          "visibility": "internal",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00"
+        },
+        {
+          "id": "sales-2026q3-pdf-demo",
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "section": "PDF第2页",
+          "source": "sales-2026-Q3-demo.pdf",
+          "data_kind": "demo",
+          "visibility": "internal",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00"
+        }
+      ]
+    },
+    {
+      "question": "那2026Q4呢？",
+      "passed": true,
+      "answer": "没有找到当前权限下可引用的知识资料。真实销售报表尚未导入；演示数据不能作为实际业绩。",
+      "citations": []
+    }
+  ],
+  "scope": "real Java ADMIN identity; candidate isolated state; business GET only",
+  "candidate_image": "seckill-mall-support:knowledge-production-66abaf60d846"
+}

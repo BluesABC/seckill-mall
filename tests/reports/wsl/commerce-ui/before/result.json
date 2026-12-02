@@ -1,0 +1,32 @@
+{
+  "phase": "before",
+  "button_metrics": [
+    {
+      "label": "移除",
+      "border": "none none solid",
+      "height": 44,
+      "width": 26.015625,
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "label": "移除",
+      "border": "none none solid",
+      "height": 44,
+      "width": 26.015625,
+      "background": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "label": "移除",
+      "border": "none none solid",
+      "height": 44,
+      "width": 26.015625,
+      "background": "rgba(0, 0, 0, 0)"
+    }
+  ],
+  "original_account_reused": false,
+  "new_tab_restored": false,
+  "expired_session_relogin_same_account": false,
+  "real_https": true,
+  "tls_errors_ignored": false,
+  "payment_executed": false
+}

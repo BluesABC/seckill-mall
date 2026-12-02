@@ -1,0 +1,703 @@
+{
+  "summary": {
+    "requests": 86,
+    "failures": 1,
+    "p95_ms": 23461.5,
+    "maximum_ms": 24782.37,
+    "elapsed_seconds": 40.91,
+    "workers": 50,
+    "target_seconds": 300
+  },
+  "gate_passed": false,
+  "scope": "production public HTTPS gateway; real model and Java USER identities; dedicated test sessions; knowledge questions only",
+  "requests": [
+    {
+      "worker": 46,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 28.94,
+      "elapsed_ms": 1611.33
+    },
+    {
+      "worker": 23,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 21.54,
+      "elapsed_ms": 1843.75
+    },
+    {
+      "worker": 49,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 13.08,
+      "elapsed_ms": 2223.68
+    },
+    {
+      "worker": 22,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 19.57,
+      "elapsed_ms": 2696.13
+    },
+    {
+      "worker": 11,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 14.67,
+      "elapsed_ms": 3279.13
+    },
+    {
+      "worker": 37,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 29.32,
+      "elapsed_ms": 3717.4
+    },
+    {
+      "worker": 1,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 13.96,
+      "elapsed_ms": 4207.81
+    },
+    {
+      "worker": 42,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 29.71,
+      "elapsed_ms": 4266.52
+    },
+    {
+      "worker": 44,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 23.26,
+      "elapsed_ms": 4973.25
+    },
+    {
+      "worker": 39,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 22.05,
+      "elapsed_ms": 5964.97
+    },
+    {
+      "worker": 30,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 24.22,
+      "elapsed_ms": 5971.76
+    },
+    {
+      "worker": 21,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 35.12,
+      "elapsed_ms": 6018.0
+    },
+    {
+      "worker": 15,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16.62,
+      "elapsed_ms": 6330.04
+    },
+    {
+      "worker": 16,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 17.16,
+      "elapsed_ms": 7480.12
+    },
+    {
+      "worker": 43,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 26.35,
+      "elapsed_ms": 7895.19
+    },
+    {
+      "worker": 29,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 28.01,
+      "elapsed_ms": 7933.41
+    },
+    {
+      "worker": 8,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 20.24,
+      "elapsed_ms": 8496.54
+    },
+    {
+      "worker": 20,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 31.03,
+      "elapsed_ms": 9357.35
+    },
+    {
+      "worker": 35,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 32.39,
+      "elapsed_ms": 9688.43
+    },
+    {
+      "worker": 5,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 13.59,
+      "elapsed_ms": 9912.68
+    },
+    {
+      "worker": 36,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 25.94,
+      "elapsed_ms": 10076.79
+    },
+    {
+      "worker": 19,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 22.37,
+      "elapsed_ms": 10641.48
+    },
+    {
+      "worker": 6,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 18.19,
+      "elapsed_ms": 11283.46
+    },
+    {
+      "worker": 10,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 24.91,
+      "elapsed_ms": 11619.28
+    },
+    {
+      "worker": 2,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 27.29,
+      "elapsed_ms": 11663.14
+    },
+    {
+      "worker": 3,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 15.09,
+      "elapsed_ms": 12940.05
+    },
+    {
+      "worker": 27,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 17.53,
+      "elapsed_ms": 13248.25
+    },
+    {
+      "worker": 31,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 17.92,
+      "elapsed_ms": 13274.36
+    },
+    {
+      "worker": 34,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 32.83,
+      "elapsed_ms": 13387.45
+    },
+    {
+      "worker": 41,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 28.5,
+      "elapsed_ms": 14541.36
+    },
+    {
+      "worker": 18,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 34.37,
+      "elapsed_ms": 15253.05
+    },
+    {
+      "worker": 24,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 19.23,
+      "elapsed_ms": 15536.86
+    },
+    {
+      "worker": 45,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 38.93,
+      "elapsed_ms": 16429.26
+    },
+    {
+      "worker": 7,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 31.5,
+      "elapsed_ms": 17338.48
+    },
+    {
+      "worker": 0,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 23.58,
+      "elapsed_ms": 17722.01
+    },
+    {
+      "worker": 12,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 15.4,
+      "elapsed_ms": 18577.6
+    },
+    {
+      "worker": 4,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": false,
+      "start_ms": 14.4,
+      "elapsed_ms": 18985.28
+    },
+    {
+      "worker": 26,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 18.62,
+      "elapsed_ms": 19196.34
+    },
+    {
+      "worker": 48,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 22.97,
+      "elapsed_ms": 19586.35
+    },
+    {
+      "worker": 28,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 33.4,
+      "elapsed_ms": 20596.87
+    },
+    {
+      "worker": 33,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 31.99,
+      "elapsed_ms": 20622.69
+    },
+    {
+      "worker": 14,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 15.72,
+      "elapsed_ms": 20987.54
+    },
+    {
+      "worker": 40,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 43.71,
+      "elapsed_ms": 21238.41
+    },
+    {
+      "worker": 38,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 22.75,
+      "elapsed_ms": 22363.44
+    },
+    {
+      "worker": 13,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16.35,
+      "elapsed_ms": 22674.47
+    },
+    {
+      "worker": 47,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 27.6,
+      "elapsed_ms": 22706.24
+    },
+    {
+      "worker": 32,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 24.59,
+      "elapsed_ms": 22757.57
+    },
+    {
+      "worker": 25,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 18.93,
+      "elapsed_ms": 24015.22
+    },
+    {
+      "worker": 17,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 25.55,
+      "elapsed_ms": 24185.92
+    },
+    {
+      "worker": 5,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16013.85,
+      "elapsed_ms": 8271.97
+    },
+    {
+      "worker": 9,
+      "iteration": 0,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 19.88,
+      "elapsed_ms": 24782.37
+    },
+    {
+      "worker": 1,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16014.55,
+      "elapsed_ms": 9606.2
+    },
+    {
+      "worker": 11,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16015.17,
+      "elapsed_ms": 9912.6
+    },
+    {
+      "worker": 3,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16016.48,
+      "elapsed_ms": 10206.92
+    },
+    {
+      "worker": 15,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16017.55,
+      "elapsed_ms": 10749.83
+    },
+    {
+      "worker": 27,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16018.85,
+      "elapsed_ms": 11031.91
+    },
+    {
+      "worker": 16,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16017.84,
+      "elapsed_ms": 11768.24
+    },
+    {
+      "worker": 6,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16018.31,
+      "elapsed_ms": 12082.7
+    },
+    {
+      "worker": 8,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16021.65,
+      "elapsed_ms": 12702.59
+    },
+    {
+      "worker": 31,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16019.09,
+      "elapsed_ms": 12757.72
+    },
+    {
+      "worker": 19,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16023.62,
+      "elapsed_ms": 13442.43
+    },
+    {
+      "worker": 10,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16025.65,
+      "elapsed_ms": 13822.89
+    },
+    {
+      "worker": 39,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16022.66,
+      "elapsed_ms": 14493.31
+    },
+    {
+      "worker": 44,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16024.77,
+      "elapsed_ms": 15004.51
+    },
+    {
+      "worker": 24,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16019.9,
+      "elapsed_ms": 15307.77
+    },
+    {
+      "worker": 23,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16022.39,
+      "elapsed_ms": 15540.62
+    },
+    {
+      "worker": 36,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16026.85,
+      "elapsed_ms": 15903.72
+    },
+    {
+      "worker": 2,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16027.38,
+      "elapsed_ms": 16957.77
+    },
+    {
+      "worker": 22,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16021.91,
+      "elapsed_ms": 17176.88
+    },
+    {
+      "worker": 46,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16030.47,
+      "elapsed_ms": 17398.5
+    },
+    {
+      "worker": 30,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16025.24,
+      "elapsed_ms": 17590.8
+    },
+    {
+      "worker": 43,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16026.43,
+      "elapsed_ms": 19103.98
+    },
+    {
+      "worker": 37,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16029.52,
+      "elapsed_ms": 19613.2
+    },
+    {
+      "worker": 29,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16028.11,
+      "elapsed_ms": 19618.35
+    },
+    {
+      "worker": 18,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16034.49,
+      "elapsed_ms": 19615.83
+    },
+    {
+      "worker": 21,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16035.61,
+      "elapsed_ms": 20822.99
+    },
+    {
+      "worker": 34,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16033.32,
+      "elapsed_ms": 21424.27
+    },
+    {
+      "worker": 20,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16031.88,
+      "elapsed_ms": 21549.87
+    },
+    {
+      "worker": 35,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16033.73,
+      "elapsed_ms": 21873.73
+    },
+    {
+      "worker": 42,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16032.38,
+      "elapsed_ms": 22932.93
+    },
+    {
+      "worker": 49,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16013.24,
+      "elapsed_ms": 23295.4
+    },
+    {
+      "worker": 41,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16030.67,
+      "elapsed_ms": 23297.51
+    },
+    {
+      "worker": 45,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 16468.61,
+      "elapsed_ms": 23665.39
+    },
+    {
+      "worker": 0,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 17745.92,
+      "elapsed_ms": 22851.45
+    },
+    {
+      "worker": 7,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 17370.32,
+      "elapsed_ms": 23461.5
+    },
+    {
+      "worker": 12,
+      "iteration": 1,
+      "status": 200,
+      "correct_evidence": true,
+      "start_ms": 18593.37,
+      "elapsed_ms": 22307.13
+    }
+  ]
+}

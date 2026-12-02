@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "scope": "browser fixture; backend authorization tested separately",
+  "moneyFenExact": true,
+  "templateAndCampaign": true,
+  "publish": true,
+  "batchSameIdRetry": true,
+  "batchDeduplicates": true,
+  "retryFailed": true,
+  "nonAdminHidden": true,
+  "widths": [
+    1440,
+    768,
+    390
+  ]
+}

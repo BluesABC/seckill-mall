@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "turns": [
+    {
+      "text": "我要买AERO/01",
+      "product": "AERO/01",
+      "size": "",
+      "missing": [
+        "size"
+      ],
+      "items": [
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋",
+        "AERO/01 · 轻量跑鞋"
+      ],
+      "confirmation": false
+    },
+    {
+      "text": "42码的",
+      "product": "AERO/01",
+      "size": "42",
+      "missing": [
+        "quantity"
+      ],
+      "items": [
+        "AERO/01 · 轻量跑鞋"
+      ],
+      "confirmation": false
+    },
+    {
+      "text": "2双",
+      "product": "AERO/01",
+      "size": "42",
+      "missing": null,
+      "items": [],
+      "confirmation": true
+    }
+  ],
+  "cart_write_executed": false
+}

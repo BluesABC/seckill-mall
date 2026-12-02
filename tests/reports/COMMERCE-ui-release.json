@@ -1,0 +1,20 @@
+{
+  "existing_accounts_preserved": 26,
+  "healthy": true,
+  "images": {
+    "order": "seckill-mall-order:commerce-ui-e591b7332019",
+    "gateway": "seckill-mall-gateway:commerce-ui-aaac3c38ed11"
+  },
+  "previous_images": {
+    "order": "seckill-mall-order:support-54f18290fdff",
+    "gateway": "seckill-mall-gateway:patch-154c43764757"
+  },
+  "changed_jar_entries": [
+    "BOOT-INF/classes/com/seckillmall/order/business/Retail.class"
+  ],
+  "dist_sha256": "aaac3c38ed11dff9d303ab33467f4e98de37af4a5086a6284e5917643ebfc315",
+  "retail_sha256": "e591b7332019784b75f1104c6fb4e630705778b03f7a64ce0796831e30ae7cf7",
+  "mysql_backup": "/opt/seckill-mall/backups/commerce-ui-20261121-122450/mysql.sql.gz",
+  "database_migration": false,
+  "mysql_redis_support_recreated": false
+}

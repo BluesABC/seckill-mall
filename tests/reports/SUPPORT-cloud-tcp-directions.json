@@ -1,0 +1,32 @@
+[
+  {
+    "source": "client",
+    "ttl": 117,
+    "flags": "[S]"
+  },
+  {
+    "source": "server",
+    "ttl": 63,
+    "flags": "[S.]"
+  },
+  {
+    "source": "client",
+    "ttl": 117,
+    "flags": "[.]"
+  },
+  {
+    "source": "client",
+    "ttl": 117,
+    "flags": "[P.]"
+  },
+  {
+    "source": "server",
+    "ttl": 63,
+    "flags": "[.]"
+  },
+  {
+    "source": "client",
+    "ttl": 251,
+    "flags": "[R.]"
+  }
+]

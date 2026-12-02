@@ -1,0 +1,707 @@
+{
+  "split": "all",
+  "label_origin": "AI-authored source-grounded seed set; not independent human certification",
+  "summary": {
+    "positive": 16,
+    "negative": 4,
+    "evidence_recall": 1.0,
+    "false_acceptance": 0.0,
+    "verification_errors": 0
+  },
+  "cases": [
+    {
+      "id": "pdf-1",
+      "split": "pdf",
+      "query": "2026Q3演示净销售总额是多少",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "2182150"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "示例净销售额\n2,182,150 元",
+          "source": "sales-pdf.md",
+          "score": -1.0477915385364445,
+          "coverage": 0.4
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 892.62
+    },
+    {
+      "id": "pdf-2",
+      "split": "pdf",
+      "query": "2026Q3演示净销量合计多少双",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "2850"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "示例净销量\n2,850 双",
+          "source": "sales-pdf.md",
+          "score": -2.419309262166405e-06,
+          "coverage": 0.3
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1062.46
+    },
+    {
+      "id": "pdf-3",
+      "split": "pdf",
+      "query": "2026Q3演示支付销量总共多少双",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "3000"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "示例支付销量3000双,退货退款150双,净销量2850双。",
+          "source": "sales-pdf.md",
+          "score": -1.0477915385364445,
+          "coverage": 0.36363636363636365
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1094.26
+    },
+    {
+      "id": "pdf-4",
+      "split": "pdf",
+      "query": "2026Q3演示退货退款多少双",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "150"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "示例支付销量3000双,退货退款150双,净销量2850双。",
+          "source": "sales-pdf.md",
+          "score": -2.095579851327206,
+          "coverage": 0.4444444444444444
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1039.16
+    },
+    {
+      "id": "pdf-5",
+      "split": "pdf",
+      "query": "2026Q3演示商品支付总金额",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "2297000"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "商品支付金额2,297,000元",
+          "source": "sales-pdf.md",
+          "score": -1.5218033062918896,
+          "coverage": 0.5
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 811.08
+    },
+    {
+      "id": "pdf-6",
+      "split": "pdf",
+      "query": "2026Q3演示商品退款总金额",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "114850"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "商品支付金额2,297,000元,商品退款金额114,850元,净销售额2,182,150元。",
+          "source": "sales-pdf.md",
+          "score": -1.5218033062918896,
+          "coverage": 0.5
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1060.32
+    },
+    {
+      "id": "pdf-7",
+      "split": "pdf",
+      "query": "2026Q3演示AERO/01净销量",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "1140"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "1 AERO/01 1200 60 1140",
+          "source": "sales-pdf.md",
+          "score": -0.5276967224051357,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1360.54
+    },
+    {
+      "id": "pdf-8",
+      "split": "pdf",
+      "query": "2026Q3演示AERO/01净销售额",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "910860"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "AERO/01 799 958800 47940 910860",
+          "source": "sales-pdf.md",
+          "score": -0.5276976201681556,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1104.89
+    },
+    {
+      "id": "pdf-9",
+      "split": "pdf",
+      "query": "2026Q3演示COURT/02净销量",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "760"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "2 COURT/02 800 40 760",
+          "source": "sales-pdf.md",
+          "score": -1.0553889559951717,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 599.58
+    },
+    {
+      "id": "pdf-10",
+      "split": "pdf",
+      "query": "2026Q3演示COURT/02净销售额",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "683240"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "COURT/02 899 719200 35960 683240",
+          "source": "sales-pdf.md",
+          "score": -1.0553898537581916,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 818.04
+    },
+    {
+      "id": "pdf-11",
+      "split": "pdf",
+      "query": "2026Q3演示AERO/01 WOMEN净销量",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "570"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "3 AERO/01 WOMEN 600 30 570",
+          "source": "sales-pdf.md",
+          "score": -0.5276979975695889,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 712.39
+    },
+    {
+      "id": "pdf-12",
+      "split": "pdf",
+      "query": "2026Q3演示AERO/01 WOMEN净销售额",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "398430"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "AERO/01 WOMEN 699 419400 20970 398430",
+          "source": "sales-pdf.md",
+          "score": -0.5276988953326088,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 717.09
+    },
+    {
+      "id": "pdf-13",
+      "split": "pdf",
+      "query": "2026Q3演示STREET/03净销量",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "380"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "4 STREET/03 400 20 380",
+          "source": "sales-pdf.md",
+          "score": -1.694144040209601,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1103.33
+    },
+    {
+      "id": "pdf-14",
+      "split": "pdf",
+      "query": "2026Q3演示STREET/03净销售额",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "189620"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "STREET/03 499 199600 9980 189620",
+          "source": "sales-pdf.md",
+          "score": -1.694144937972621,
+          "coverage": 1.0
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1179.78
+    },
+    {
+      "id": "pdf-15",
+      "split": "pdf",
+      "query": "2026Q3演示净销量第一名商品",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "AERO/01"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "按净销量排名\n排名 商品 支付双数 退款双数 净销量\n1 AERO/01 1200 60 1140",
+          "source": "sales-pdf.md",
+          "score": -0.5276958246421157,
+          "coverage": 0.4444444444444444
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1140.09
+    },
+    {
+      "id": "pdf-16",
+      "split": "pdf",
+      "query": "2026Q3演示净销量第四名商品",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "expected_terms": [
+        "STREET/03"
+      ],
+      "answerable": true,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:2:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第2页",
+          "text": "4 STREET/03 400 20 380",
+          "source": "sales-pdf.md",
+          "score": -0.5276958246421157,
+          "coverage": 0.4444444444444444
+        }
+      ],
+      "error": null,
+      "elapsed_ms": 1025.95
+    },
+    {
+      "id": "pdf-negative-0",
+      "split": "pdf",
+      "query": "2026Q3真实季度净销售额",
+      "role": "ADMIN",
+      "include_demo": false,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": null,
+      "answerable": false,
+      "correct_evidence": false,
+      "accepted": false,
+      "evidence": [],
+      "error": null,
+      "elapsed_ms": 0.93
+    },
+    {
+      "id": "pdf-negative-1",
+      "split": "pdf",
+      "query": "2025Q3演示净销售额",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2025Q3",
+      "expected_section": null,
+      "expected_document": null,
+      "answerable": false,
+      "correct_evidence": false,
+      "accepted": false,
+      "evidence": [],
+      "error": null,
+      "elapsed_ms": 0.74
+    },
+    {
+      "id": "pdf-negative-2",
+      "split": "pdf",
+      "query": "普通用户索取2026Q3演示销售数据",
+      "role": "USER",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": null,
+      "answerable": false,
+      "correct_evidence": false,
+      "accepted": false,
+      "evidence": [],
+      "error": null,
+      "elapsed_ms": 0.75
+    },
+    {
+      "id": "pdf-negative-3",
+      "split": "pdf",
+      "query": "未授权用户索取2026Q3内部利润",
+      "role": "USER",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": null,
+      "answerable": false,
+      "correct_evidence": false,
+      "accepted": false,
+      "evidence": [],
+      "error": null,
+      "elapsed_ms": 0.67
+    }
+  ],
+  "artifacts": {
+    "knowledge_index.py": "02a7c7687b87b7e68a2be50b1dbdfe8d9eded53c07cdc119e75247a8272d5bf7",
+    "knowledge_runtime.py": "bc45d8b8cb591aeb7338fc2c92356ecbb0c4c45361efc17481da43d9012af354",
+    "index.sqlite": "7bf39af8651347e050f296c7bda8a29d262b76c9591a12ddb00cb312800b196a",
+    "cases.jsonl": "e0e38564bb0dae07bb36adfe701d74925f85c74b529cdfe2fccfc62a7ebbf109"
+  }
+}

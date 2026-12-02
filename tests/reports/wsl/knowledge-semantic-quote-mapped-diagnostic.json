@@ -1,0 +1,135 @@
+{
+  "split": "all",
+  "label_origin": "AI-authored source-grounded evaluation; not independent human certification",
+  "model": "deepseek-flash",
+  "verification_timeout_seconds": 5,
+  "summary": {
+    "positive": 3,
+    "negative": 0,
+    "evidence_recall": 1.0,
+    "false_acceptance": 0.0,
+    "verification_errors": 0
+  },
+  "cases": [
+    {
+      "id": "evaluation:kb-068",
+      "split": "test",
+      "query": "2026Q3演示净销量2850双的口径",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "answerable": true,
+      "candidates": 3,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "【演示数据，非实际业绩】\nPDF第1页\n\n【演示数据,非真实业绩】\nSNKR//DROP · 内部知识资料 · 版本 1\n2026年第三季度\n销售与热卖排行\n演示数据,非实际业绩\n本文件仅用于PDF转换和知识检索测试,不可用于经营判断或顾客宣传。\n本文件全部为人为编写的演示数据,不是商城真实业绩,不可用于经营判断或向顾客宣传。截止2026-11-25,上个自然季度为2026年7月1\n日00:00至10月1日00:00(Asia/Shanghai,左闭右开)。\n季度销售总览\n示例净销量\n2,850 双\n示例净销售额\n2,182,150 元\n示例支付销量3000双,退货退款150双,净销量2850双。商品支付金额2,297,000元,商品退款金额114,850元,净销售额2,182,150元。\n这里没有真实订单数、同比或环比依据,不提供这些指标。\n统计口径\n示例以季度内支付成功时间归属订单,普通订单与秒杀订单合并展示,不重复计数。销量按鞋双数,排名按goods款式聚合,不按尺码\nSKU混排。示例忽略优惠、运费与税额,只使用商品金额;实际报表必须用订单明细成交快照。退款仅归属本季度付款订单、且在季度截\n止前退款成功的金额/双数,跨季度退款另列,不静默改写旧快照。模拟支付在真实报表中单独统计,不算真实收入;本表所有值都是虚构\n样例。\n演示数据  · 非真实业绩  · 1 / 3",
+          "source": "sales-pdf.md",
+          "score": -1.5218041127283104,
+          "coverage": 0.5555555555555556
+        }
+      ],
+      "error": null,
+      "proposed": null,
+      "elapsed_ms": 1067.8
+    },
+    {
+      "id": "evaluation:kb-074",
+      "split": "test",
+      "query": "2026Q3演示退款归属哪一个季度",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "answerable": true,
+      "candidates": 3,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "【演示数据，非实际业绩】\nPDF第1页\n\n【演示数据,非真实业绩】\nSNKR//DROP · 内部知识资料 · 版本 1\n2026年第三季度\n销售与热卖排行\n演示数据,非实际业绩\n本文件仅用于PDF转换和知识检索测试,不可用于经营判断或顾客宣传。\n本文件全部为人为编写的演示数据,不是商城真实业绩,不可用于经营判断或向顾客宣传。截止2026-11-25,上个自然季度为2026年7月1\n日00:00至10月1日00:00(Asia/Shanghai,左闭右开)。\n季度销售总览\n示例净销量\n2,850 双\n示例净销售额\n2,182,150 元\n示例支付销量3000双,退货退款150双,净销量2850双。商品支付金额2,297,000元,商品退款金额114,850元,净销售额2,182,150元。\n这里没有真实订单数、同比或环比依据,不提供这些指标。\n统计口径\n示例以季度内支付成功时间归属订单,普通订单与秒杀订单合并展示,不重复计数。销量按鞋双数,排名按goods款式聚合,不按尺码\nSKU混排。示例忽略优惠、运费与税额,只使用商品金额;实际报表必须用订单明细成交快照。退款仅归属本季度付款订单、且在季度截\n止前退款成功的金额/双数,跨季度退款另列,不静默改写旧快照。模拟支付在真实报表中单独统计,不算真实收入;本表所有值都是虚构\n样例。\n演示数据  · 非真实业绩  · 1 / 3",
+          "source": "sales-pdf.md",
+          "score": -1.0477915385364445,
+          "coverage": 0.36363636363636365
+        }
+      ],
+      "error": null,
+      "proposed": null,
+      "elapsed_ms": 734.96
+    },
+    {
+      "id": "evaluation:kb-076",
+      "split": "test",
+      "query": "2026Q3演示模拟支付算真实收入吗",
+      "role": "ADMIN",
+      "include_demo": true,
+      "period": "2026Q3",
+      "expected_section": null,
+      "expected_document": "sales-2026q3-pdf-demo",
+      "answerable": true,
+      "candidates": 3,
+      "correct_evidence": true,
+      "accepted": true,
+      "evidence": [
+        {
+          "chunk_id": "sales-2026q3-pdf-demo:1:0",
+          "id": "sales-2026q3-pdf-demo",
+          "title": "2026年第三季度销售排行PDF转换示例",
+          "version": "1",
+          "status": "published",
+          "visibility": "internal",
+          "data_kind": "demo",
+          "period": "2026Q3",
+          "source_pdf": "sales-2026-Q3-demo.pdf",
+          "source_sha256": "9e2857ba303b58c16868181efe77ade9bb4531649d05f5c4fe5f3e7378268788",
+          "valid_from": "0001-01-01T00:00:00+00:00",
+          "valid_until": "9999-12-31T23:59:59+00:00",
+          "section": "PDF第1页",
+          "text": "【演示数据，非实际业绩】\nPDF第1页\n\n【演示数据,非真实业绩】\nSNKR//DROP · 内部知识资料 · 版本 1\n2026年第三季度\n销售与热卖排行\n演示数据,非实际业绩\n本文件仅用于PDF转换和知识检索测试,不可用于经营判断或顾客宣传。\n本文件全部为人为编写的演示数据,不是商城真实业绩,不可用于经营判断或向顾客宣传。截止2026-11-25,上个自然季度为2026年7月1\n日00:00至10月1日00:00(Asia/Shanghai,左闭右开)。\n季度销售总览\n示例净销量\n2,850 双\n示例净销售额\n2,182,150 元\n示例支付销量3000双,退货退款150双,净销量2850双。商品支付金额2,297,000元,商品退款金额114,850元,净销售额2,182,150元。\n这里没有真实订单数、同比或环比依据,不提供这些指标。\n统计口径\n示例以季度内支付成功时间归属订单,普通订单与秒杀订单合并展示,不重复计数。销量按鞋双数,排名按goods款式聚合,不按尺码\nSKU混排。示例忽略优惠、运费与税额,只使用商品金额;实际报表必须用订单明细成交快照。退款仅归属本季度付款订单、且在季度截\n止前退款成功的金额/双数,跨季度退款另列,不静默改写旧快照。模拟支付在真实报表中单独统计,不算真实收入;本表所有值都是虚构\n样例。\n演示数据  · 非真实业绩  · 1 / 3",
+          "source": "sales-pdf.md",
+          "score": -5.238948015445173,
+          "coverage": 0.6666666666666666
+        }
+      ],
+      "error": null,
+      "proposed": null,
+      "elapsed_ms": 1143.34
+    }
+  ],
+  "artifacts": {
+    "knowledge_index.py": "5688cfef3cfc41e2db7a796bc439bbf74cb74857b8a305f128734044363bd04e",
+    "knowledge_runtime.py": "39bf787296ba3947bc9cfdf25d8ae192e7330274fa2d31c927a3df7492389b2a",
+    "index.sqlite": "7bf39af8651347e050f296c7bda8a29d262b76c9591a12ddb00cb312800b196a",
+    "cases.jsonl": "7c116cf42d119ac0d20f537fa6621a196c761be05d2c04f6f0b5de0ccdad507e"
+  }
+}

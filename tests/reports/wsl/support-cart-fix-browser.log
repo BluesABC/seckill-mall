@@ -1,0 +1,7 @@
+2026-12-02T22:42:00+08:00 Asia/Shanghai
+base=http://127.0.0.1:18080
+runtime=Windows Node v24.16.0, Playwright 1.56.1, Edge channel, headless
+product=AERO/01 WOMEN · 跑步鞋 image=/assets/shoe-run-v1.webp
+agent_add=PASS
+cart_row=PASS image=/assets/shoe-run-v1.webp
+PASS support product image + agent add-to-cart + cart page

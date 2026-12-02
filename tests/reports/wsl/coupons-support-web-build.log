@@ -1,0 +1,13 @@
+
+> seckill-mall-web@0.1.0 build
+> vue-tsc --noEmit && vite build
+
+vite v7.1.9 building for production...
+transforming...
+✓ 59 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.54 kB │ gzip:  0.41 kB
+dist/assets/index-CFsjoH-k.css   61.97 kB │ gzip: 13.09 kB
+dist/assets/index-DcGM3l0Z.js   216.61 kB │ gzip: 74.71 kB
+✓ built in 11.75s

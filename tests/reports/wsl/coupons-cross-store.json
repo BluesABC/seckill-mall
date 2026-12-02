@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "database": "seckill_mall",
+  "campaign": 3,
+  "readOnly": true,
+  "reservationMismatches": 0,
+  "reservationsChecked": 1,
+  "stableCounters": true,
+  "converged": true,
+  "redis": {
+    "initial": 100,
+    "succeeded": 1,
+    "pendingCount": 0,
+    "passed": true,
+    "remaining": 99,
+    "processing": 0,
+    "invalid": 0,
+    "pendingFields": 0
+  },
+  "mysql": {
+    "initial": 100,
+    "issued": 1,
+    "wallet": 1,
+    "succeeded": 1,
+    "unmirrored": 0
+  },
+  "scope": "quiescent campaign aggregate and reservation comparison; not an atomic distributed snapshot"
+}

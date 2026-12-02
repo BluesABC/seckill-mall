@@ -1,0 +1,1698 @@
+{
+ "url": "tests/reports/wsl/commerce-ui/candidate/orders-review.html",
+ "at": "2026-11-21T04:25:00.643Z",
+ "allow": [],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 5,
+   "filled": [
+    0.54,
+    0.79,
+    0.73,
+    0.67,
+    0.62
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 3982,
+     "screens": 4.4,
+     "words": 158,
+     "img": 7,
+     "video": 0,
+     "canvas": 0,
+     "svg": 9,
+     "sections": 1,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 7,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "我的订单",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 32,
+     "vw": 2.2,
+     "font": "Arial",
+     "weight": 800,
+     "tracking": -0.04,
+     "leading": 1.35,
+     "top": 50,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "我的订单",
+     "words": 1,
+     "lines": 1,
+     "size": 32,
+     "font": "Arial"
+    },
+    "headings": [
+     {
+      "text": "我的订单",
+      "words": 1,
+      "chars": 4,
+      "lines": 1,
+      "size": 32,
+      "vw": 2.2,
+      "font": "Arial",
+      "weight": 800,
+      "tracking": -0.04,
+      "leading": 1.35,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.09,
+      "top": 50,
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 1,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": null,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Arial",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      18,
+      20,
+      22,
+      32
+     ],
+     "sizeCount": 9,
+     "notLoaded": [],
+     "body": null,
+     "measureChars": null,
+     "max": {
+      "size": 32,
+      "vw": 2.2,
+      "font": "Arial",
+      "text": "我的订单"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.25,
+     "centerShare": 0.03,
+     "smallText": 8
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f7f7f7",
+       "top": 355,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0.97
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#111111",
+       "share": 0.85
+      },
+      {
+       "color": "#59635d",
+       "share": 0.12
+      },
+      {
+       "color": "#873411",
+       "share": 0.01
+      },
+      {
+       "color": "#4c4c49",
+       "share": 0.01
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.01
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#111111"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 11,
+     "inHero": 5,
+     "radius": "pill",
+     "height": 49,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "继续选购",
+      "全部订单",
+      "刷新订单",
+      "去支付",
+      "取消订单"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 8,
+     "hairlineSamples": [
+      "header 1109px",
+      "p.order-payment-deadline 1109px",
+      "header 1109px",
+      "header 1109px",
+      "header 1109px"
+     ],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": [
+      {
+       "count": 7,
+       "iconTopped": false,
+       "rounded": false,
+       "top": 355
+      }
+     ]
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 6,
+     "fixed": false,
+     "height": 61,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": []
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 3982,
+    "margins": {
+     "left": 138,
+     "right": 166
+    },
+    "sections": [
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 355,
+      "height": 529,
+      "words": 31,
+      "media": 1,
+      "middle": 470,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 166,
+      "right": 166,
+      "textLeft": 166,
+      "textRight": 166,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 908,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 576,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 166,
+      "right": 166,
+      "textLeft": 166,
+      "textRight": 166,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 1407,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 576,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 166,
+      "right": 166,
+      "textLeft": 166,
+      "textRight": 166,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 1906,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 576,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 166,
+      "right": 166,
+      "textLeft": 166,
+      "textRight": 166,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 2405,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 576,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 166,
+      "right": 166,
+      "textLeft": 166,
+      "textRight": 166,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 2904,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 576,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 166,
+      "right": 166,
+      "textLeft": 166,
+      "textRight": 166,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 3403,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 576,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 166,
+      "right": 166,
+      "textLeft": 166,
+      "textRight": 166,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "我的订单",
+      "size": 32,
+      "top": 50,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 338,
+      "n": 7
+     },
+     {
+      "x": 138,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 8,
+    "bodySize": 15,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.23,
+    "voidBox": {
+     "x": 600,
+     "y": 420,
+     "w": 840,
+     "h": 360
+    }
+   },
+   "app": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "dark": false,
+    "ground": "#ffffff",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": 138,
+     "right": 159
+    },
+    "hero": {
+     "text": "我的订单",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 32,
+     "vw": 2.2,
+     "font": "Arial",
+     "weight": 800,
+     "tracking": -0.04,
+     "leading": 1.35,
+     "top": 50,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 7,
+     "firstScreen": 1,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 7,
+     "radii": [
+      [
+       0,
+       7
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 7,
+     "tabularShare": 1,
+     "kpiMax": 22
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.42,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      18,
+      20,
+      22,
+      26,
+      32,
+      36
+     ]
+    },
+    "title": {
+     "text": "我的订单",
+     "size": 32,
+     "top": 50
+    },
+    "colourShare": 0
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 4,
+   "filled": [
+    0.68,
+    0.75,
+    0.79,
+    0.62
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 3971,
+     "screens": 3.9,
+     "words": 158,
+     "img": 7,
+     "video": 0,
+     "canvas": 0,
+     "svg": 9,
+     "sections": 1,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 7,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+",
+      "T+U7fD+ZQtKTkbYmugBbE6pX0FCIv1sflO0EAsulX0vvZZ1+"
+     ],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "我的订单",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 24,
+     "vw": 3.1,
+     "font": "Arial",
+     "weight": 800,
+     "tracking": -0.04,
+     "leading": 1.35,
+     "top": 50,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "我的订单",
+     "words": 1,
+     "lines": 1,
+     "size": 24,
+     "font": "Arial"
+    },
+    "headings": [],
+    "headingSummary": {
+     "count": 0,
+     "maxLines": 0,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": null,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Arial",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      18,
+      20,
+      22,
+      24
+     ],
+     "sizeCount": 9,
+     "notLoaded": [],
+     "body": null,
+     "measureChars": null,
+     "max": {
+      "size": 24,
+      "vw": 3.1,
+      "font": "Arial",
+      "text": "我的订单"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.25,
+     "centerShare": 0.03,
+     "smallText": 8
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f7f7f7",
+       "top": 344,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0.97
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#111111",
+       "share": 0.85
+      },
+      {
+       "color": "#59635d",
+       "share": 0.12
+      },
+      {
+       "color": "#873411",
+       "share": 0.01
+      },
+      {
+       "color": "#4c4c49",
+       "share": 0.01
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.01
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#111111"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 11,
+     "inHero": 5,
+     "radius": "pill",
+     "height": 49,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "继续选购",
+      "全部订单",
+      "刷新订单",
+      "去支付",
+      "取消订单"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 8,
+     "hairlineSamples": [
+      "header 651px",
+      "p.order-payment-deadline 651px",
+      "header 651px",
+      "header 651px",
+      "header 651px"
+     ],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 6,
+     "fixed": false,
+     "height": 61,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": []
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 3971,
+    "margins": {
+     "left": 31,
+     "right": 59
+    },
+    "sections": [
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 344,
+      "height": 529,
+      "words": 31,
+      "media": 1,
+      "middle": 12,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 59,
+      "right": 59,
+      "textLeft": 59,
+      "textRight": 59,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 897,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 118,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 59,
+      "right": 59,
+      "textLeft": 59,
+      "textRight": 59,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 1396,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 118,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 59,
+      "right": 59,
+      "textLeft": 59,
+      "textRight": 59,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 1895,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 118,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 59,
+      "right": 59,
+      "textLeft": 59,
+      "textRight": 59,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 2394,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 118,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 59,
+      "right": 59,
+      "textLeft": 59,
+      "textRight": 59,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 2893,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 118,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 59,
+      "right": 59,
+      "textLeft": 59,
+      "textRight": 59,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 3392,
+      "height": 475,
+      "words": 24,
+      "media": 1,
+      "middle": 118,
+      "heading": {
+       "text": "¥699.00",
+       "size": 22,
+       "tag": "strong"
+      },
+      "left": 59,
+      "right": 59,
+      "textLeft": 59,
+      "textRight": 59,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "我的订单",
+      "size": 24,
+      "top": 50,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 231,
+      "n": 7
+     },
+     {
+      "x": 31,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 8,
+    "bodySize": 15,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "dark": false,
+    "ground": "#ffffff",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": 31,
+     "right": 52
+    },
+    "hero": {
+     "text": "我的订单",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 24,
+     "vw": 3.1,
+     "font": "Arial",
+     "weight": 800,
+     "tracking": -0.04,
+     "leading": 1.35,
+     "top": 50,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 7,
+     "firstScreen": 2,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 7,
+     "radii": [
+      [
+       0,
+       7
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 7,
+     "tabularShare": 1,
+     "kpiMax": 22
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.42,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      18,
+      20,
+      22,
+      24,
+      26,
+      36
+     ]
+    },
+    "title": {
+     "text": "我的订单",
+     "size": 24,
+     "top": 50
+    },
+    "colourShare": 0.002
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 5,
+   "filled": [
+    0.57,
+    0.73,
+    0.7,
+    0.79,
+    0.78
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 4046,
+     "screens": 4.8,
+     "words": 158,
+     "img": 7,
+     "video": 0,
+     "canvas": 0,
+     "svg": 9,
+     "sections": 1,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 1,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "我的订单",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 24,
+     "vw": 6.2,
+     "font": "Arial",
+     "weight": 800,
+     "tracking": -0.04,
+     "leading": 1.35,
+     "top": 50,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "我的订单",
+     "words": 1,
+     "lines": 1,
+     "size": 24,
+     "font": "Arial"
+    },
+    "headings": [
+     {
+      "text": "我的订单",
+      "words": 1,
+      "chars": 4,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Arial",
+      "weight": 800,
+      "tracking": -0.04,
+      "leading": 1.35,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.24,
+      "top": 50,
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 1,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": null,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Arial",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      24
+     ],
+     "sizeCount": 9,
+     "notLoaded": [],
+     "body": null,
+     "measureChars": null,
+     "max": {
+      "size": 24,
+      "vw": 6.2,
+      "font": "Arial",
+      "text": "我的订单"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0.25,
+     "centerShare": 0.03,
+     "smallText": 8
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#ffffff",
+     "bodyBgHsl": {
+      "h": 0,
+      "s": 0,
+      "l": 1
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f7f7f7",
+       "top": 370,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 0.97
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#111111",
+       "share": 0.85
+      },
+      {
+       "color": "#59635d",
+       "share": 0.12
+      },
+      {
+       "color": "#873411",
+       "share": 0.01
+      },
+      {
+       "color": "#4c4c49",
+       "share": 0.01
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.01
+      }
+     ],
+     "button": {
+      "bg": "#ffffff",
+      "hsl": {
+       "h": 0,
+       "s": 0,
+       "l": 1
+      },
+      "fg": "#111111"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 11,
+     "inHero": 5,
+     "radius": "pill",
+     "height": 49,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "继续选购",
+      "全部订单",
+      "刷新订单",
+      "去支付",
+      "取消订单"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 8,
+     "hairlineSamples": [
+      "header 326px",
+      "p.order-payment-deadline 326px",
+      "header 326px",
+      "header 326px",
+      "header 326px"
+     ],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 0,
+     "boxRadius": 0,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": {
+     "links": 6,
+     "fixed": false,
+     "height": 60,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": []
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 4046,
+    "margins": {
+     "left": 16,
+     "right": 29
+    },
+    "sections": [
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 370,
+      "height": 541,
+      "words": 31,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "AERO/01 WOMEN · 跑步鞋",
+       "size": 17,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 936,
+      "height": 487,
+      "words": 24,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "AERO/01 WOMEN · 跑步鞋",
+       "size": 17,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 1447,
+      "height": 487,
+      "words": 24,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "AERO/01 WOMEN · 跑步鞋",
+       "size": 17,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 1957,
+      "height": 487,
+      "words": 24,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "AERO/01 WOMEN · 跑步鞋",
+       "size": 17,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 2468,
+      "height": 487,
+      "words": 24,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "AERO/01 WOMEN · 跑步鞋",
+       "size": 17,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 2979,
+      "height": 487,
+      "words": 24,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "AERO/01 WOMEN · 跑步鞋",
+       "size": 17,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": false,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "article.commerce-order",
+      "tag": "article",
+      "top": 3490,
+      "height": 487,
+      "words": 24,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "AERO/01 WOMEN · 跑步鞋",
+       "size": 17,
+       "tag": "h2"
+      },
+      "left": 32,
+      "right": 32,
+      "textLeft": 32,
+      "textRight": 48,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "我的订单",
+      "size": 24,
+      "top": 50,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 144,
+      "n": 7
+     },
+     {
+      "x": 16,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 8,
+    "bodySize": 15,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#ffffff",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": 16,
+     "right": 16
+    },
+    "hero": {
+     "text": "我的订单",
+     "words": 1,
+     "chars": 4,
+     "lines": 1,
+     "size": 24,
+     "vw": 6.2,
+     "font": "Arial",
+     "weight": 800,
+     "tracking": -0.04,
+     "leading": 1.35,
+     "top": 50,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 7,
+     "firstScreen": 1,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 7,
+     "radii": [
+      [
+       0,
+       7
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 7,
+     "tabularShare": 1,
+     "kpiMax": 20
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.42,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      23,
+      24,
+      30
+     ]
+    },
+    "title": {
+     "text": "我的订单",
+     "size": 24,
+     "top": 50
+    },
+    "colourShare": 0.001
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "below-fold",
+   "width": 1440,
+   "message": "Only 1 of 7 blocks start on the first 1440px screen.",
+   "fix": "Every block the brief names shows its header and first rows on the first desktop screen: size the headline block to its question, cap long lists with \"View all\", and put time-sensitive blocks before long tables."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "/mnt/e/c++project/seckill-mall/tests/reports/wsl/commerce-ui/inspect-orders/desktop-fold.jpg",
+   "pages": [
+    "/mnt/e/c++project/seckill-mall/tests/reports/wsl/commerce-ui/inspect-orders/desktop-page-01.jpg",
+    "/mnt/e/c++project/seckill-mall/tests/reports/wsl/commerce-ui/inspect-orders/desktop-page-02.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "/mnt/e/c++project/seckill-mall/tests/reports/wsl/commerce-ui/inspect-orders/tablet-fold.jpg",
+   "pages": [
+    "/mnt/e/c++project/seckill-mall/tests/reports/wsl/commerce-ui/inspect-orders/tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "/mnt/e/c++project/seckill-mall/tests/reports/wsl/commerce-ui/inspect-orders/mobile-fold.jpg",
+   "pages": [
+    "/mnt/e/c++project/seckill-mall/tests/reports/wsl/commerce-ui/inspect-orders/mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "curl_exit": 35,
+  "captured_tcp_header_lines": 19,
+  "syn_seen": true,
+  "syn_ack_seen": true,
+  "reset_seen": true,
+  "payload_flag_seen": true,
+  "scope": "12-second header-only capture filtered to SSH client source and TCP443; no payload capture"
+}
