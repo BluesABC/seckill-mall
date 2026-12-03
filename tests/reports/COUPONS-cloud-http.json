@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "publicClaimReplay": true,
+  "flashHttpMqIssued": true,
+  "walletMatches": true,
+  "checkoutDiscountFen": 100,
+  "mockPaymentReplay": true,
+  "refundPreservesUsed": true,
+  "campaigns": {
+    "PUBLIC": "3",
+    "FLASH": "4"
+  },
+  "scope": "server gateway HTTP; real C++ MQ Java MySQL Redis; MOCK pay and refund",
+  "tlsMallHealth": true,
+  "studyStatus": 200
+}
