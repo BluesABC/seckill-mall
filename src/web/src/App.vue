@@ -867,7 +867,7 @@ onUnmounted(() => {
   <a class="skip" href="#main">跳到主要内容</a>
   <div class="utility-bar">
     <span>SNKR//DROP · ORIGINAL PERFORMANCE</span>
-    <div><a href="#/shop/cart">购物车</a><a href="#/shop/orders">普通订单</a><a href="#/orders">秒杀订单</a><a href="#/flash">限时发售</a></div>
+    <div><a href="#/shop/coupons/center">领券中心</a><a href="#/shop/cart">购物车</a><a href="#/shop/orders">普通订单</a><a href="#/orders">秒杀订单</a><a href="#/flash">限时发售</a></div>
   </div>
   <header class="header sports-header">
     <a class="brand sports-brand" href="#/" aria-label="SNKR DROP 首页"
@@ -884,7 +884,7 @@ onUnmounted(() => {
         :aria-current="page === 'flash' ? 'page' : undefined"
         class="sale-link"
         >秒杀专区</a
-      ><a href="#/orders" :aria-current="page === 'orders' ? 'page' : undefined"
+      ><a href="#/shop/coupons/center" :aria-current="route.startsWith('/shop/coupons') ? 'page' : undefined">领券中心</a><a href="#/orders" :aria-current="page === 'orders' ? 'page' : undefined"
         >我的订单</a
       >
     </nav>

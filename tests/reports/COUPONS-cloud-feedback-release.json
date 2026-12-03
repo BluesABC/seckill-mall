@@ -1,0 +1,1 @@
+{"passed": true, "gatewayImage": "seckill-mall-gateway:coupon-feedback-c3034013bb99", "previousImage": "seckill-mall-gateway:commerce-ui-aaac3c38ed11", "backup": "/opt/seckill-mall/incoming/coupon-feedback-20261203235433/images-before.json", "scope": "frontend only; cloud coupon database absent"}
