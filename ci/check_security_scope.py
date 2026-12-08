@@ -1,5 +1,5 @@
 """验证限时安全适用性判断的代码边界；不是通用漏洞可达性分析器。"""
-from datetime import date
+from datetime import date,datetime
 import json
 from pathlib import Path
 import re
@@ -13,7 +13,8 @@ def check(root=Path('.'),today=None):
     rules=policy['vulnerabilities']
     if len(rules)!=2 or {r['id'] for r in rules}!=IDS:raise ValueError('Unreviewed security exception')
     for rule in rules:
-        expiry=date.fromisoformat(rule['expired_at'])
+        try:expiry=datetime.strptime(rule['expired_at'],'%Y-%m-%dT%H:%M:%SZ').date()
+        except ValueError:raise ValueError('Exception expiry must be RFC3339 UTC for Trivy') from None
         if expiry<today or expiry>date(2027,1,7):raise ValueError('Security assessment expired or extended without review')
         if rule['paths']!=['app/order.jar'] or rule['purls']!=['pkg:maven/org.springframework/spring-webmvc@6.2.19']:
             raise ValueError('Security exception scope widened')

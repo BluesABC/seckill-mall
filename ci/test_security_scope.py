@@ -36,3 +36,10 @@ class ScopeTests(unittest.TestCase):
             path=root/'.trivyignore.yaml';value=json.loads(path.read_text());value['vulnerabilities'][0]['paths']=[]
             path.write_text(json.dumps(value))
             with self.assertRaisesRegex(ValueError,'scope widened'):check(root,date(2026,12,8))
+
+    def test_expiry_uses_scanner_compatible_timestamp(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.fixture(root)
+            path=root/'.trivyignore.yaml';value=json.loads(path.read_text());value['vulnerabilities'][0]['expired_at']='2027-01-07'
+            path.write_text(json.dumps(value))
+            with self.assertRaisesRegex(ValueError,'RFC3339'):check(root,date(2026,12,8))
