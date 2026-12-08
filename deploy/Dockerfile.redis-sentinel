@@ -1,0 +1,5 @@
+# 固定原有Redis版本；启动脚本随镜像交付，避免WSL冷启动时单文件绑定挂载失效。
+FROM redis:7.2.11
+COPY deploy/redis/start-sentinel.sh deploy/redis/start-sentinel-redis.sh /opt/
+RUN sed -i 's/\r$//' /opt/start-sentinel.sh /opt/start-sentinel-redis.sh \
+    && sh -n /opt/start-sentinel.sh && sh -n /opt/start-sentinel-redis.sh

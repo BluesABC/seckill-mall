@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "gatewayChatStatus": 200,
+  "historyReadStatus": 200,
+  "privateCouponMarker": true,
+  "scope": "local gateway authenticated empty-wallet and history smoke"
+}

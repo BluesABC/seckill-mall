@@ -4,6 +4,24 @@
 
 ## 未发布
 
+- 2026-12-04 本地尺码同步（G01/G03，AI，完成）：恢复原本机Redis/Sentinel及网关容器后，在WSL通过管理员API补齐云端独有的55个尺码SKU。原17个启用SKU的记录与库存对照一致，新增SKU各1件未分配演示库存；两端16款、72个启用SKU的逐款尺码集合一致，本机四款公开详情接口复核通过。证据build/private/catalog-local-sizes-result.json。耗时未记录。
+
+- 2026-12-04 商品目录同步（G01/G03，AI，完成）：按用户导出的CSV补齐云端12款、12个SKU，经管理员API执行。每个新演示SKU独立初始库存1，Alphafly 4沿用来源空尺码；同步前核验12张云端WebP并生成私有MySQL备份，核验gzip和SHA256。同步后目录共16款、72个SKU，原60个SKU及关联目录字段对照一致，公共目录包含所有新增款。映射及结果见build/private/catalog-cloud-result.json。耗时未记录。
+
+- 2026-12-04 T103云端部署：迁移015–019与匹配order/seckill/relay已发布，数据库备份和旧镜像回退配置保留，未重建MySQL/Redis/support。真实网关公开领券幂等、FLASH经MQ到账、钱包一致、普通结算抵扣100分、重复MOCK支付及退款不返券通过；云端11项SQL对账违规0，mall TLS健康、study200。证据tests/reports/COUPONS-cloud-backend-release.json、COUPONS-cloud-http.json、COUPONS-cloud-audit.json。生产容量、故障恢复、真实支付与完整回退演练仍未完成，T103继续进行中。耗时未记录。
+
+- 2026-12-03 T103优惠券交互修复：查询只使用已存原requestId，不再为纯查询创建新ID；CLAIM_NOT_FOUND显示中文原因与原请求重试指引，不删除未知请求；卡片显示查询中/结果，到账提供钱包链接并隐藏重试按钮。顶部工具栏和主导航新增领券中心入口，移动操作区换行。WSL类型检查/Vite构建、coupons-ui浏览器回归通过并检查390px截图。Docker原始构建遇镜像源403，改用原本机Nginx镜像加WSL构建静态资源生成镜像，仅重建本机gateway，保留before-coupon-feedback-20261203回退标签；云端未改。证据coupons-feedback-build.log、coupons-feedback-browser.log、coupons-feedback-local-image.log及coupons-ui/result.json。截图中已有原请求的CLAIM_NOT_FOUND可能表示此前未提交成功，不能据页面断言后端丢券。耗时未记录。
+
+- 2026-12-03 T103管理员登录排查完成：部署文档已有本机当前演示凭据，环境变量仅首次bootstrap不覆盖已改密码。真实登录ADMIN、管理员券列表200、注销200；未重置账户。HTTP秒杀用券脚本增加进程环境覆盖后，真实C++→RocketMQ→Java建单通过，优惠100分、实付99800分，重复MOCK支付及钱包USED通过。证据tests/reports/wsl/coupons-seckill-http.json。仍未覆盖券失败全链路、容量故障、真实资金和完整回退。耗时未记录。
+
+- 2026-12-03 T103秒杀HTTP用券阶段进行中：新增scripts/test-coupon-seckill-http.py，覆盖真实验证码/凭证、选券前置、C++抢购、异步订单查询、冻结实付、MOCK支付重放及USED校验。WSL实际运行在管理员登录处401；本地env及运行订单容器配置均未能认证，未重置账号、未绕过鉴权，也未执行模板创建或抢购。报告tests/reports/wsl/coupons-seckill-http.json为失败；不能称全链路通过。需提供有效管理员配置后继续。耗时未记录。
+
+- 2026-12-03 T103并发事务子阶段完成：真实隔离MySQL/Redis的24轮MOCK支付/取消同时竞争通过，支付胜10轮、关闭胜14轮；每轮校验订单/券/库存一致、胜方重放事件总数不增加、退款后库存恢复。WSL Maven test-compile及真实checkout探针退出0。证据tests/reports/wsl/coupons-checkout-probe.json的paymentCloseRace与coupons-payment-race.log。仅Servlet控制器与MOCK事务，不包含真实微信关单竞争、HTTP/MQ容量或完整生产验收；T103继续进行中。耗时未记录。
+
+- 2026-12-03 T103生产验收复核：本机业务库11项SQL只读对账、活动3的8条逐预占跨存储核对、项目WSL虚拟环境真实客服网关/历史复测均通过。完整生产门禁未通过，任务仍进行中；报告tests/reports/COUPONS-production-acceptance.md列明命令、依赖失败重试与剩余要求。耗时未记录。
+
+- 2026-12-03 T103：核实隔离RDB恢复报告passed=true，加载47个DB0键、源哈希不变、无网络且未改业务实例；仅证明快照可加载，不代表完整Sentinel恢复或业务回滚。补充mall-coupons/references/completion.md收尾执行顺序。证据：tests/reports/wsl/coupons-redis-backup-restore.json。业务节点更新、冷启动、整链路容量与故障验收仍待完成；耗时未记录。
+
 - 2026-12-03 T107：本机 support 升级到当前源码（知识库 + 券工具）。容器补齐 `knowledge_runtime.py`/`knowledge_lifecycle.py`/`start_support.py`，客服工具 7→10（新增 `search_knowledge`、`query_coupons`、`query_coupon_eligibility`）；复用既有知识发布包，未重跑评测（索引/引擎/校验器/生命周期哈希与评测清单一致）。基础镜像钉为 `python:3.12.12-slim-bookworm`。验证：网关真实问答带引用、券问题走真实工具、无依据安全拒答、Chromium 4/4、商城 6/6，`support-data` 卷对话 18 轮历史保留。见[报告](../tests/reports/T107-support-upgrade.md)。
 
 - 2026-12-03 T106：抢券链路在本机栈可用并完成演示发券。重建 C++ 镜像（含 `/api/seckill/coupons/claim|result`）；`renew-demo.py` 改为对任意在售商品续开七天场次（原固定标题列表对当前目录不生效），续开 16 场；新增 `scripts/seed-coupons-demo.py` 建立 3 模板/2 公开领取/1 限时抢券/1 定向活动并向 40 个启用账号定向发券；工具镜像纳入发券种子与券对账脚本，跨存储对账支持覆盖容器名；新增 `tests/browser/coupons-flow.mjs`。验证：真实 Redis 40 并发抢 5 张无超发、抢券约 2 秒到账、结算用券与支付核销、SQL 与跨存储对账通过、浏览器旅程 8/8。见[报告](../tests/reports/T106-coupons-demo.md)。
@@ -443,3 +461,9 @@ T093：用户明确聊天正文保留30天、告警走企业微信/飞书（具�
 
 ### 未发布补充：客服本人优惠券查询
 - 新增只读钱包工具及明确本人券查询意图/计划/答复路由；工具与推理回归、隔离会话测试通过，真实后端联调仍待完成。
+
+### 未发布补充：本机客服券历史隐私修复
+- 本机客服更新到验证过候选，新旧券答复在模型历史脱敏；真实网关查询、旧历史摘要和备份恢复检查通过，旧镜像回退标签保留。云端未更新，完整故障/容量验收未完成。
+
+
+2026-12-08 未发布：新增自动审核与受控云发布流水线；固定SHA镜像、加密制品、数据库版本拦截、跨项目部署锁、保留原Compose/数据卷与应用镜像回退。首次发布开关关闭，实际CI/发布状态见CI-CD验证记录。

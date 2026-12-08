@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+# 已人工核对：公开API示例的幂等UUID，不是凭据。仅豁免这一固定示例值。
+[[allowlists]]
+description = "API example idempotency UUID"
+stopwords = ['b6bca05b-f9cd-4d71-bb63-2dcf64a12c10']
+
+# 真实MQ验收输出中的消息唯一ID；不提供任何认证能力。
+[[allowlists]]
+description = "RocketMQ fixture message identifier"
+stopwords = ['5726f0e1-d121-423b-8d2c-65cd1f61d675']

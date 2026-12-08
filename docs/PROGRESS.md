@@ -393,3 +393,130 @@ T103 C++结果：WSL原生CMake构建成功，CTest3/3通过（0.11秒）；仅�
 2026-12-02 T103真实双账号结果通过：WSL编译及真实MySQL/Redis/Sessions/Servlet探针退出0，realSessionIsolation=true，确认他人钱包隔离、他人claim404、用户读运营模板403；原结算/退款/批次/最优推荐/秒杀事务同步回归通过。证据coupons-checkout-probe.json。新增tests/reports/COUPONS-acceptance.md按原技能逐项区分证据与完整HTTP、故障容量等缺口，未将目标标为完成。耗时未记录。
 
 2026-12-02 T103客服适用性工具开始：新增query_coupon_eligibility，只从当前auth真实购物车取SKU/数量，验证条数/参数后调用既有只读结算券选项POST，不接受模型价格/用户身份，不锁券、不建单。新增工具测试验证请求只携带SKU/数量、不带购物车价格。WSL测试运行中，尚未接意图/计划/不可用原因答复，不标完整完成。耗时未记录。
+
+2026-12-03 T103恢复后先核对DSH提交4b0b82a及T105–T107报告：本机真实HTTP券旅程与support升级已有证据，保留这些修复，不沿用旧未联调结论。发现新增适用性解释的answer含私人券标题/事实，会被下一轮历史传入模型；新增private_coupon_response标记和model_history_answer，仅模型历史替换为无明细占位，用户端仍展示原结果。新增回归断言，WSL测试运行中，证据coupons-support-privacy-followup.log；尚未更新运行镜像，不声称已部署。耗时未记录。
+
+2026-12-03 T103私人券历史修复回归结果：....                                                                     [100%]
+4 passed in 15.18s；仅源码WSL验证，未发布运行镜像。
+
+2026-12-03 T103旧客服历史隐私兼容：新增识别旧版程序化券适用性答复前缀及含userCouponId的钱包结果，在构造模型历史时同样替换无明细占位，不写回或删除用户历史；新增旧格式、原记录保留及普通订单不误处理测试。WSL执行中，证据coupons-support-legacy-privacy.log；运行镜像尚未更新。耗时未记录。
+
+2026-12-03 T103旧格式隐私回归结果：.....                                                                    [100%]
+5 passed in 14.15s；仅源码验证，未更新镜像。
+
+2026-12-03 T103客服隐私修复联合回归：WSL优惠券工具/旧历史/原Agent订单确认/推理计划共40项通过（22.90秒），证据coupons-support-combined.log。开始构建独立候选镜像seckill-mall-support:coupons-privacy-20261203，复用既有知识发布包、构建期仍校验门禁；未覆盖当前运行镜像或切换容器。构建日志coupons-support-privacy-image.log，候选运行验证尚待完成。耗时其余未记录。
+
+2026-12-03 T103候选镜像构建退出1，未生成新镜像、未切换服务。原因见coupons-support-privacy-image.log末尾；下一步排查构建依赖，不将40项源码回归等同镜像发布验证。
+
+2026-12-03 T103构建环境诊断：宿主Docker Desktop状态查询失败且LinuxEngine管道不存在，确认Desktop当前未运行；已调用desktop start，未重启WSL或删除卷。按DSH T106/T107已提交报告更新COUPONS-acceptance.md中的HTTP/用户旅程/客服工具/本机CLEAN证据，同时保留容量/故障及新增隐私镜像运行验证缺口。耗时未记录。
+
+2026-12-03 T103 Docker已启动，WSL候选镜像构建已实际进入依赖安装层（运行session59767），不再是CLI缺失；日志coupons-support-privacy-image.log。尚未完成构建或切换运行服务。
+
+2026-12-03 T103候选构建继续：实际构建会话59767仍在依赖下载，无失败结论；新增check-coupon-support-image.py，规划无网络/只读根/无业务卷容器核对agent/reasoning源码SHA256及三类新旧券历史脱敏、只读工具清单。WSL脚本语法检查通过，镜像检查需待构建成功后执行，不能以脚本存在视为通过。耗时未记录。
+
+2026-12-03 T103候选镜像构建与隔离验证通过：同构建session59767退出0，生成seckill-mall-support:coupons-privacy-20261203（manifest 6804343e55da564e8e6ee3e63b5c6112a9e5c09374c9bc6e6713de79d1f6d0f7），构建期既有知识发布包门禁通过。WSL运行check-coupon-support-image.py退出0，在无网络/只读根/无业务卷容器中验证agent/reasoning SHA256与源码一致、三类新旧券答复历史脱敏及只读券工具，无领取/发放工具。证据coupons-support-image-check.json及构建日志。当前stack-support仍运行seckill-mall-support:local，未切换；服务启动及真实请求验证待完成。耗时未记录。
+
+2026-12-03 T103独立启动检查未通过：候选容器在独立tmpfs数据、无网关切换条件下readiness超时（coupons-support-startup.json），临时容器及配置已清理。新增失败私有日志保留/环境值脱敏，下一轮定位启动门禁；不将镜像import通过视为服务就绪。当前业务服务未改，耗时未记录。
+
+2026-12-03 T103候选启动诊断进展：候选Uvicorn实际运行，ready503；旧stack-support与stack-order同为unhealthy，订单本机/health/ready也5秒无响应。进一步只读检查stack三台Redis容器均Exited(127)，其余MySQL/Broker健康，说明存在共享依赖故障，尚不能归因候选镜像。启动探针已终态失败并清理临时容器，下一步检查Redis退出原因；未修改业务卷/网关或切换旧客服。证据coupons-support-startup.json及本轮Docker状态。耗时未记录。
+
+2026-12-03 T103本机依赖恢复：Redis旧容器State.Error明确为WSL启动脚本绑定挂载初始化失败（文件/目录类型不符），并非已证实的数据损坏；宿主脚本存在，docker start原三个Redis容器成功，保持原卷及原启动脚本，无重建账本。随后发现三哨兵同为127，已启动原哨兵容器；角色/就绪状态待验证，未清库、未强制指定新主。耗时未记录。
+
+2026-12-03 T103依赖恢复后检查：哨兵返回原主172.30.85.203:6379，redis-1以slave连接该主（connected），订单/health/ready实际返回ready=true。未强制切主或清账本，下一步重跑候选就绪验证。
+
+2026-12-03 T103候选真实请求验证：在独立tmpfs客服存储中注册/登录本机Java测试账号，HTTP请求候选查询本人券并核对隐私标记、空钱包说明及审计无写工具；此前精确一次只读调用断言不成立，改为全部审计均成功query_coupons（不允许任何写操作），保留真实调用证据。最新结果：{
+  "passed": false,
+  "status": "FAILED",
+  "errorType": "RuntimeError",
+  "reason": "AUTHENTICATED_COUPON_CHAT_FAILED",
+  "privateDiagnostic": "/tmp/coupon-support-start-error-92te22t2.log"
+}。该范围不替代非空券、历史升级或完整容量验收；未切换网关。耗时未记录。
+
+2026-12-03 T103候选真实HTTP本人券请求通过：审计失败原因确认为同表含chat/ACCEPTED受理事件及query_coupons/OK工具事件，非重复查询或写操作；检查显式允许该受理事件且必须存在成功只读券工具，不允许其他工具/状态。重跑退出0：候选ready200、真实Java注册登录/钱包查询、隐私标记/空页答复及审计通过。证据coupons-support-startup.json。独立tmpfs已清理，账号会话已注销，网关未切换；非空券/旧会话升级与容量仍需验证。耗时未记录。
+
+2026-12-03 T103中断恢复检查：原进程20548句柄已不存在，报告明确FAILED/TimeoutExpired，不重复声称运行中。WSL临时诊断文件已不存在且Docker CLI暂不可用。发现探针外层docker exec统一30秒短于内部两轮HTTP各60秒，现仅将聊天子进程等待预算设为180秒，其他命令仍30秒；这不是服务性能通过证据，非空钱包测试仍未通过，需环境恢复后重跑。耗时未记录。
+
+2026-12-03 T103重跑前状态复核：Docker本次冷启动后六个Redis/哨兵容器再现Exited127，已按原容器先哨兵再Redis启动成功，未重建卷/账本。候选真实非空钱包脚本重新运行，等待依赖就绪及真实HTTP结果。冷启动挂载故障为复现的运行缺陷，尚未永久修复。耗时未记录。
+
+2026-12-03 T103候选非空钱包真实联调通过：Redis三节点healthy后候选ready200，测试用户真实Java公开领取一张券，客服同会话再次查询返回相同userCouponId/AVAILABLE/中文待使用，空钱包及非空钱包、隐私标记和只读工具审计均通过；脚本退出0，证据coupons-support-startup.json（nonemptyWalletMatchesClaim=true）。候选tmpfs及容器已清理，测试会话注销，网关及原客服卷未改。仍不包含旧会话镜像升级/切换、并发容量和完整故障验收。耗时未记录。
+
+2026-12-03 T103旧库兼容演练：只读在线备份当前客服SQLite至700私有临时目录，候选容器无网络/只读根，在tmpfs副本上Agent初始化，比较turns原文摘要及会话/消息数量；临时快照结束删除，原业务库未迁移。结果：{
+  "turns": 24,
+  "conversations": 6,
+  "historyDigest": "e2d1fb66e38ff54048b3366b8ef8320b89ad28a50a16c8dd8d827f4ada0a4a1e",
+  "passed": true,
+  "sourceUnchanged": true,
+  "scope": "candidate Agent initializes copied database; excludes live cutover and model readiness"
+}。此演练禁用模型核验，仅证明状态库初始化兼容，不替代完整服务切换。耗时未记录。
+
+2026-12-03 T103切换准备：support-backup新增可选源容器参数（保持云端默认），补失败阶段/异常类型/errno诊断。首次项目Windows挂载目录在DIRECTORY_SYNC因PermissionError13失败，不能视为完整备份；改用WSL Linux私有持久目录/home/lzh/.local/state/seckill-mall/coupon-support-backups，结果：{"event": "support_backup", "status": "FAILED", "stage": "DIRECTORY_SYNC", "errorType": "PermissionError", "errno": 13}
+。尚未切换运行服务，备份恢复核验仍待执行。耗时未记录。
+
+2026-12-03 T103备份失败根因修正：实际错误是目录fsync之后record写默认/var/lib系统状态目录被拒绝，非已证实的Windows或ext4目录同步故障；已增加STATUS_RECORD阶段及--status-directory（默认保持云端路径），本机使用专属用户目录。真实备份重跑OK，24轮客服库及知识索引/manifest已600保存；校验备份SHA256并复制恢复临时SQLite，integrity_check=ok、turns24，知识库完整性ok。证据coupons-support-precutover-backup.log、coupons-support-backup-restore.json。原服务未切换，未作完整服务回退演练。耗时未记录。
+
+2026-12-03 T103本机客服切换：预检compose环境与当前容器一致、/data仍为seckill-mall-stack_support-data，候选镜像及原镜像ID已记录，保留before-coupons-privacy-20261203回退标签。仅up --no-deps --no-build support，候选已切换；容器内真实ready200，原消息24轮保持。证据coupons-support-cutover-preflight.json、coupons-support-cutover.log。尚需网关请求/完整历史摘要及回退演练，未改云端或删除卷。候选通过临时override指定，默认local标签尚未更新，需后续固定运行配置。耗时未记录。
+
+2026-12-03 T103本机切换后真实验证：切换后旧24轮内容摘要e2d1fb66e38ff54048b3366b8ef8320b89ad28a50a16c8dd8d827f4ada0a4a1e与切换前副本一致；经127.0.0.1:18080网关真实注册/登录→本人券空页→读取会话历史通过，private_coupon_response标记保留，测试会话已注销。证据coupons-support-gateway.json；新增测试会话会增加当前消息数，不据此误判旧历史丢失。已将验证过候选同步seckill-mall-support:local，原before-coupons-privacy-20261203回退标签保留。未改云端，完整回退/冷启动/容量验收仍待完成。耗时未记录。
+
+2026-12-03 T103冷启动挂载修复候选：新增Dockerfile.redis-sentinel固定原Redis7.2.11，将两启动脚本内置并归一LF/构建期sh -n；compose.sentinel中六服务采用该镜像，移除宿主脚本绑定，命名数据卷/静态IP/角色判定脚本保持。WSL实际构建成功，无网络容器两脚本sh -n及Redis版本检查通过，Compose合并config --quiet通过。证据coupons-redis-image-build.log、coupons-redis-image-check.log。尚未替换当前六容器，也未验证真正Docker冷启动，不能标故障已修复上线。耗时未记录。
+
+2026-12-03 T103 Redis内置脚本隔离恢复测试启动：新增test-coupon-redis-image-recovery.py，在独立随机Compose项目/专用网段启动3Redis+3Sentinel，核对无bind挂载、写测试标记并等待副本一致，强制重建六容器后复核持久标记和角色；结束仅down自建项目，保留测试卷，不操作业务栈。WSL执行中，证据coupons-redis-image-recovery.log/json；不是Docker/WSL冷启动或业务故障转移验收。耗时未记录。
+
+2026-12-03 T103隔离Redis容器重建测试已结束，结果：{
+  "passed": true,
+  "project": "coupon-redis-e18a2b71",
+  "sixServicesWithoutBind": true,
+  "allReplicasRetainedMarker": true,
+  "primaryBefore": "172.30.119.201",
+  "primaryAfter": "172.30.119.201",
+  "scope": "isolated container recreation; not Docker Desktop/WSL cold boot or live business failover"
+}。业务栈未替换，Docker Desktop冷启动仍未验证。
+
+2026-12-03 T103业务Redis更新前RDB备份：两哨兵一致报告当前主172.30.85.201（与此前203不同，已按实时角色确认而非沿用旧值），ROLE=master；redis-cli --rdb导出一致快照、redis-check-rdb通过，复制至WSL私有目录600并核对前后SHA256、再次核对主地址一致。结果：{
+  "passed": true,
+  "primary": "172.30.85.201",
+  "sha256": "4d14e2d6b7d6446f71a2b179cf9ba887f0b9e2cb6bc4c255d7a397255f99ec15",
+  "bytes": 11318,
+  "file": "/home/lzh/.local/state/seckill-mall/redis-backups/coupon-backup-077dc250e8ff42f1b7af82839d2549b8.rdb",
+  "redisCheckRdb": true,
+  "scope": "consistent point-in-time RDB; later writes not included; restore drill pending"
+}。未替换业务容器或重置名额；快照后写入不包含在备份内，实际恢复演练待完成。耗时未记录。
+
+
+2026-12-03 T103：核实隔离RDB恢复报告passed=true，加载47个DB0键、源哈希不变、无网络且未改业务实例；仅证明快照可加载，不代表完整Sentinel恢复或业务回滚。补充mall-coupons/references/completion.md收尾执行顺序。证据：tests/reports/wsl/coupons-redis-backup-restore.json。业务节点更新、冷启动、整链路容量与故障验收仍待完成；耗时未记录。
+
+
+2026-12-03 T103生产验收复核：本机业务库11项SQL只读对账、活动3的8条逐预占跨存储核对、项目WSL虚拟环境真实客服网关/历史复测均通过。完整生产门禁未通过，任务仍进行中；报告tests/reports/COUPONS-production-acceptance.md列明命令、依赖失败重试与剩余要求。耗时未记录。
+
+
+2026-12-03 T103并发事务子阶段完成：真实隔离MySQL/Redis的24轮MOCK支付/取消同时竞争通过，支付胜10轮、关闭胜14轮；每轮校验订单/券/库存一致、胜方重放事件总数不增加、退款后库存恢复。WSL Maven test-compile及真实checkout探针退出0。证据tests/reports/wsl/coupons-checkout-probe.json的paymentCloseRace与coupons-payment-race.log。仅Servlet控制器与MOCK事务，不包含真实微信关单竞争、HTTP/MQ容量或完整生产验收；T103继续进行中。耗时未记录。
+
+
+2026-12-03 T103秒杀HTTP用券阶段进行中：新增scripts/test-coupon-seckill-http.py，覆盖真实验证码/凭证、选券前置、C++抢购、异步订单查询、冻结实付、MOCK支付重放及USED校验。WSL实际运行在管理员登录处401；本地env及运行订单容器配置均未能认证，未重置账号、未绕过鉴权，也未执行模板创建或抢购。报告tests/reports/wsl/coupons-seckill-http.json为失败；不能称全链路通过。需提供有效管理员配置后继续。耗时未记录。
+
+
+2026-12-03 T103管理员登录排查完成：部署文档已有本机当前演示凭据，环境变量仅首次bootstrap不覆盖已改密码。真实登录ADMIN、管理员券列表200、注销200；未重置账户。HTTP秒杀用券脚本增加进程环境覆盖后，真实C++→RocketMQ→Java建单通过，优惠100分、实付99800分，重复MOCK支付及钱包USED通过。证据tests/reports/wsl/coupons-seckill-http.json。仍未覆盖券失败全链路、容量故障、真实资金和完整回退。耗时未记录。
+
+
+2026-12-03 T103优惠券交互修复：查询只使用已存原requestId，不再为纯查询创建新ID；CLAIM_NOT_FOUND显示中文原因与原请求重试指引，不删除未知请求；卡片显示查询中/结果，到账提供钱包链接并隐藏重试按钮。顶部工具栏和主导航新增领券中心入口，移动操作区换行。WSL类型检查/Vite构建、coupons-ui浏览器回归通过并检查390px截图。Docker原始构建遇镜像源403，改用原本机Nginx镜像加WSL构建静态资源生成镜像，仅重建本机gateway，保留before-coupon-feedback-20261203回退标签；云端未改。证据coupons-feedback-build.log、coupons-feedback-browser.log、coupons-feedback-local-image.log及coupons-ui/result.json。截图中已有原请求的CLAIM_NOT_FOUND可能表示此前未提交成功，不能据页面断言后端丢券。耗时未记录。
+
+
+2026-12-04 T103云端部署：迁移015–019与匹配order/seckill/relay已发布，数据库备份和旧镜像回退配置保留，未重建MySQL/Redis/support。真实网关公开领券幂等、FLASH经MQ到账、钱包一致、普通结算抵扣100分、重复MOCK支付及退款不返券通过；云端11项SQL对账违规0，mall TLS健康、study200。证据tests/reports/COUPONS-cloud-backend-release.json、COUPONS-cloud-http.json、COUPONS-cloud-audit.json。生产容量、故障恢复、真实支付与完整回退演练仍未完成，T103继续进行中。耗时未记录。
+
+
+2026-12-04 T103云端展示整理：核对云端4商品/60SKU与本地21商品/22SKU，属于独立数据库与后续导入差异，不能直接复制测试数据或覆盖库存。经管理员真实API停止4个Cloud release acceptance测试活动（保留已领券），创建并发布中文运营活动5/6/7：无门槛20元、满300减50、限时满500减80；秒杀默认禁券。管理员现有登录验证成功，未重置密码。耗时未记录。
+
+
+2026-12-04 本地数据库连接修复：启动Docker Desktop，新增deploy/compose.database-local.yml，仅回环13306映射mysql3306；只重建mysql，沿用seckill-mall-stack_mysql-data，健康通过，mall账号查询goods=21。DBeaver使用127.0.0.1:13306/seckill_mall、mall及deploy/.env.stack中MYSQL_PASSWORD。后续需要此连接时Compose带该覆盖层，否则普通up可能撤销端口映射。未改云端。耗时未记录。
+
+
+2026-12-04 商品目录同步（G01/G03，AI，完成）：按用户导出的CSV补齐云端12款、12个SKU，经管理员API执行。每个新演示SKU独立初始库存1，Alphafly 4沿用来源空尺码；同步前核验12张云端WebP并生成私有MySQL备份，核验gzip和SHA256。同步后目录共16款、72个SKU，原60个SKU及关联目录字段对照一致，公共目录包含所有新增款。映射及结果见build/private/catalog-cloud-result.json。耗时未记录。
+
+
+2026-12-04 本地尺码同步（G01/G03，AI，完成）：恢复原本机Redis/Sentinel及网关容器后，在WSL通过管理员API补齐云端独有的55个尺码SKU。原17个启用SKU的记录与库存对照一致，新增SKU各1件未分配演示库存；两端16款、72个启用SKU的逐款尺码集合一致，本机四款公开详情接口复核通过。证据build/private/catalog-local-sizes-result.json。耗时未记录。
+
+
+2026-12-04 云端商品属性同步（G03）：经管理员API将 Nike Alphafly 4（云端SKU 61）更新为EU 42、跑步、白 / 荧光黄；商品详情API复核通过，标价99900分和未分配库存1件沿用原值。证据build/private/catalog-cloud-alphafly-update.json。耗时未记录。
+
+
+2026-12-08 T108（G08/D09，负责人AI，进行中）：已实现两仓库GitHub Actions自动测试/密钥扫描、main源码镜像构建/CRITICAL漏洞扫描、加密制品、受限SSH发布及失败应用镜像回退；服务器预检两项目Compose和19/8个迁移校验和通过。WSL发布门禁11/11、客服66/66及actionlint通过。草案PR已创建，GitHub完整CI正在运行；首次DEPLOY_ENABLED=false，未自动发布或声称回退实机演练完成。详见docs/CI-CD.md与tests/reports/CI-CD-validation.md。耗时未记录。

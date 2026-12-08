@@ -1,0 +1,21 @@
+{
+  "files": {
+    "agent.py": "b3b902d40b3f95247f3d5eae8e48ac60a885cbe3efe0b51891ec6559be272689",
+    "reasoning.py": "be1be4f0e520c800df2419716e7e5d96869828de0b817f3d4cd8909c7e5c1508"
+  },
+  "privacySamples": 3,
+  "toolNames": [
+    "add_to_cart",
+    "query_cases",
+    "query_coupon_eligibility",
+    "query_coupons",
+    "query_order",
+    "return_tracking",
+    "search_knowledge",
+    "search_products",
+    "submit_case"
+  ],
+  "passed": true,
+  "image": "seckill-mall-support:coupons-privacy-20261203",
+  "scope": "isolated import/source/privacy smoke; not live service acceptance"
+}

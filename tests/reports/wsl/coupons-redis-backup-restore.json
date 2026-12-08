@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "redisLoadedRdb": true,
+  "db0KeysAtRestore": 47,
+  "sourceHashUnchanged": true,
+  "network": "none",
+  "businessInstanceChanged": false,
+  "scope": "isolated RDB startup; not application rollback or full Sentinel recovery"
+}

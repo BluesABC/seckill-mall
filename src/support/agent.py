@@ -30,6 +30,18 @@ request_trace = ContextVar('support_trace', default=None)
 request_deadline = ContextVar('support_deadline', default=None)
 
 
+def model_history_answer(response):
+    """本人券事实只向用户展示，后续意图模型仅接收无明细占位。"""
+    data=response.get('data')
+    items=data.get('items',[]) if isinstance(data,dict) else []
+    legacy_wallet=isinstance(items,list) and any(isinstance(item,dict) and 'userCouponId' in item for item in items)
+    # 升级前的程序化适用性答复没有标记；仅模型输入脱敏，不改写用户历史。
+    legacy_eligibility=str(response.get('answer','')).startswith('按当前购物车核对：')
+    if response.get('private_coupon_response') or legacy_wallet or legacy_eligibility:
+        return '已查询本人优惠券，具体结果仅向用户展示。'
+    return response.get('answer','')[:1000] or '已处理'
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra='forbid')
     intent: Literal['add_to_cart', 'query_coupons', 'query_order', 'request_refund', 'clarify', 'escalate', 'knowledge', 'search_products'] = 'clarify'
@@ -240,7 +252,7 @@ class Agent(Reasoning):
         from knowledge_runtime import visible_history
         for row in reversed(prior):
             history.extend([{'role':'user','content':row['user_text']},
-                            {'role':'assistant','content':visible_history(json.loads(row['response']),identity.get('role')).get('answer','')[:1000] or '已处理'}])
+                            {'role':'assistant','content':model_history_answer(visible_history(json.loads(row['response']),identity.get('role')))}])
         # 不接受客户端伪造的历史助手回复；上下文只从已提交的服务端历史恢复。
         history.append(chat.messages[-1])
         text=chat.messages[-1]['content']
@@ -569,14 +581,14 @@ class Agent(Reasoning):
                 rows=data.get('items',[])
                 answer='购物车暂无商品，请先添加准备购买的商品。' if data.get('emptyCart') else '当前购物车没有查到可核对的券。'
                 if rows:answer='按当前购物车核对：'+ '；'.join(str(row.get('title','优惠券'))[:60]+'：'+('可用' if row.get('available') else reasons.get(row.get('reasonCode'),'暂不可用，请在结算页查看')) for row in rows[:5])+'。最终以结算复核为准。'
-                result={'answer':answer}
+                result={'answer':answer,'private_coupon_response':True}
             elif d['intent'] == 'query_coupons':
                 data=self.invoke(s,'query_coupons',{})
                 labels={'AVAILABLE':'待使用','LOCKED':'待支付订单占用中','USED':'已使用','EXPIRED':'已过期'}
                 data={**data,'items':[{**item,'stateLabel':labels.get(item.get('state'),'状态待确认')} for item in data.get('items',[])]}
                 answer='以下为你本人的优惠券。具体商品是否适用，请以结算试算为准。' if data['items'] else '当前查询页没有优惠券。可以前往领券中心查看活动。'
                 if data.get('nextBefore'):answer+=' 更多优惠券请前往“我的优惠券”查看。'
-                result={'answer':answer,'data':data}
+                result={'answer':answer,'data':data,'private_coupon_response':True}
             elif d['intent'] == 'query_order':
                 data = self.invoke(s, 'query_cases', {}) if re.search('工单|售后进度',s['text']) else self.invoke(s, 'query_order', {'order_id': d['order_id'], 'order_kind': d['order_kind']})
                 result = {'answer': '以下为你本人的订单查询结果。', 'data': data}

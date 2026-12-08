@@ -144,3 +144,19 @@ T103测试数据说明（2026-12-02）：coupon_test_dc928b9998e74dc7包含schem
 | ID | 现象 | 复现步骤 | 优先级 | 修复状态 | 关联任务/证据 |
 | --- | --- | --- | --- | --- | --- |
 | SUPPORT-001 | 客服返回的鞋款卡片没有照片；点击“确认加购”后普通购物车为空 | 本机18080打开客服，查询“推荐跑步鞋 42码”，点击商品卡“确认加购”，再打开`#/shop/cart` | P1 | 已修复（本机） | T104：[报告](../tests/reports/SUPPORT-local-cart-image-fix.md)。根因是网关仍运行不含`product-picture`/`cart_choice`的旧前端，订单镜像`putCart`无条件要求`mode`导致旧前端加购400，且主栈未启用Python support。已部署当前订单JAR/Lua、含图片和确认加购的前端并启用support；27项Java测试、接口及真实Edge浏览器商品图/购物车图片通过。保留`pre-cart-fix`/`pre-chat-fix`回退标签；云端未改。 |
+
+2026-12-03 T103：券适用性解释包含券名和状态，原answer历史会传给下一轮模型。源码已加私人券答复标记并在模型历史中替换占位；回归运行中，运行镜像尚未应用，不能标部署修复完成。
+
+2026-12-03 待解决：Docker Desktop冷启动反复导致stack Redis/哨兵绑定启动脚本容器Exited127；沿原容器docker start可恢复，但不代表自动恢复可靠性通过。禁止通过清卷或重置库存规避，需修复WSL绑定挂载/启动时序并验证冷启动。
+
+
+2026-12-03 T103秒杀HTTP用券阶段进行中：新增scripts/test-coupon-seckill-http.py，覆盖真实验证码/凭证、选券前置、C++抢购、异步订单查询、冻结实付、MOCK支付重放及USED校验。WSL实际运行在管理员登录处401；本地env及运行订单容器配置均未能认证，未重置账号、未绕过鉴权，也未执行模板创建或抢购。报告tests/reports/wsl/coupons-seckill-http.json为失败；不能称全链路通过。需提供有效管理员配置后继续。耗时未记录。
+
+
+2026-12-03 T103管理员登录排查完成：部署文档已有本机当前演示凭据，环境变量仅首次bootstrap不覆盖已改密码。真实登录ADMIN、管理员券列表200、注销200；未重置账户。HTTP秒杀用券脚本增加进程环境覆盖后，真实C++→RocketMQ→Java建单通过，优惠100分、实付99800分，重复MOCK支付及钱包USED通过。证据tests/reports/wsl/coupons-seckill-http.json。仍未覆盖券失败全链路、容量故障、真实资金和完整回退。耗时未记录。
+
+
+2026-12-03 T103优惠券交互修复：查询只使用已存原requestId，不再为纯查询创建新ID；CLAIM_NOT_FOUND显示中文原因与原请求重试指引，不删除未知请求；卡片显示查询中/结果，到账提供钱包链接并隐藏重试按钮。顶部工具栏和主导航新增领券中心入口，移动操作区换行。WSL类型检查/Vite构建、coupons-ui浏览器回归通过并检查390px截图。Docker原始构建遇镜像源403，改用原本机Nginx镜像加WSL构建静态资源生成镜像，仅重建本机gateway，保留before-coupon-feedback-20261203回退标签；云端未改。证据coupons-feedback-build.log、coupons-feedback-browser.log、coupons-feedback-local-image.log及coupons-ui/result.json。截图中已有原请求的CLAIM_NOT_FOUND可能表示此前未提交成功，不能据页面断言后端丢券。耗时未记录。
+
+
+T108 上线限制（2026-12-08，开放）：本地存在既有未提交修补，云端含增量发布配置，首次自动全量重建需要核齐来源基线。当前自动开关false；本轮尚未完成真实应用发布和故障回退演练。不得将已配置流水线视为生产发布验收通过。

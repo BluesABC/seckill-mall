@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "currentImage": "sha256:4afa796dd88259c0dbf5b2bdaa4e80a13f90d181f2f18c1d654f6261726931ec",
+  "candidateImage": "sha256:6804343e55da564e8e6ee3e63b5c6112a9e5c09374c9bc6e6713de79d1f6d0f7",
+  "dataVolume": "seckill-mall-stack_support-data",
+  "environmentMatches": true,
+  "rollbackTag": "seckill-mall-support:before-coupons-privacy-20261203",
+  "containerChanged": false
+}

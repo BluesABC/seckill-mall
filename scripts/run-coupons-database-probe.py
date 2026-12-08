@@ -27,6 +27,10 @@ try:
         raise RuntimeError('Coupon database probe failed; private diagnostic file: '+error_name)
     line=next(line for line in result.stdout.decode().splitlines() if line.startswith('COUPON_DATABASE_PROBE='))
     report=json.loads(line.split('=',1)[1]);report.update({'database':schema,'platform':platform.platform(),'existing_business_schema_modified':False})
+    race=next((line for line in result.stdout.decode().splitlines() if line.startswith('COUPON_PAYMENT_RACE=')),None)
+    if args.checkout:
+        if race is None:raise RuntimeError('Payment race evidence missing; rebuild test classes')
+        report['paymentCloseRace']=json.loads(race.split('=',1)[1])
     report_path.write_text(json.dumps(report,indent=2),encoding='utf-8');print(json.dumps(report))
 except Exception as error:
     report_path.write_text(json.dumps({'passed':False,'status':'FAILED','errorType':type(error).__name__,'database':schema}),encoding='utf-8')

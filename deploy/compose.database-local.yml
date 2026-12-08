@@ -1,0 +1,5 @@
+# DBeaver本机连接覆盖层；仅绑定回环地址，沿用原mysql-data卷。
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:13306:3306"

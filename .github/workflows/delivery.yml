@@ -1,0 +1,116 @@
+name: Delivery
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: delivery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.20.0'
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash ci/security.sh
+      - run: sudo apt-get update && sudo apt-get install -y cmake g++ libhiredis-dev libssl-dev libpng-dev nlohmann-json3-dev python3-venv
+      - run: python3 -m unittest discover -s ci -p 'test_*.py' -v
+      - run: bash scripts/test-wsl.sh --all
+      - run: |
+          python3 -m venv build/ci-support
+          build/ci-support/bin/pip install -r src/support/requirements.txt
+          PYTHONPATH=src/support build/ci-support/bin/python -m pytest src/support -q
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: quality-evidence
+          path: tests/reports/wsl/s0-all.log
+          retention-days: 14
+  integration:
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      MALL_STACK_PROJECT: seckill-mall-ci
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.20.0'
+      - run: |
+          python3 -m venv build/ci-browser
+          build/ci-browser/bin/pip install -r scripts/requirements-validation.txt
+          npm --prefix tests/browser ci
+          (cd tests/browser && npx playwright install --with-deps chromium)
+      - run: bash scripts/test-s6-wsl.sh
+      - name: Restore evaluated knowledge artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          KNOWLEDGE_RELEASE_B64: ${{ secrets.KNOWLEDGE_RELEASE_B64 }}
+        run: python3 ci/restore_knowledge.py
+      - name: Build and scan release images
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          docker build -f deploy/Dockerfile.support -t seckill-mall-support:local .
+          python3 scripts/check-coupon-support-image.py --image seckill-mall-support:local
+          bash ci/security.sh images seckill-mall-order:local seckill-mall-cpp:local seckill-mall-web:local seckill-mall-support:local
+          python3 ci/package_release.py seckill-mall "$GITHUB_SHA"
+      - name: Encrypt release bundle
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          RELEASE_BUNDLE_KEY: ${{ secrets.RELEASE_BUNDLE_KEY }}
+        run: |
+          test -n "$RELEASE_BUNDLE_KEY"
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in build/release/images.tar.gz -out build/release/images.tar.gz.enc -pass env:RELEASE_BUNDLE_KEY
+          rm build/release/images.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: release-${{ github.sha }}
+          path: build/release/
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: integration-evidence
+          path: |
+            tests/reports/wsl/s6-deploy.log
+            tests/reports/s6*.json
+          retention-days: 14
+      - name: Remove only this runner's isolated test stack
+        if: always()
+        run: |
+          if test -f deploy/.env.stack; then
+            docker compose -p seckill-mall-ci --env-file deploy/.env.stack -f deploy/compose.yml down -v
+          fi
+  deploy:
+    needs: integration
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: release-${{ github.sha }}
+          path: build/release
+      - name: Deploy immutable release
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          RELEASE_BUNDLE_KEY: ${{ secrets.RELEASE_BUNDLE_KEY }}
+        run: bash ci/send_release.sh seckill-mall

@@ -4,24 +4,24 @@
   "campaign": 3,
   "readOnly": true,
   "reservationMismatches": 0,
-  "reservationsChecked": 1,
+  "reservationsChecked": 8,
   "stableCounters": true,
   "converged": true,
   "redis": {
     "initial": 100,
-    "succeeded": 1,
+    "succeeded": 8,
     "pendingCount": 0,
     "passed": true,
-    "remaining": 99,
+    "remaining": 92,
     "processing": 0,
     "invalid": 0,
     "pendingFields": 0
   },
   "mysql": {
     "initial": 100,
-    "issued": 1,
-    "wallet": 1,
-    "succeeded": 1,
+    "issued": 8,
+    "wallet": 8,
+    "succeeded": 8,
     "unmirrored": 0
   },
   "scope": "quiescent campaign aggregate and reservation comparison; not an atomic distributed snapshot"
