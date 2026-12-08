@@ -62,6 +62,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           docker build -f deploy/Dockerfile.support -t seckill-mall-support:local .
+          python3 scripts/check-coupon-support-image.py --image seckill-mall-support:local
           bash ci/security.sh images seckill-mall-order:local seckill-mall-cpp:local seckill-mall-web:local seckill-mall-support:local
           python3 ci/package_release.py seckill-mall "$GITHUB_SHA"
       - name: Encrypt release bundle
