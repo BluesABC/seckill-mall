@@ -17,4 +17,4 @@ target="/var/lib/project-deploy/incoming/$project/$GITHUB_SHA"
 options=(-i "$HOME/.ssh/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ConnectTimeout=20)
 ssh "${options[@]}" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -m 700 -p '$target'"
 scp "${options[@]}" -P "$DEPLOY_PORT" build/release/release.json build/release/images.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$target/"
-ssh "${options[@]}" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "sudo -n /usr/local/lib/project-deploy.py '$project' '$GITHUB_SHA'"
+ssh "${options[@]}" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "status=0; sudo -n /usr/local/lib/project-deploy.py '$project' '$GITHUB_SHA' || status=\$?; rm -f '$target/images.tar.gz'; exit \$status"

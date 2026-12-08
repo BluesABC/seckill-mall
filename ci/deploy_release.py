@@ -139,3 +139,6 @@ if __name__=='__main__':
         fcntl.flock(lock,fcntl.LOCK_EX)
         try:deploy(a.project,a.revision)
         except Exception as error:raise SystemExit(str(error)) from None
+        finally:
+            archive=Path('/var/lib/project-deploy/releases')/f'{a.project}-{a.revision}'/'images.tar.gz'
+            archive.unlink(missing_ok=True)

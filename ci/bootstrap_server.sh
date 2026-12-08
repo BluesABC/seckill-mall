@@ -15,7 +15,9 @@ docker compose version
 command -v flock >/dev/null
 id "$account" >/dev/null 2>&1 || useradd --create-home --shell /bin/bash "$account"
 install -d -m 700 -o "$account" -g "$account" "/home/$account/.ssh"
-install -m 600 -o "$account" -g "$account" "$public_key_file" "/home/$account/.ssh/authorized_keys"
+printf 'restrict %s\n' "$(cat "$public_key_file")" > "/home/$account/.ssh/authorized_keys"
+chown "$account:$account" "/home/$account/.ssh/authorized_keys"
+chmod 600 "/home/$account/.ssh/authorized_keys"
 install -d -m 711 /var/lib/project-deploy /var/lib/project-deploy/incoming
 install -d -m 700 /var/lib/project-deploy/releases
 install -d -m 700 -o "$account" -g "$account" "/var/lib/project-deploy/incoming/$project"
