@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "scope": "local real HTTP/C++/RocketMQ/Java/MySQL; MOCK payment",
+  "activityId": "31",
+  "orderId": "79260b0d-bee9-4d7f-8a52-0cd1b793dea7",
+  "requestId": "dc73195a-23ee-4df9-901f-1829fd0ea460",
+  "discountFen": 100,
+  "payableFen": "99800",
+  "couponUsed": true,
+  "paymentReplay": true
+}

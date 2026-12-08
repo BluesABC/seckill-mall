@@ -399,3 +399,25 @@ MALL_WEB_ORIGIN=http://127.0.0.1:18080 MALL_UI_USER=<管理员> MALL_UI_PASSWORD
 打开真实客服浮窗，先问一条知识库覆盖的问题（断言回答含文档原文与来源引用），再问一条券问题（断言走真实券工具）。前置：support 镜像已包含知识索引并通过 `validate_gate`；证据写入 `tests/reports/wsl/support-chat/`。
 
 只读接口级核对（替代浏览器时）：经网关 `POST /api/support/chat`，请求体 `{"session_id":"<uuid>","messages":[{"role":"user","content":"…"}]}`，响应里 `decision.intent` 为 `knowledge`/`query_coupons`，知识答案带 `citations`，券答案带 `data.items`。知识库没有对应文档时会返回“没有找到可靠的知识依据”，这是拒答而不是故障，不要据此判定客服不可用。
+
+客服券隐私候选镜像检查：WSL `python3 scripts/check-coupon-support-image.py --image <候选tag>`，无网络/业务卷，核对源码哈希和新旧历史脱敏，输出coupons-support-image-check.json；不替代实际服务启动/请求验收。
+
+本机客服备份可指定`--container seckill-mall-stack-support-1 --status-directory <用户可写状态目录>`；云端默认目标和系统状态路径保持不变，普通用户无需提升权限即可使用专属目录。失败阶段STATUS_RECORD表示状态记录失败，不得误报为目录fsync失败。
+
+
+2026-12-03 T103并发事务子阶段完成：真实隔离MySQL/Redis的24轮MOCK支付/取消同时竞争通过，支付胜10轮、关闭胜14轮；每轮校验订单/券/库存一致、胜方重放事件总数不增加、退款后库存恢复。WSL Maven test-compile及真实checkout探针退出0。证据tests/reports/wsl/coupons-checkout-probe.json的paymentCloseRace与coupons-payment-race.log。仅Servlet控制器与MOCK事务，不包含真实微信关单竞争、HTTP/MQ容量或完整生产验收；T103继续进行中。耗时未记录。
+
+
+2026-12-03 T103秒杀HTTP用券阶段进行中：新增scripts/test-coupon-seckill-http.py，覆盖真实验证码/凭证、选券前置、C++抢购、异步订单查询、冻结实付、MOCK支付重放及USED校验。WSL实际运行在管理员登录处401；本地env及运行订单容器配置均未能认证，未重置账号、未绕过鉴权，也未执行模板创建或抢购。报告tests/reports/wsl/coupons-seckill-http.json为失败；不能称全链路通过。需提供有效管理员配置后继续。耗时未记录。
+
+
+2026-12-03 T103管理员登录排查完成：部署文档已有本机当前演示凭据，环境变量仅首次bootstrap不覆盖已改密码。真实登录ADMIN、管理员券列表200、注销200；未重置账户。HTTP秒杀用券脚本增加进程环境覆盖后，真实C++→RocketMQ→Java建单通过，优惠100分、实付99800分，重复MOCK支付及钱包USED通过。证据tests/reports/wsl/coupons-seckill-http.json。仍未覆盖券失败全链路、容量故障、真实资金和完整回退。耗时未记录。
+
+
+2026-12-03 T103优惠券交互修复：查询只使用已存原requestId，不再为纯查询创建新ID；CLAIM_NOT_FOUND显示中文原因与原请求重试指引，不删除未知请求；卡片显示查询中/结果，到账提供钱包链接并隐藏重试按钮。顶部工具栏和主导航新增领券中心入口，移动操作区换行。WSL类型检查/Vite构建、coupons-ui浏览器回归通过并检查390px截图。Docker原始构建遇镜像源403，改用原本机Nginx镜像加WSL构建静态资源生成镜像，仅重建本机gateway，保留before-coupon-feedback-20261203回退标签；云端未改。证据coupons-feedback-build.log、coupons-feedback-browser.log、coupons-feedback-local-image.log及coupons-ui/result.json。截图中已有原请求的CLAIM_NOT_FOUND可能表示此前未提交成功，不能据页面断言后端丢券。耗时未记录。
+
+
+2026-12-04 T103云端部署：迁移015–019与匹配order/seckill/relay已发布，数据库备份和旧镜像回退配置保留，未重建MySQL/Redis/support。真实网关公开领券幂等、FLASH经MQ到账、钱包一致、普通结算抵扣100分、重复MOCK支付及退款不返券通过；云端11项SQL对账违规0，mall TLS健康、study200。证据tests/reports/COUPONS-cloud-backend-release.json、COUPONS-cloud-http.json、COUPONS-cloud-audit.json。生产容量、故障恢复、真实支付与完整回退演练仍未完成，T103继续进行中。耗时未记录。
+
+
+T108：WSL运行`python3 -m unittest discover -s ci -p "test_*.py" -v`，覆盖非法发布包、跨项目镜像、符号链接、数据库漂移及部分更新失败回退。实测11/11，环境与日志见tests/reports/wsl/ci-delivery.log。GitHub还执行商城骨架、客服及隔离S6；各层结果独立报告，单测不能代替实际云发布/回退演练。

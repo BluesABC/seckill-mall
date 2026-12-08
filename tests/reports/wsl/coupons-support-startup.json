@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "readyStatus": 200,
+  "authenticatedCouponChat": true,
+  "nonemptyWalletMatchesClaim": true,
+  "auditOnlyCouponRead": true,
+  "isolatedData": true,
+  "gatewayChanged": false,
+  "scope": "candidate HTTP -> real Java auth/wallet; fresh account empty and real public-claim populated wallet; excludes upgrade history and model protocol checks"
+}

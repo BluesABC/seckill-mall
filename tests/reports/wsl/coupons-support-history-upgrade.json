@@ -1,0 +1,8 @@
+{
+  "turns": 24,
+  "conversations": 6,
+  "historyDigest": "e2d1fb66e38ff54048b3366b8ef8320b89ad28a50a16c8dd8d827f4ada0a4a1e",
+  "passed": true,
+  "sourceUnchanged": true,
+  "scope": "candidate Agent initializes copied database; excludes live cutover and model readiness"
+}

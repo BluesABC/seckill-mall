@@ -1,24 +1,30 @@
 {
-  "flashChecks": {
-    "originValidation": true,
-    "terminalFailure": true,
-    "globalRecommendation": true,
-    "batchIdempotency": true,
-    "realSessionIsolation": true,
-    "restockOnce": true,
-    "seckillTransactions": true,
-    "consumeReplay": true
-  },
-  "checkoutReplay": true,
-  "realIdentity": true,
-  "quotedAndPaidFen": 74900,
-  "stockRestored": true,
-  "scope": "real dependencies and Servlet controllers; MOCK payment; no public HTTP/MQ transport",
-  "cancelReusesCoupon": true,
   "refundPreservesUsed": true,
-  "walletAndOptions": true,
+  "cancelReusesCoupon": true,
+  "scope": "real dependencies and Servlet controllers; MOCK payment; no public HTTP/MQ transport",
+  "stockRestored": true,
+  "quotedAndPaidFen": 74900,
+  "realIdentity": true,
+  "checkoutReplay": true,
+  "flashChecks": {
+    "restockOnce": true,
+    "realSessionIsolation": true,
+    "batchIdempotency": true,
+    "globalRecommendation": true,
+    "terminalFailure": true,
+    "originValidation": true,
+    "consumeReplay": true,
+    "seckillTransactions": true
+  },
   "passed": true,
+  "walletAndOptions": true,
   "database": "coupon_test_dc928b9998e74dc7",
   "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
-  "existing_business_schema_modified": false
+  "existing_business_schema_modified": false,
+  "paymentCloseRace": {
+    "paidWins": 10,
+    "closedWins": 14,
+    "rounds": 24,
+    "passed": true
+  }
 }

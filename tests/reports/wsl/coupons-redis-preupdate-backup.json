@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "primary": "172.30.85.201",
+  "sha256": "4d14e2d6b7d6446f71a2b179cf9ba887f0b9e2cb6bc4c255d7a397255f99ec15",
+  "bytes": 11318,
+  "file": "/home/lzh/.local/state/seckill-mall/redis-backups/coupon-backup-077dc250e8ff42f1b7af82839d2549b8.rdb",
+  "redisCheckRdb": true,
+  "scope": "consistent point-in-time RDB; later writes not included; restore drill pending"
+}

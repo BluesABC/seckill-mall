@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "project": "coupon-redis-e18a2b71",
+  "sixServicesWithoutBind": true,
+  "allReplicasRetainedMarker": true,
+  "primaryBefore": "172.30.119.201",
+  "primaryAfter": "172.30.119.201",
+  "scope": "isolated container recreation; not Docker Desktop/WSL cold boot or live business failover"
+}

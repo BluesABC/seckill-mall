@@ -58,6 +58,33 @@ public final class CouponCheckoutProbe {
       retail.action(next,"refund",json(Map.of("idempotencyKey",UUID.randomUUID().toString())),request);
       check("USED".equals(store.one("SELECT state FROM user_coupons WHERE id=?",coupon).get("state")),"REFUND_NO_COUPON_RETURN");
       check(store.db.queryForObject("SELECT unallocated_stock FROM skus WHERE id=?",Integer.class,sku)==10,"STOCK_RESTORED");
+      // 同时放行支付和取消，核对最终订单、券、库存与幂等事件共同收敛。
+      int paidWins=0,closedWins=0;
+      var pool=java.util.concurrent.Executors.newFixedThreadPool(2);
+      try{for(int round=0;round<24;round++){
+        long raceCampaign=store.insert("INSERT INTO coupon_campaigns(template_id,mode,state,total_count,claim_from_ms,claim_until_ms,created_by,created_at_ms) VALUES(?,'PUBLIC','ACTIVE',1,?,?,1,?)",template,now-1000,now+3600000,now);
+        String raceCoupon=map(api.claim(Long.toString(raceCampaign),json(Map.of("requestId",UUID.randomUUID().toString())),request)).get("userCouponId").toString();
+        var raceQuote=map(retail.quote(json(Map.of("items",items,"userCouponId",raceCoupon)),request));
+        String raceOrder=map(retail.checkout(json(Map.of("items",items,"addressId",address,"idempotencyKey",UUID.randomUUID().toString(),"userCouponId",raceCoupon,"quoteHash",raceQuote.get("quoteHash"))),request)).get("id").toString();
+        var gate=new java.util.concurrent.CountDownLatch(1);
+        var tasks=new ArrayList<java.util.concurrent.Future<?>>();
+        for(String action:List.of("pay","cancel"))tasks.add(pool.submit(()->{
+          try{gate.await();retail.action(raceOrder,action,json(Map.of("idempotencyKey",UUID.randomUUID().toString())),request);}
+          catch(Fault f){check(f.status==409,"UNEXPECTED_RACE_FAULT");}
+          catch(InterruptedException e){Thread.currentThread().interrupt();throw new RuntimeException(e);}
+        }));
+        gate.countDown();for(var task:tasks)task.get(30,java.util.concurrent.TimeUnit.SECONDS);
+        String state=store.one("SELECT status FROM shop_orders WHERE id=?",raceOrder).get("status").toString();
+        boolean paid=state.equals("PAID");check(paid||state.equals("CLOSED"),"RACE_NOT_TERMINAL");
+        check((paid?"USED":"AVAILABLE").equals(store.one("SELECT state FROM user_coupons WHERE id=?",raceCoupon).get("state")),"RACE_COUPON_STATE");
+        check(store.db.queryForObject("SELECT unallocated_stock FROM skus WHERE id=?",Integer.class,sku)==(paid?9:10),"RACE_STOCK");
+        String winner=paid?"pay":"cancel";
+        retail.action(raceOrder,winner,json(Map.of("idempotencyKey",UUID.randomUUID().toString())),request);
+        check(store.db.queryForObject("SELECT COUNT(*) FROM coupon_usages WHERE user_coupon_id=?",Integer.class,raceCoupon)==2,"RACE_DUPLICATE_EVENT");
+        if(paid){paidWins++;retail.action(raceOrder,"refund",json(Map.of("idempotencyKey",UUID.randomUUID().toString())),request);}else closedWins++;
+        check(store.db.queryForObject("SELECT unallocated_stock FROM skus WHERE id=?",Integer.class,sku)==10,"RACE_FINAL_STOCK");
+      }}finally{pool.shutdownNow();}
+      System.out.println("COUPON_PAYMENT_RACE="+JSON.writeValueAsString(Map.of("rounds",24,"paidWins",paidWins,"closedWins",closedWins,"passed",true)));
       long flash=store.insert("INSERT INTO coupon_campaigns(template_id,mode,total_count,claim_from_ms,claim_until_ms,created_by,created_at_ms) VALUES(?,'FLASH',1,?,?,1,?)",template,now-1000,now+3600000,now);
       var manager=new CouponFlashCampaigns(store,cache,"/app/lua");var published=manager.publish(flash);
       String ledger=prefix+":coupon:{"+flash+"}:ledger",epoch=published.get("epoch").toString();

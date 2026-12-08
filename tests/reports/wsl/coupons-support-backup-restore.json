@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "backupHashMatched": true,
+  "restoredIntegrityOk": true,
+  "turns": 24,
+  "knowledgeIntegrityOk": true,
+  "scope": "restore to temporary SQLite copy; not full service rollback"
+}

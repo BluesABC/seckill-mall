@@ -53,3 +53,20 @@ def test_coupon_chat_uses_authenticated_wallet_and_plan(tmp_path):
     agent.chat(Chat(session_id=result['session_id'],messages=[{'role':'user','content':'谢谢'}]),auth)
     assert model.invoke.called
     assert '本人跑步券' not in json.dumps(model.invoke.call_args_list,ensure_ascii=False,default=str)
+
+
+def test_coupon_eligibility_answer_is_redacted_from_model_history():
+    from agent import model_history_answer
+    response={'answer':'私有券名：已被订单占用，面额50元','private_coupon_response':True}
+    assert '私有券名' not in model_history_answer(response)
+    assert '50' not in model_history_answer(response)
+    assert model_history_answer({'answer':'公开规则'})=='公开规则'
+
+def test_legacy_coupon_history_is_redacted_without_rewriting_response():
+    from agent import model_history_answer
+    old={'answer':'按当前购物车核对：私有券名称：未达到门槛。最终以结算复核为准。'}
+    assert '私有券名称' not in model_history_answer(old)
+    assert '私有券名称' in old['answer']
+    wallet={'answer':'私有券名称','data':{'items':[{'userCouponId':'fixture'}]}}
+    assert '私有券名称' not in model_history_answer(wallet)
+    assert model_history_answer({'answer':'订单已查询','data':{'items':[{'id':'order'}]}})=='订单已查询'
