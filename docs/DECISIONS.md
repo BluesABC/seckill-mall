@@ -424,3 +424,6 @@ WSL pytest43项通过（34.66秒），证据support-history-pages-unit.log，含
 
 
 2026-12-08 ADR-CI-CD（已采纳，T108）：现有云主机内存约3.6GiB且同时承载两项目，选择GitHub托管Linux执行测试与源码构建、加密镜像包经专用SSH上传、服务器仅拉起业务镜像；不在小主机编译，不引入新的收费平台。数据库迁移采用严格相等门禁，含迁移版本先预发布验证和受控迁移，不自动SQL回退。生产开关首次关闭；未实现零停机、自动数据库迁移或AI代码审查。
+
+
+2026-12-08 ADR-CI-SECURITY（已采纳）：修复Trivy明确发现的Netty/Tomcat漏洞版本；对官方公告要求的XsltView及SSE视图片段条件进行项目核查，当前JSON API不使用这些路径。仅允许具体ID/PURL/文件的限时适用性判断，并用CI边界检查和负向测试限制复用；不全局降低CRITICAL阈值。Spring Boot 4迁移单列T109，证据及局限见SECURITY-EXCEPTIONS.md。

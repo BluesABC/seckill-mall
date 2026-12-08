@@ -231,3 +231,6 @@ T103检查点：候选客服真实Java空/非空钱包查询与券ID/状态匹�
 
 
 T108（G08/D09，负责人AI，进行中）：两个项目自动审核与云部署流水线。代码、GitHub主分支门禁、独立SSH账号/Secrets已配置，WSL发布门禁通过；待GitHub完整CI、发布基线核齐和首次云发布/回退验收。生产开关关闭。证据：[验证记录](../tests/reports/CI-CD-validation.md)。
+
+
+T109（负责人AI，待办）：将已结束开源维护的Spring Boot 3.5/Spring 6.2迁移到受支持的Boot 4系列；覆盖JSON/Jackson、MQ、支付/退款、代理身份及真实数据库兼容性回归。当前两项视图功能适用性判断于2027-01-07到期，见SECURITY-EXCEPTIONS.md。

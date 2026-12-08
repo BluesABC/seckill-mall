@@ -44,3 +44,6 @@ WSL/Linux入口：`python3 -m unittest discover -s ci -p 'test_*.py' -v`，覆�
 商城复用`test-wsl.sh --all`的骨架检查、客服pytest和隔离干净卷的S6真实MQ/数据库/浏览器验收；S6不等于高并发/HA门禁。学习平台复用`npm run check`与独立PostgreSQL/浏览器测试。CI清理仅针对GitHub临时runner自己创建的`seckill-mall-ci`卷，生产入口没有down或删卷命令。
 
 参考：[GitHub Actions安全建议](https://docs.github.com/en/actions/reference/security/secure-use)、[Gitleaks官方镜像](https://github.com/gitleaks/gitleaks/pkgs/container/gitleaks)。
+
+
+2026-12-08 扫描策略补充：订单/C++/前端镜像在PR的S6之后扫描，主分支另构建并扫描受控知识制品的客服镜像。两项Spring视图告警的当前配置适用性判断、2027-01-07到期日及代码边界门禁见[安全评估](SECURITY-EXCEPTIONS.md)；不可将有精确豁免的扫描结果称为依赖无漏洞。

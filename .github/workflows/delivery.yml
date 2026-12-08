@@ -53,6 +53,8 @@ jobs:
           npm --prefix tests/browser ci
           (cd tests/browser && npx playwright install --with-deps chromium)
       - run: bash scripts/test-s6-wsl.sh
+      - name: Scan tested business images
+        run: bash ci/security.sh images seckill-mall-order:local seckill-mall-cpp:local seckill-mall-web:local
       - name: Restore evaluated knowledge artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -63,7 +65,7 @@ jobs:
         run: |
           docker build -f deploy/Dockerfile.support -t seckill-mall-support:local .
           python3 scripts/check-coupon-support-image.py --image seckill-mall-support:local
-          bash ci/security.sh images seckill-mall-order:local seckill-mall-cpp:local seckill-mall-web:local seckill-mall-support:local
+          bash ci/security.sh images seckill-mall-support:local
           python3 ci/package_release.py seckill-mall "$GITHUB_SHA"
       - name: Encrypt release bundle
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
