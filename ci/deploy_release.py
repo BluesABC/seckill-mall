@@ -13,6 +13,8 @@ import time
 import tarfile
 import signal
 import stat
+import base64
+import tempfile
 
 SERVICES={
  'seckill-mall':['order','seckill','relay','support','gateway'],
@@ -28,8 +30,41 @@ def validate(manifest,project,revision):
     if set(manifest['images'])!=set(SERVICES[project]):raise ValueError('Unexpected service')
     for service,image in manifest['images'].items():
         if image!=f'{project}-release-{service}:{revision}':raise ValueError('Unexpected image')
-    if not re.fullmatch('[0-9a-f]{64}',manifest['bundle_sha256']):raise ValueError('Invalid checksum')
+    transport=manifest.get('transport','bundle')
+    if transport=='bundle':
+        if not re.fullmatch('[0-9a-f]{64}',manifest['bundle_sha256']):raise ValueError('Invalid checksum')
+    elif transport=='registry':
+        if set(manifest.get('registry_images',{}))!=set(SERVICES[project]):raise ValueError('Missing registry image')
+    else:raise ValueError('Invalid transport')
     if not manifest.get('migrations'):raise ValueError('Missing migration evidence')
+
+def registry_references(manifest,project,revision,policy):
+    """仓库由root预先指定；CI不能指定任意镜像源，引用同时绑定tag和digest。"""
+    host=policy['host']
+    if host!='ccr.ccs.tencentyun.com':raise ValueError('Unapproved registry host')
+    repository=policy['repositories'][project]
+    if not re.fullmatch(re.escape(host)+r'/[a-z0-9_-]+/[a-z0-9_-]+',repository):raise ValueError('Invalid approved repository')
+    refs=manifest['registry_images']
+    for service,reference in refs.items():
+        if not re.fullmatch(re.escape(repository+':'+service+'-'+revision)+r'@sha256:[0-9a-f]{64}',reference):
+            raise ValueError('Registry image outside approved repository or revision')
+    return refs
+
+def pull_registry(manifest,project,revision,policy_path=Path('/etc/project-deploy/registry.json')):
+    info=policy_path.stat()
+    if info.st_uid!=0 or info.st_mode&0o077:raise ValueError('Registry credentials must be root-owned 0600')
+    policy=json.loads(policy_path.read_text(encoding='utf-8'))
+    refs=registry_references(manifest,project,revision,policy)
+    # 私有登录配置仅在本次pull期间存在，不写全局Docker凭据，不进入容器环境。
+    with tempfile.TemporaryDirectory(prefix='project-registry-') as temporary:
+        auth=base64.b64encode((policy['username']+':'+policy['password']).encode()).decode()
+        path=Path(temporary)/'config.json'
+        path.write_text(json.dumps({'auths':{policy['host']:{'auth':auth}}}));path.chmod(0o600)
+        for service,reference in refs.items():
+            tagged,digest=reference.split('@',1)
+            pinned=tagged.rsplit(':',1)[0]+'@'+digest
+            command(['docker','--config',temporary,'pull',pinned])
+            command(['docker','tag',pinned,manifest['images'][service]])
 
 def applied_migrations(project):
     if project=='seckill-mall':
@@ -74,32 +109,42 @@ def deploy(project,revision,root=Path('/var/lib/project-deploy')):
     # 拒绝上传目录内符号链接；复制到root私有目录后才校验并加载镜像。
     directory=os.open(incoming,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
     try:
-        for name in ('release.json','images.tar.gz'):
+        # 先复制小型清单；registry模式不再跨境传输完整Docker归档。
+        names=['release.json']
+        for name in names:
             fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW,dir_fd=directory)
             info=os.fstat(fd)
-            if not stat.S_ISREG(info.st_mode) or info.st_size>8*1024**3:
+            limit=1024*1024 if name=='release.json' else 8*1024**3
+            if not stat.S_ISREG(info.st_mode) or info.st_size>limit:
                 os.close(fd);raise ValueError('Invalid upload file')
             if name=='images.tar.gz' and shutil.disk_usage(root).free<info.st_size*3+2*1024**3:
                 os.close(fd);raise ValueError('Insufficient disk space for safe image load')
             with os.fdopen(fd,'rb') as src,open(release/name,'xb') as dst:shutil.copyfileobj(src,dst,1024*1024)
             os.chmod(release/name,0o600)
+            if name=='release.json':
+                copied=json.loads((release/name).read_text(encoding='utf-8'))
+                validate(copied,project,revision)
+                if copied.get('transport','bundle')=='bundle':names.append('images.tar.gz')
     finally:os.close(directory)
     manifest=json.loads((release/'release.json').read_text())
     validate(manifest,project,revision)
-    with open(release/'images.tar.gz','rb') as src:
-        digest=hashlib.file_digest(src,'sha256').hexdigest()
-    if digest!=manifest['bundle_sha256']:raise ValueError('Bundle checksum mismatch')
-    validate_archive(release/'images.tar.gz',manifest['images'])
+    registry=manifest.get('transport')=='registry'
+    if not registry:
+        with open(release/'images.tar.gz','rb') as src:
+            digest=hashlib.file_digest(src,'sha256').hexdigest()
+        if digest!=manifest['bundle_sha256']:raise ValueError('Bundle checksum mismatch')
+        validate_archive(release/'images.tar.gz',manifest['images'])
     if applied_migrations(project)!=manifest['migrations']:
         raise ValueError('SCHEMA_GATE: database differs; validate migrations in staging before enabling this release')
     saved={s:service_config(project,s) for s in SERVICES[project]}
     rollback={s:f'{project}-rollback-{s}:{revision}' for s in SERVICES[project]}
     for service in SERVICES[project]:command(['docker','tag',saved[service][1],rollback[service]])
-    command(['docker','load','-i',str(release/'images.tar.gz')])
+    if registry:pull_registry(manifest,project,revision)
+    else:command(['docker','load','-i',str(release/'images.tar.gz')])
     for s,image in manifest['images'].items():
         command(['docker','image','inspect',image])
     # 加载后由Docker保留镜像；不长期积压第二份大体积归档。
-    (release/'images.tar.gz').unlink()
+    (release/'images.tar.gz').unlink(missing_ok=True)
     def up(service,image,label):
         override=release/f'{service}-{label}.json'
         config={'image':image,'pull_policy':'never'}

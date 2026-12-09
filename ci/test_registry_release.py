@@ -1,0 +1,67 @@
+"""国内私有仓库发布边界：精确项目/提交/digest，禁止凭据进入参数和制品。"""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+import deploy_release as release
+from package_release import push_registry
+
+SHA='a'*40
+HOST='ccr.ccs.tencentyun.com'
+PROJECT='learning-workbench'
+REPO=HOST+'/fixture/learning-workbench'
+
+def manifest():
+    return {'project':PROJECT,'revision':SHA,'transport':'registry',
+        'images':{s:f'{PROJECT}-release-{s}:{SHA}' for s in ('app','worker')},
+        'registry_images':{s:f'{REPO}:{s}-{SHA}@sha256:'+('b'*64) for s in ('app','worker')},
+        'migrations':{'001':'c'*64}}
+
+def policy():return {'host':HOST,'repositories':{PROJECT:REPO}}
+
+class RegistryTests(unittest.TestCase):
+    def test_exact_approved_reference(self):
+        release.validate(manifest(),PROJECT,SHA)
+        self.assertEqual(len(release.registry_references(manifest(),PROJECT,SHA,policy())),2)
+
+    def test_other_repository_and_mutable_tags_rejected(self):
+        for reference in (f'{HOST}/other/project:app-{SHA}@sha256:'+('b'*64),REPO+':latest'):
+            value=manifest();value['registry_images']['app']=reference
+            with self.assertRaisesRegex(ValueError,'outside approved'):release.registry_references(value,PROJECT,SHA,policy())
+
+    def test_other_registry_rejected(self):
+        value=policy();value['host']='evil.example'
+        with self.assertRaisesRegex(ValueError,'Unapproved'):release.registry_references(manifest(),PROJECT,SHA,value)
+
+    def test_schema_gate_precedes_registry_credentials_and_pull(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);incoming=root/'incoming'/PROJECT/SHA;incoming.mkdir(parents=True)
+            (incoming/'release.json').write_text(json.dumps(manifest()))
+            with patch.object(release,'applied_migrations',return_value={}),patch.object(release,'pull_registry') as pull:
+                with self.assertRaisesRegex(ValueError,'SCHEMA_GATE'):release.deploy(PROJECT,SHA,root)
+                pull.assert_not_called()
+
+    def test_registry_deploy_never_requires_large_archive(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);incoming=root/'incoming'/PROJECT/SHA;incoming.mkdir(parents=True)
+            (incoming/'release.json').write_text(json.dumps(manifest()))
+            calls=[]
+            def command(args):
+                calls.append(args)
+                return json.dumps([{'State':{'Running':True},'RestartCount':0}]) if args[:2]==['docker','inspect'] else ''
+            with patch.object(release,'applied_migrations',return_value=manifest()['migrations']),patch.object(release,'pull_registry') as pull,patch.object(release,'service_config',return_value=(['docker','compose'],'sha256:old')),patch.object(release,'command',side_effect=command),patch.object(release.time,'sleep'):
+                release.deploy(PROJECT,SHA,root);pull.assert_called_once()
+            self.assertFalse(any('load' in c for c in calls))
+
+    def test_push_passes_password_only_via_stdin_and_binds_digest(self):
+        calls=[]
+        def run(args,**kwargs):
+            calls.append((args,kwargs))
+            return subprocess.CompletedProcess(args,0,stdout='digest: sha256:'+('b'*64),stderr='')
+        with patch('package_release.subprocess.run',side_effect=run):
+            refs=push_registry({'app':PROJECT+'-release-app:'+SHA},HOST,REPO,'fixture-user','fixture-secret')
+        self.assertTrue(refs['app'].endswith('@sha256:'+('b'*64)))
+        self.assertTrue(all('fixture-secret' not in ' '.join(args) for args,_ in calls))
+        self.assertEqual(calls[0][1]['input'],'fixture-secret\n')

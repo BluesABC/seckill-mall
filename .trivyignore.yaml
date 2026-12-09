@@ -1,0 +1,18 @@
+{
+  "vulnerabilities": [
+    {
+      "id": "CVE-2026-47884",
+      "paths": ["app/order.jar"],
+      "purls": ["pkg:maven/org.springframework/spring-webmvc@6.2.19"],
+      "expired_at": "2027-01-07T23:59:59Z",
+      "statement": "Not affected in current JSON API: no XsltView or implicit view-name routing. Enforced by ci/check_security_scope.py; see docs/SECURITY-EXCEPTIONS.md."
+    },
+    {
+      "id": "CVE-2026-47890",
+      "paths": ["app/order.jar"],
+      "purls": ["pkg:maven/org.springframework/spring-webmvc@6.2.19"],
+      "expired_at": "2027-01-07T23:59:59Z",
+      "statement": "Not affected: Java does not stream view fragments over SSE. Enforced by ci/check_security_scope.py; see docs/SECURITY-EXCEPTIONS.md."
+    }
+  ]
+}

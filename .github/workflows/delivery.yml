@@ -53,6 +53,8 @@ jobs:
           npm --prefix tests/browser ci
           (cd tests/browser && npx playwright install --with-deps chromium)
       - run: bash scripts/test-s6-wsl.sh
+      - name: Scan tested business images
+        run: bash ci/security.sh images seckill-mall-order:local seckill-mall-cpp:local seckill-mall-web:local
       - name: Restore evaluated knowledge artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -63,21 +65,20 @@ jobs:
         run: |
           docker build -f deploy/Dockerfile.support -t seckill-mall-support:local .
           python3 scripts/check-coupon-support-image.py --image seckill-mall-support:local
-          bash ci/security.sh images seckill-mall-order:local seckill-mall-cpp:local seckill-mall-web:local seckill-mall-support:local
-          python3 ci/package_release.py seckill-mall "$GITHUB_SHA"
-      - name: Encrypt release bundle
+          bash ci/security.sh images seckill-mall-support:local
+      - name: Publish immutable images to private registry
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
-          RELEASE_BUNDLE_KEY: ${{ secrets.RELEASE_BUNDLE_KEY }}
-        run: |
-          test -n "$RELEASE_BUNDLE_KEY"
-          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -in build/release/images.tar.gz -out build/release/images.tar.gz.enc -pass env:RELEASE_BUNDLE_KEY
-          rm build/release/images.tar.gz
+          REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}
+          REGISTRY_REPOSITORY: ${{ vars.REGISTRY_REPOSITORY }}
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: python3 ci/package_release.py seckill-mall "$GITHUB_SHA" --registry
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: release-${{ github.sha }}
-          path: build/release/
+          path: build/release/release.json
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
