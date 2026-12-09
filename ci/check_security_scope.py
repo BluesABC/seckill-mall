@@ -3,6 +3,7 @@ from datetime import date,datetime
 import json
 from pathlib import Path
 import re
+import sys
 
 IDS={'CVE-2026-47884','CVE-2026-47890'}
 
@@ -31,4 +32,19 @@ def check(root=Path('.'),today=None):
             raise ValueError('View/SSE feature introduced; security assessment invalid: '+str(path))
     return len(paths)
 
-if __name__=='__main__':print('Security exception scope verified; source files='+str(check()))
+def enforce_scan(report):
+    """按报告中的包名和版本匹配原有两项例外，保留其他所有扫描结果的阻断。"""
+    for result in report['Results']:
+        target=result['Target'].removeprefix('/')
+        for finding in result.get('Vulnerabilities',[]):
+            if (target.split(' (',1)[0]=='app/order.jar' and result.get('Type')=='jar'
+                    and finding.get('PkgName')=='org.springframework:spring-webmvc'
+                    and finding.get('InstalledVersion')=='6.2.19' and finding['VulnerabilityID'] in IDS):
+                print('Documented exception:',finding['VulnerabilityID'],target)
+            else:
+                raise ValueError('Blocking vulnerability: '+finding['VulnerabilityID']+' in '+target)
+        if result.get('Secrets'):raise ValueError('Image secret finding in '+target)
+
+if __name__=='__main__':
+    print('Security exception scope verified; source files='+str(check()))
+    if len(sys.argv)==2:enforce_scan(json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')))

@@ -6,8 +6,30 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import os
+import tempfile
 
-def package(project,revision):
+def push_registry(images,host,repository,username,password):
+    if host!='ccr.ccs.tencentyun.com' or not re.fullmatch(re.escape(host)+r'/[a-z0-9_-]+/[a-z0-9_-]+',repository):
+        raise ValueError('Invalid approved registry repository')
+    if not username or not password:raise ValueError('Missing registry credentials')
+    references={}
+    with tempfile.TemporaryDirectory(prefix='release-registry-') as temporary:
+        client=['docker','--config',temporary]
+        login=subprocess.run(client+['login',host,'--username',username,'--password-stdin'],input=password+'\n',text=True,capture_output=True)
+        if login.returncode:raise RuntimeError('Registry login failed')
+        for service,image in images.items():
+            revision=image.rsplit(':',1)[1]
+            target=repository+':'+service+'-'+revision
+            subprocess.run(['docker','tag',image,target],check=True)
+            pushed=subprocess.run(client+['push',target],text=True,capture_output=True)
+            if pushed.returncode:raise RuntimeError('Registry push failed for '+service)
+            digests=re.findall(r'\bdigest: (sha256:[0-9a-f]{64})\b',pushed.stdout+pushed.stderr)
+            if not digests:raise RuntimeError('Registry digest missing for '+service)
+            references[service]=target+'@'+digests[-1]
+    return references
+
+def package(project,revision,registry=False):
     if project not in ('seckill-mall','learning-workbench') or not re.fullmatch('[0-9a-f]{40}',revision):
         raise ValueError('Invalid project or revision')
     if project=='seckill-mall':
@@ -22,6 +44,12 @@ def package(project,revision):
     images={s:f'{project}-release-{s}:{revision}' for s in sources}
     for service,source in sources.items():subprocess.run(['docker','tag',source,images[service]],check=True)
     destination=Path('build/release');destination.mkdir(parents=True,exist_ok=True)
+    if registry:
+        references=push_registry(images,os.environ['REGISTRY_HOST'],os.environ['REGISTRY_REPOSITORY'],
+                                 os.environ['REGISTRY_USERNAME'],os.environ['REGISTRY_PASSWORD'])
+        (destination/'release.json').write_text(json.dumps({'project':project,'revision':revision,'transport':'registry',
+            'images':images,'registry_images':references,'migrations':migrations},indent=2),encoding='utf-8')
+        return
     # 管道两端都检查退出码；Docker失败不能生成一个表面有效的空包。
     with (destination/'images.tar.gz').open('wb') as output:
         producer=subprocess.Popen(['docker','save',*images.values()],stdout=subprocess.PIPE)
@@ -36,5 +64,5 @@ def package(project,revision):
         'images':images,'bundle_sha256':digest,'migrations':migrations},indent=2),encoding='utf-8')
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('project');parser.add_argument('revision')
-    arguments=parser.parse_args();package(arguments.project,arguments.revision)
+    parser=argparse.ArgumentParser();parser.add_argument('project');parser.add_argument('revision');parser.add_argument('--registry',action='store_true')
+    arguments=parser.parse_args();package(arguments.project,arguments.revision,arguments.registry)
