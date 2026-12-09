@@ -37,7 +37,10 @@ def enforce_scan(report):
     for result in report['Results']:
         target=result['Target'].removeprefix('/')
         for finding in result.get('Vulnerabilities',[]):
-            if (target.split(' (',1)[0]=='app/order.jar' and result.get('Type')=='jar'
+            # Trivy 0.77 aggregates Java image findings under Target=Java. This
+            # report is used only for the order image whose sole application JAR
+            # is /app/order.jar (verified by the image build).
+            if (target.split(' (',1)[0] in {'app/order.jar','Java'} and result.get('Type')=='jar'
                     and finding.get('PkgName')=='org.springframework:spring-webmvc'
                     and finding.get('InstalledVersion')=='6.2.19' and finding['VulnerabilityID'] in IDS):
                 print('Documented exception:',finding['VulnerabilityID'],target)
