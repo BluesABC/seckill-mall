@@ -22,11 +22,27 @@ def push_registry(images,host,repository,username,password):
             revision=image.rsplit(':',1)[1]
             target=repository+':'+service+'-'+revision
             subprocess.run(['docker','tag',image,target],check=True)
-            pushed=subprocess.run(client+['push',target],text=True,capture_output=True)
-            if pushed.returncode:raise RuntimeError('Registry push failed for '+service)
-            digests=re.findall(r'\bdigest: (sha256:[0-9a-f]{64})\b',pushed.stdout+pushed.stderr)
-            if not digests:raise RuntimeError('Registry digest missing for '+service)
-            references[service]=target+'@'+digests[-1]
+            print(f'Pushing image for {service}: {target}',flush=True)
+            digest=None
+            last_status={}
+            with subprocess.Popen(client+['push',target],text=True,stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT) as push:
+                for line in push.stdout:
+                    item=line.strip()
+                    matched=re.search(r'\bdigest: (sha256:[0-9a-f]{64})\b',item)
+                    if matched:
+                        digest=matched.group(1)
+                    # Log only Docker's known layer states. Avoid dumping responses
+                    # that can contain signed registry or object storage URLs.
+                    state=re.fullmatch(r'([0-9a-f]{12,64}): (Waiting|Preparing|Pushed|Layer already exists|Mounted from [a-zA-Z0-9_./-]+|Retrying in \d+ seconds?)',item)
+                    if state and last_status.get(state[1])!=state[2]:
+                        last_status[state[1]]=state[2]
+                        print(item,flush=True)
+                if push.wait()!=0:
+                    raise RuntimeError('Registry push failed for '+service)
+            if digest is None:raise RuntimeError('Registry digest missing for '+service)
+            print(f'Published {service} at {digest}',flush=True)
+            references[service]=target+'@'+digest
     return references
 
 def package(project,revision,registry=False):

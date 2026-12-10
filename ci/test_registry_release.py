@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import deploy_release as release
 from package_release import push_registry
 
@@ -60,7 +60,11 @@ class RegistryTests(unittest.TestCase):
         def run(args,**kwargs):
             calls.append((args,kwargs))
             return subprocess.CompletedProcess(args,0,stdout='digest: sha256:'+('b'*64),stderr='')
-        with patch('package_release.subprocess.run',side_effect=run):
+        process=MagicMock()
+        process.__enter__.return_value=process
+        process.stdout=iter(['digest: sha256:'+('b'*64)])
+        process.wait.return_value=0
+        with patch('package_release.subprocess.run',side_effect=run), patch('package_release.subprocess.Popen',return_value=process):
             refs=push_registry({'app':PROJECT+'-release-app:'+SHA},HOST,REPO,'fixture-user','fixture-secret')
         self.assertTrue(refs['app'].endswith('@sha256:'+('b'*64)))
         self.assertTrue(all('fixture-secret' not in ' '.join(args) for args,_ in calls))
