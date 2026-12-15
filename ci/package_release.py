@@ -79,6 +79,37 @@ def package(project,revision,registry=False):
     (destination/'release.json').write_text(json.dumps({'project':project,'revision':revision,
         'images':images,'bundle_sha256':digest,'migrations':migrations},indent=2),encoding='utf-8')
 
+def publish_prepared(project, revision):
+    """Publish the exact scanned images saved by the successful build job."""
+    directory=Path('build/release')
+    manifest_path=directory/'release.json'
+    manifest=json.loads(manifest_path.read_text(encoding='utf-8'))
+    if manifest.get('project')!=project or manifest.get('revision')!=revision:
+        raise ValueError('Saved release does not match this commit')
+    services={
+        'seckill-mall': ('order','seckill','relay','support','gateway'),
+        'learning-workbench': ('app','worker'),
+    }
+    expected={service:f'{project}-release-{service}:{revision}' for service in services[project]}
+    if manifest.get('images')!=expected:
+        raise ValueError('Unexpected saved image tags')
+    archive=directory/'images.tar.gz'
+    with archive.open('rb') as stream:
+        digest=hashlib.file_digest(stream,'sha256').hexdigest()
+    if digest!=manifest['bundle_sha256']:
+        raise ValueError('Saved image archive checksum mismatch')
+    subprocess.run(['docker','load','--input',str(archive)],check=True)
+    references=push_registry(expected,os.environ['REGISTRY_HOST'],os.environ['REGISTRY_REPOSITORY'],
+                             os.environ['REGISTRY_USERNAME'],os.environ['REGISTRY_PASSWORD'])
+    manifest.pop('bundle_sha256')
+    manifest.update(transport='registry',registry_images=references)
+    manifest_path.write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('project');parser.add_argument('revision');parser.add_argument('--registry',action='store_true')
-    arguments=parser.parse_args();package(arguments.project,arguments.revision,arguments.registry)
+    parser.add_argument('--publish-prepared',action='store_true')
+    arguments=parser.parse_args()
+    if arguments.publish_prepared:
+        publish_prepared(arguments.project,arguments.revision)
+    else:
+        package(arguments.project,arguments.revision,arguments.registry)

@@ -39,7 +39,7 @@ jobs:
   integration:
     needs: quality
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 90
     env:
       MALL_STACK_PROJECT: seckill-mall-ci
     steps:
@@ -66,19 +66,25 @@ jobs:
           docker build -f deploy/Dockerfile.support -t seckill-mall-support:local .
           python3 scripts/check-coupon-support-image.py --image seckill-mall-support:local
           bash ci/security.sh images seckill-mall-support:local
-      - name: Publish immutable images to private registry
+      - name: Preserve the scanned images
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
-          REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}
-          REGISTRY_REPOSITORY: ${{ vars.REGISTRY_REPOSITORY }}
-          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
-          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
-        run: python3 ci/package_release.py seckill-mall "$GITHUB_SHA" --registry
+          RELEASE_BUNDLE_KEY: ${{ secrets.RELEASE_BUNDLE_KEY }}
+        run: |
+          test -n "$RELEASE_BUNDLE_KEY"
+          python3 ci/package_release.py seckill-mall "$GITHUB_SHA"
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:RELEASE_BUNDLE_KEY \
+            -in build/release/images.tar.gz -out build/release/images.tar.gz.enc
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          name: release-${{ github.sha }}
-          path: build/release/release.json
+          name: scanned-images-${{ github.sha }}
+          path: |
+            build/release/release.json
+            build/release/images.tar.gz.enc
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
@@ -94,8 +100,40 @@ jobs:
           if test -f deploy/.env.stack; then
             docker compose -p seckill-mall-ci --env-file deploy/.env.stack -f deploy/compose.yml down -v
           fi
-  deploy:
+  publish:
     needs: integration
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: scanned-images-${{ github.sha }}
+          path: build/release
+      - name: Restore the scanned image archive
+        env:
+          RELEASE_BUNDLE_KEY: ${{ secrets.RELEASE_BUNDLE_KEY }}
+        run: |
+          test -n "$RELEASE_BUNDLE_KEY"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:RELEASE_BUNDLE_KEY \
+            -in build/release/images.tar.gz.enc -out build/release/images.tar.gz
+      - name: Publish immutable images to private registry
+        env:
+          REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}
+          REGISTRY_REPOSITORY: ${{ vars.REGISTRY_REPOSITORY }}
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: python3 ci/package_release.py seckill-mall "$GITHUB_SHA" --publish-prepared
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-${{ github.sha }}
+          path: build/release/release.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+  deploy:
+    needs: publish
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     environment: production
     runs-on: ubuntu-24.04
