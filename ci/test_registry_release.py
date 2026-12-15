@@ -1,4 +1,5 @@
 """国内私有仓库发布边界：精确项目/提交/digest，禁止凭据进入参数和制品。"""
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -6,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 import deploy_release as release
-from package_release import push_registry
+from package_release import publish_prepared, push_registry
 
 SHA='a'*40
 HOST='ccr.ccs.tencentyun.com'
@@ -22,6 +23,19 @@ def manifest():
 def policy():return {'host':HOST,'repositories':{PROJECT:REPO}}
 
 class RegistryTests(unittest.TestCase):
+    def test_prepared_archive_is_verified_before_docker_load(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory=Path(folder)
+            archive=directory/'images.tar.gz'
+            archive.write_bytes(b'wrong image data')
+            prepared=manifest()
+            prepared['bundle_sha256']=hashlib.sha256(b'original image data').hexdigest()
+            (directory/'release.json').write_text(json.dumps(prepared))
+            with patch('package_release.Path',return_value=directory), patch('package_release.subprocess.run') as command:
+                with self.assertRaisesRegex(ValueError,'checksum mismatch'):
+                    publish_prepared(PROJECT,SHA)
+                command.assert_not_called()
+
     def test_exact_approved_reference(self):
         release.validate(manifest(),PROJECT,SHA)
         self.assertEqual(len(release.registry_references(manifest(),PROJECT,SHA,policy())),2)
