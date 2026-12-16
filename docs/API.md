@@ -375,3 +375,14 @@ T103开发中：POST /api/admin/coupon-campaigns/{id}/flash/publish 或 /flash/s
 - T103：`POST /api/shop/seckill/coupons`提交`activityId`、`skuId`及可选`before`用户券UUID游标，按活动价与SECKILL规则分页返回本人券可用性、优惠/应付/报价摘要或reasonCode，沿用普通结算50条分页；不会按普通商品规则绕过秒杀禁券。
 
 T103结算券选项增量：普通`POST /api/shop/checkout/coupons`与秒杀`POST /api/shop/seckill/coupons`首屏（before为空）增加`recommended`，值为null或含userCouponId/title/available/discountFen/payableAmountFen/quoteHash的推荐对象。推荐比较全部本人有效券，独立于50条列表分页；相同实际优惠优先更早失效再按ID升序。后续页不重复计算推荐，试算不锁券，建单仍复核。
+
+
+## 商品销量榜（T110）
+
+公开只读 `GET /api/goods/rankings?window=7d&limit=10`。window 可选 7d（默认）或 30d，limit 为 1–50，默认 10。非法值返回 400 INVALID_RANKING_QUERY。快照未发布、统计模式不匹配返回 503 RANKING_NOT_READY，超过五分钟返回 503 RANKING_STALE。200 的 items 允许为空。
+
+```json
+{"window":"7d","asOfMs":"1797000000000","demo":true,"items":[{"rank":1,"goodsId":"1","title":"AERO/01","imageUrl":"","soldUnits":"8","inStock":true,"availableSizes":["42"]}]}
+```
+
+示例数据仅说明字段。销量按款合并，按件数降序、同量商品 ID 升序排列。普通现货与尺码在查询时读取，秒杀活动库存单独管理。
