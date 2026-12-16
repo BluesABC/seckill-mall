@@ -55,7 +55,7 @@ public final class Workers implements AutoCloseable {
   private static final List<String> REQUIRED_MIGRATIONS = List.of(
       "002_order_runtime", "003_sneaker_attributes", "011_account_recovery", "012_admin_mfa",
       "013_wechat_login", "014_support_cases", "015_coupons", "016_coupon_notifications",
-      "017_coupon_flash_runtime", "018_coupon_reservation_results", "019_seckill_coupon_choice");
+      "017_coupon_flash_runtime", "018_coupon_reservation_results", "019_seckill_coupon_choice", "020_goods_rankings");
   Workers(Store s, Cache c, Orders o, String endpoint, String topic, String group, long recoveryAge,
       boolean jobs) {
     if (recoveryAge < 1000)

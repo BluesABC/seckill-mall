@@ -4,6 +4,7 @@
  * 阅读导航：docs/CODE-READING.md；接口契约：docs/API.md。
  */
 import { computed, onUnmounted, ref, watch } from "vue";
+import SalesRanking from "./SalesRanking.vue";
 import ShoeCard from "./ShoeCard.vue";
 import { date, type Goods, type Activity } from "./api";
 const props = defineProps<{
@@ -172,6 +173,7 @@ const drops = computed(() =>
         </select></label
       >
     </div>
+    <SalesRanking />
     <div class="catalog-layout">
       <aside class="filter-sidebar" aria-label="鞋款筛选">
         <label

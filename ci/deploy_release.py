@@ -85,6 +85,25 @@ def validate_archive(path,images):
         if set(tags)!=set(images.values()):raise ValueError('Unexpected archive image tags')
         if any(not entry.get('RepoTags') for entry in entries):raise ValueError('Untagged archive image')
 
+def support_environment(root, files):
+    """从已挂载的客服 Compose 文件定位专属配置，不依赖 shell 或某次发布目录名。"""
+    matches=[Path(f) for f in files if Path(f).name=='compose.support.yml']
+    if len(matches)!=1:
+        raise ValueError('SUPPORT_CONFIG_GATE: missing or ambiguous support compose')
+    env=matches[0].parent.parent/'.env.support'
+    if (not env.resolve().is_relative_to(root.resolve()) or env.is_symlink()
+            or not env.is_file() or env.stat().st_mode & 0o077):
+        raise ValueError('SUPPORT_CONFIG_GATE: private support environment required')
+    return env
+
+def check_support_config(args, container):
+    """只在内存中比对配置，避免发布和回滚时丢失模型凭据或静默切换模型。"""
+    resolved=json.loads(command(args+['config','--format','json']))['services']['support']['environment']
+    running=dict(v.split('=',1) for v in container['Config']['Env'])
+    for key in ('MALL_SUPPORT_API_KEY','MALL_SUPPORT_MODEL','MALL_SUPPORT_ENDPOINT'):
+        if not (resolved.get(key) or '').strip() or resolved[key]!=running.get(key):
+            raise ValueError('SUPPORT_CONFIG_GATE: verify support configuration before release')
+
 def service_config(project,service):
     prefix='seckill-mall-cloud' if project=='seckill-mall' else project
     container=json.loads(command(['docker','inspect',f'{prefix}-{service}-1']))[0]
@@ -98,7 +117,12 @@ def service_config(project,service):
     args=['docker','compose','-p',labels['com.docker.compose.project']]
     env=root/('deploy/.env.stack' if project=='seckill-mall' else '.env')
     args+=['--env-file',str(env)]
+    support=project=='seckill-mall' and service=='support'
+    if support:
+        args+=['--env-file',str(support_environment(root,files))]
     for path in files:args+=['-f',path]
+    if support:
+        check_support_config(args,container)
     return args,container['Image']
 
 def deploy(project,revision,root=Path('/var/lib/project-deploy')):

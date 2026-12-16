@@ -17,6 +17,39 @@ def manifest():
             'bundle_sha256':'b'*64,'migrations':{'001':'c'*64}}
 
 class ReleaseTests(unittest.TestCase):
+    def test_support_private_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            files=[str(root/'deploy/compose.support.yml')]
+            env=root/'.env.support'
+            with self.assertRaises(ValueError):release.support_environment(root,files)
+            env.touch(mode=0o600)
+            self.assertEqual(release.support_environment(root,files),env)
+            env.chmod(0o644)
+            with self.assertRaises(ValueError):release.support_environment(root,files)
+            with self.assertRaises(ValueError):release.support_environment(root,files*2)
+
+    def test_support_compose_model_gate(self):
+        files='/opt/seckill-mall/incoming/test/deploy/compose.support.yml'
+        env={'MALL_SUPPORT_MODEL':'evaluated','MALL_SUPPORT_API_KEY':'fixture','MALL_SUPPORT_ENDPOINT':'https://example.invalid'}
+        labels={'com.docker.compose.project.config_files':files,'com.docker.compose.project':'seckill-mall-cloud'}
+        container={'Config':{'Labels':labels,'Env':[k+'='+v for k,v in env.items()]},'Image':'old'}
+        def run(args):
+            if 'inspect' in args:return json.dumps([container])
+            self.assertEqual(args.count('--env-file'),2)
+            self.assertIn('/private/.env.support',args)
+            return json.dumps({'services':{'support':{'environment':env}}})
+        with patch.object(release,'command',side_effect=run),patch.object(release,'support_environment',return_value=Path('/private/.env.support')):
+            args,_=release.service_config('seckill-mall','support')
+            self.assertEqual(args.count('--env-file'),2)
+            for key in env:
+                with patch.dict(env,{key:''}):
+                    with self.assertRaisesRegex(ValueError,'SUPPORT_CONFIG_GATE'):
+                        release.service_config('seckill-mall','support')
+            env['MALL_SUPPORT_MODEL']='other'
+            with self.assertRaisesRegex(ValueError,'SUPPORT_CONFIG_GATE'):
+                release.service_config('seckill-mall','support')
+
     def test_valid_identity(self):release.validate(manifest(),PROJECT,SHA)
 
     def test_reject_revision_argument(self):

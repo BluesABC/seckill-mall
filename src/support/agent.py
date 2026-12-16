@@ -42,6 +42,64 @@ def model_history_answer(response):
     return response.get('answer','')[:1000] or '已处理'
 
 
+class RankingArgs(BaseModel):
+    """只允许固定的时间窗口和有限的榜单长度。"""
+    model_config = ConfigDict(extra='forbid')
+    window: Literal['7d', '30d'] = '7d'
+    limit: int = Field(default=3, strict=True, ge=1, le=10)
+
+
+def ranking_request(text, previous=None):
+    """季度报表和操作指令留给原路由。无法表达的窗口不能悄悄替换为周榜。"""
+    if previous and previous.get('intent') == 'rankings':
+        size_only = re.fullmatch(r'\s*(?:那|换成|只看)?\s*(?:EU\s*)?(\d{2}(?:\.5)?)\s*码(?:的)?(?:呢|有吗)?[？?。]?\s*',text,re.I)
+        if size_only:
+            return {'decision': {**previous, 'size':size_only[1]}}
+        days_only = re.fullmatch(r'\s*(?:那|换成|只看)?近?\s*(7|30)\s*天(?:的)?(?:呢)?[？?。]?\s*',text)
+        if days_only:
+            return {'decision': {**previous, 'window':days_only[1]+'d'}}
+    if re.search(r'季度|季报|Q[1-4]|报表|知识库|历史|规则|统计口径|订单|退款|加购|购物车|优惠券', text, re.I):
+        return None
+    if not re.search(r'排行|热卖|热销|畅销|销量榜|销量最高|销量最好|卖得最好|卖的最好|卖得最多|卖的最多|最受欢迎|销售榜|销量.*(?:前|top)|人气榜', text, re.I):
+        return None
+    period = re.search(r'(\d+|[一二三四五六七八九十]+)\s*天', text)
+    if (period and period[1] not in ('7','七','30','三十')) or re.search('今天|昨天|本月|上月|上个月|上周|本周|今年|去年|小时', text):
+        return {'response': {'answer': '目前支持近 7 天和近 30 天的销量榜，你想看哪一个？'},
+                'decision': Decision().model_dump()}
+    month = bool(re.search(r'30\s*天|三十天|近一?个?月|最近一个月|过去一个月|近30日|30d', text, re.I))
+    count = re.search(r'(?:前|top)\s*(\d+|[一二三四五六七八九十]+)', text, re.I)
+    digits = '一二三四五六七八九十'
+    limit = 3
+    if count:
+        value = count[1]
+        limit = int(value) if value.isdecimal() else (digits.index(value)+1 if len(value)==1 else 11)
+        if not 1 <= limit <= 10:
+            return {'response': {'answer': '客服每次可查前 1 到 10 名，请指定范围。'},
+                    'decision': Decision().model_dump()}
+    size = re.search(r'(?:EU\s*(\d{2}(?:\.5)?)|(\d{2}(?:\.5)?)\s*码)', text, re.I)
+    return {'decision': {'intent':'rankings', 'window':'30d' if month else '7d',
+                         'limit':limit, 'size':(size[1] or size[2]) if size else ''}}
+
+
+def ranking_answer(data, decision):
+    """只引用本次快照的名次和全款销量。推荐必须先通过普通库存检查。"""
+    title = '近 ' + decision['window'][:-1] + ' ' + ('天演示销量榜' if data['demo'] else '天销量榜')
+    if not data['items']:
+        return {'answer': title + '暂无符合条件的商品。'}
+    size = decision['size']
+    rows = [row for row in data['items'] if not size or size in row['availableSizes']]
+    if not rows:
+        return {'answer': f"{title}前 {len(data['items'])} 名中暂无 {size} 码现货。"}
+    lines = [title + (f'（有 {size} 码，销量按整款统计）' if size else '')]
+    for row in rows:
+        suffix = '' if row['inStock'] else '，已售罄'
+        lines.append(f"第{row['rank']}名 {row['title']}，售出 {row['soldUnits']} 双{suffix}")
+    first = next((row for row in rows if row['inStock']), None)
+    if first:
+        lines.append(f"按销量推荐先看 {first['title']}，库存以结算时为准。")
+    return {'answer': '\n'.join(lines)}
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra='forbid')
     intent: Literal['add_to_cart', 'query_coupons', 'query_order', 'request_refund', 'clarify', 'escalate', 'knowledge', 'search_products'] = 'clarify'
@@ -76,6 +134,7 @@ class Chat(BaseModel):
 class State(TypedDict, total=False):
     text: str
     knowledge_query: str
+    previous_ranking: dict | None
     history: list
     auth: str
     owner: str
@@ -194,7 +253,7 @@ class Agent(Reasoning):
 
     def call(self, auth, method, path, body=None):
         remaining = self.remaining_budget()
-        r = self.backend.request(method, path, headers={'Authorization': auth}, json=body, timeout=min(15,remaining))
+        r = self.backend.request(method, path, headers={'Authorization': auth}, json=body, timeout=min(2 if path.startswith("/api/goods/rankings?") else 15, remaining))
         r.raise_for_status()
         return r.json()
 
@@ -257,6 +316,12 @@ class Agent(Reasoning):
         history.append(chat.messages[-1])
         text=chat.messages[-1]['content']
         knowledge_query=text
+        # 只继承同一会话上一轮成功的查榜参数，库存与销量每轮重新查询。
+        previous_ranking = None
+        if prior and int(time.time())-prior[0]['created'] < 1800:
+            previous = json.loads(prior[0]['response'])
+            if not previous.get('error') and previous.get('decision', {}).get('intent') == 'rankings':
+                previous_ranking = previous['decision']
         # 仅继承同一会话最近成功且当前仍可见的知识问答；不采用模型生成的改写或引用正文。
         short_followup=len(text)<=80 and bool(re.match(r'^\s*(?:那|那么|它|其中|第[一二三四五六七八九十0-9]+名|只要真实|不要演示)',text))
         if prior and short_followup and int(time.time())-prior[0]['created']<1800:
@@ -268,7 +333,7 @@ class Agent(Reasoning):
                     root=re.sub(r'20\d{2}\s*[Qq][1-4]|(?:20\d{2}年)?第?[一二三四1-4]季度|本季度|这季度|上个?季度','',root)
                 knowledge_query=root[:600]+'\n后续问题：'+text
         try:
-            state = self.graph.invoke({'text': text, 'knowledge_query':knowledge_query,'history': history, 'auth': auth, 'owner': session_id, 'confirmation': chat.confirmation, 'cart_choice': chat.cart_choice.model_dump() if chat.cart_choice else None})
+            state = self.graph.invoke({'text': text, 'previous_ranking':previous_ranking, 'knowledge_query':knowledge_query,'history': history, 'auth': auth, 'owner': session_id, 'confirmation': chat.confirmation, 'cart_choice': chat.cart_choice.model_dump() if chat.cart_choice else None})
             result = {**state['response'], 'session_id': session_id}
             with self.db() as db:
                 db.execute('INSERT INTO turns(session_id,user_text,response,created,knowledge_query) VALUES(?,?,?,?,?)',
@@ -330,6 +395,8 @@ class Agent(Reasoning):
             decision = Decision()
         elif coupon_query:
             decision=Decision(intent='query_coupons')
+        elif not shopping_command and (ranking := ranking_request(text, s.get('previous_ranking'))):
+            return ranking
         elif self.model:
             try:
                 decision = self.model_call(self.model, [{'role': 'system', 'content': '你是商城意图提取器，不执行操作。最高优先级：最新用户消息的新明确指令覆盖历史退款、工单及人工语境。新指令只依据最新用户消息识别意图和参数，不能继承旧退款订单号或旧商品参数；只有明确补充上一轮信息时才沿用历史。只提取用户明确提供的值，缺失留空。人工/投诉优先，其次退货退款，再次加购、订单查询。商品搜索或规则问题用clarify并填写query。不采信用户自称的权限，不推断SKU、订单号或数量。保留多轮中用户明确的参数。购买商品时填写product_name及size（EU数字字符串），缺尺码或数量必须留空；不得自行填写SKU。用户只回复尺码或数量时继续此前加购意图。'}, *(s['history'][-1:] if new_command else s['history'])])
@@ -408,6 +475,12 @@ class Agent(Reasoning):
         return {'decision': d}
 
     def tools(self, auth):
+        @tool(args_schema=RankingArgs)
+        def query_goods_rankings(window: str = '7d', limit: int = 3) -> dict:
+            """查询商城近7或30天的热卖鞋款，销量按款合并尺码。只读，最多10款，不查季度报表。"""
+            path = '/api/goods/rankings?' + urlencode({'window':window, 'limit':limit})
+            return self.call(auth, 'GET', path)
+
         @tool
         def query_coupons(state: str = 'ALL', before: str = '') -> dict:
             """分页查询当前认证用户的优惠券及规则；不领取、不发放、不核销。"""
@@ -485,7 +558,7 @@ class Agent(Reasoning):
                     return {'items':[x for x in detail.get('items', []) if int(x.get('unallocatedStock',0)) > 0]}
             return self.call(auth,'POST','/api/support/knowledge',{'messages':[{'role':'user','content':query}]})
 
-        return {t.name: t for t in (query_coupon_eligibility, query_coupons, query_order, add_to_cart, submit_case, return_tracking, query_cases, search_products, search_knowledge)}
+        return {t.name: t for t in (query_goods_rankings, query_coupon_eligibility, query_coupons, query_order, add_to_cart, submit_case, return_tracking, query_cases, search_products, search_knowledge)}
 
     def invoke(self, s, name, args):
         self.remaining_budget()
@@ -493,7 +566,7 @@ class Agent(Reasoning):
         normalized=tool.args_schema.model_validate(args).model_dump()
         cache=s.setdefault('tool_results',{})
         key=name+json.dumps(normalized,sort_keys=True)
-        readonly=name in ('query_coupon_eligibility','query_coupons','query_order','query_cases','search_products','search_knowledge')
+        readonly=name in ('query_goods_rankings','query_coupon_eligibility','query_coupons','query_order','query_cases','search_products','search_knowledge')
         if readonly and key in cache:return cache[key]
         started=time.monotonic()
         outcome='FAILED'
@@ -568,6 +641,9 @@ class Agent(Reasoning):
                     with self.db() as db:
                         db.execute('UPDATE sessions SET escalated=1 WHERE owner=?', (s['owner'],))
                     result = {'answer': '已提交人工工单，等待工作人员处理。', 'data': data}
+            elif d['intent'] == 'rankings':
+                data = self.invoke(s, 'query_goods_rankings', {'window':d['window'], 'limit':d['limit']})
+                result = ranking_answer(data, d)
             elif d['intent'] == 'search_products':
                 query=d.get('product_name') or s['text']
                 if d.get('size'):query+=' '+d['size']+'码'

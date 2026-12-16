@@ -12,14 +12,16 @@ class Review(BaseModel):
 
 
 class PlanDraft(BaseModel):
-    steps: list[Literal['query_coupon_eligibility','query_coupons','query_order','query_cases','search_products','search_knowledge','validate_and_confirm_or_execute','verify_result']]
+    steps: list[Literal['query_goods_rankings','query_coupon_eligibility','query_coupons','query_order','query_cases','search_products','search_knowledge','validate_and_confirm_or_execute','verify_result']]
 
 
 class Reasoning:
     def plan(self, s):
         d=s['decision'];steps=[]
         if not s.get('response') and not s.get('confirmation'):
-            if d['intent']=='knowledge':
+            if d['intent']=='rankings':
+                steps.append({'name':'query_goods_rankings','args':{'window':d['window'],'limit':d['limit']}})
+            elif d['intent']=='knowledge':
                 steps.append({'name':'search_knowledge','args':{'query':s.get('knowledge_query',s['text'])}})
             elif d['intent']=='search_products':
                 query=(d.get('product_name') or s['text'])+(' '+d['size']+'码' if d.get('size') else '')
@@ -40,7 +42,8 @@ class Reasoning:
         approved=[x['name'] for x in steps]+['validate_and_confirm_or_execute','verify_result']
         planner=getattr(self,'planner',None)
         planning='validated_plan'
-        if planner and steps and d['intent']!='knowledge':
+        # 排行榜是单步只读计划，直接进入模型工具调用，省去重复的规划请求。
+        if planner and steps and d['intent'] not in ('knowledge', 'rankings'):
             try:
                 draft=PlanDraft.model_validate(self.model_call(planner, [
                     {'role':'system','content':'制定执行计划。只能使用给出的批准步骤，每步一次；先读取事实，再验证/确认或执行，最后检查结果。不得加入写工具或省略权限及确认步骤。只返回steps。'},
@@ -93,7 +96,7 @@ class Reasoning:
         observation=s['observation'];review=Review()
         reflection='programmatic_review'
         critic=getattr(self,'critic',None)
-        if critic and observation.get('tool')!='search_knowledge':
+        if critic and observation.get('tool') not in ('search_knowledge', 'query_goods_rankings'):
             try:
                 review=self.model_call(critic, [
                     {'role':'system','content':'只评估工具执行状态。仅暂时失败的只读操作可以重试；权限错误不可重试；写操作不可重试。成功则继续计划。不要生成订单或退款事实。'},
