@@ -23,8 +23,15 @@ if [[ -n "$(docker volume ls -q --filter label=com.docker.compose.project="$MALL
   exit 2
 fi
 "${dc[@]}" config --quiet
-"${dc[@]}" build
-"${dc[@]}" up -d --wait --wait-timeout 300
+if [[ "${MALL_PREBUILT_IMAGES:-false}" == true ]]; then
+  # CI has built these source images with BuildKit; fail if any are missing.
+  for image in seckill-mall-tools:local seckill-mall-order:local seckill-mall-cpp:local seckill-mall-web:local; do
+    docker image inspect "$image" >/dev/null
+  done
+else
+  "${dc[@]}" build
+fi
+"${dc[@]}" up -d --no-build --wait --wait-timeout 300
 cd "$root"
 "${dc[@]}" run --rm seed
 # Docker Desktop can replace a DrvFs mount while building/binding sources.
