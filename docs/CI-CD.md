@@ -54,3 +54,5 @@ WSL/Linux入口：`python3 -m unittest discover -s ci -p 'test_*.py' -v`，覆�
 - GitHub 托管 runner 使用 BuildKit 分服务缓存（GitHub Actions cache），按业务镜像独立 scope。商城 Java 和 Node 依赖缓存按 pom.xml 与锁文件配置，客服只缓存公开依赖阶段，私有知识制品加载后的完整镜像只通过加密归档流转。学习平台复用已经过容器冒烟验收的同一镜像完成漏洞扫描、归档和发布，避免重复构建。缓存失效时重新构建和扫描。
 - `ci/test_rollback_docker.py` 分别在隔离 Compose 项目创建两服务、故障候选和持久卷，运行实际发布入口的镜像替换、健康等待及逆序回退逻辑，核对旧镜像 ID、healthy 和卷内哨兵。数据库/仓库预检使用隔离数据，演练不连接生产数据，且仅清理本次创建的容器、镜像标签和卷。
 - `AI Review` 在成功的 PR 检查后由受信任默认分支的 workflow_run 自动执行，也支持手动指定已有 PR。只读取同仓受信任贡献者的公开差异，校验提交 SHA，限制 60 KB 输入，使用 DeepSeek Flash 生成 JSON 评审。结果作为 PR head 的独立建议检查，API 失败标记失败，模型问题须人工核实，已有确定性合并门禁保持。受保护 ai-review 环境保存模型密钥，审核流程不 checkout 或执行 PR 代码，只读内容及 PR，并允许写入检查结果。
+
+<!-- Automated review acceptance fixture; no production changes. -->
