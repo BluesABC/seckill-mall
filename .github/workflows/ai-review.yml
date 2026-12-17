@@ -1,0 +1,30 @@
+name: AI Review
+on:
+  workflow_run:
+    workflows: [Delivery]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number to review
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+  checks: write
+jobs:
+  review:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
+    environment: ai-review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Review PR diff from trusted default branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AI_REVIEW_API_KEY: ${{ secrets.AI_REVIEW_API_KEY }}
+        run: python3 ci/ai_review.py

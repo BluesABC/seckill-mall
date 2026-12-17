@@ -1,5 +1,5 @@
 # 固定Python基础镜像小版本，与Dockerfile.tools一致：本地/离线环境可用既有层，避免浮动tag解析失败。
-FROM python:3.12.12-slim-bookworm
+FROM python:3.12.12-slim-bookworm AS dependencies
 # 固定基础镜像内的系统包仍须应用 Debian 安全更新，再构建客服制品。
 RUN apt-get update \
     && apt-get upgrade -y \
@@ -7,6 +7,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY src/support/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && useradd -u 10001 -m support && mkdir /data && chown support /data && chmod 700 /data
+FROM dependencies AS release
 COPY src/support/agent.py src/support/reasoning.py src/support/maintenance.py src/support/observability.py ./
 COPY src/support/knowledge_runtime.py src/support/knowledge_lifecycle.py src/support/start_support.py ./
 COPY scripts/knowledge.py ./knowledge_index.py
